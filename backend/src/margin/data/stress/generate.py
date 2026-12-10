@@ -129,7 +129,8 @@ def make_example(rng: random.Random, note_id: str, issue: str, seed: int) -> tup
     note = {
         "note_id": note_id,
         "schema_version": SCHEMA_VERSION,
-        "synthetic": True,
+        "source": {"dataset": "stress", "generator": "margin.data.stress", "seed": seed},
+        "real_patient_data": False,
         "encounter_type": "office_visit_established",
         "patient": {"id": note_id.upper(), "age": enc.age, "sex": enc.sex},
         "note_text": render_note(enc),

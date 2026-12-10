@@ -1,4 +1,6 @@
-"""Record formats for synthetic notes and gold labels, plus validators.
+"""Record formats for notes, submitted claims, and gold labels, plus validators.
+
+Shared by every dataset (stress, aci) so the agent and evals work on all of them.
 
 Two JSONL files, joined on `note_id`:
 
@@ -16,7 +18,8 @@ from typing import Any
 
 from margin.data.mdm import EM_CODES
 
-SCHEMA_VERSION = 1
+SCHEMA_VERSION = 2
+DATASETS = ("stress", "aci")
 
 ICD10_RE = re.compile(r"^[A-Z][0-9][0-9A-Z](\.[0-9A-Z]{1,4})?$")
 MDM_ELEMENT_LEVELS = ("straightforward", "low", "moderate", "high")
@@ -58,9 +61,10 @@ def _check_codes(codes: Any, where: str) -> None:
 
 def validate_note(note: dict[str, Any]) -> None:
     """Raise ValidationError if a notes.jsonl record is malformed."""
-    for key in ("note_id", "schema_version", "synthetic", "patient", "note_text", "submitted_claim"):
+    for key in ("note_id", "schema_version", "source", "real_patient_data", "patient", "note_text", "submitted_claim"):
         _require(key in note, f"note missing {key!r}")
-    _require(note["synthetic"] is True, "note must be marked synthetic")
+    _require(note["real_patient_data"] is False, "notes must never contain real patient data")
+    _require(note["source"].get("dataset") in DATASETS, f"unknown source dataset {note['source'].get('dataset')!r}")
     _require(isinstance(note["note_text"], str) and note["note_text"].strip() != "", "note_text is empty")
     claim = note["submitted_claim"]
     _require(claim.get("em_level") in EM_CODES, f"submitted em_level {claim.get('em_level')!r} not in {EM_CODES}")
