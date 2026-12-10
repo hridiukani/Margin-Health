@@ -1,0 +1,100 @@
+"""Scripted review sessions against the review CLI."""
+
+import pytest
+
+from margin.data.aci.review import Reviewer
+from margin.data.jsonl import read_jsonl
+
+NOTE = "ASSESSMENT AND PLAN\n\nHypertension. Increase lisinopril.\nType 2 diabetes. Continue metformin.\nHistory of gout.\n"
+
+
+def _record(note_id="D2N001"):
+    return {
+        "note_id": note_id,
+        "verified": False,
+        "em_level": "99213",
+        "mdm": {"problems": "low", "data": "straightforward", "risk": "moderate", "rationale": ""},
+        "codes": [{"code": "I10", "description": "Essential hypertension", "chronic": True,
+                   "quote": "Increase lisinopril.", "quote_found": True}],
+        "history_only": [],
+        "draft": {"em_level": "99213", "codes": ["I10"], "history_only": [], "warnings": []},
+        "review": None,
+    }
+
+
+@pytest.fixture
+def session(tmp_path):
+    def run(inputs, records=None, note_id=None):
+        records = records or [_record()]
+        notes = [{"note_id": r["note_id"], "note_text": NOTE} for r in records]
+        path = tmp_path / "rc.jsonl"
+        script = iter(inputs)
+        out: list[str] = []
+        Reviewer(notes, records, path, ask=lambda _: next(script), say=out.append).run(note_id)
+        return read_jsonl(path), "\n".join(out)
+
+    return run
+
+
+def test_verify_as_is(session):
+    saved, out = session(["v"])
+    assert saved[0]["verified"] is True
+    assert saved[0]["review"] == {"changes": [], "edited": False}
+    assert "Hypertension" in out  # the note was shown
+
+
+def test_fix_then_verify(session):
+    saved, _ = session([
+        "a", "e119", "Type 2 diabetes mellitus without complications", "y", "Continue metformin.",  # add code
+        "l", "m", "", "",  # problems -> moderate, keep data and risk
+        "h", "M10.9", "Gout, unspecified", "History of gout.",  # add history-only
+        "v",
+    ])
+    rec = saved[0]
+    assert rec["verified"] is True
+    assert [c["code"] for c in rec["codes"]] == ["I10", "E11.9"]
+    assert rec["codes"][1]["chronic"] is True and rec["codes"][1]["quote_found"] is True
+    assert rec["em_level"] == "99214" and rec["mdm"]["problems"] == "moderate"
+    assert rec["history_only"][0]["code"] == "M10.9"
+    assert rec["review"]["edited"] is True
+    assert [c["action"] for c in rec["review"]["changes"]] == ["add_code", "set_mdm", "add_history_only"]
+    assert rec["draft"]["codes"] == ["I10"]  # original draft kept for agreement stats
+
+
+def test_change_log_records_every_edit(session):
+    saved, _ = session(["c", "1", "q", "1", "Hypertension.", "v"])
+    actions = [c["action"] for c in saved[0]["review"]["changes"]]
+    assert actions == ["toggle_chronic", "edit_quote"]
+    assert saved[0]["codes"][0]["chronic"] is False
+
+
+def test_quote_not_in_note_needs_confirmation(session):
+    saved, _ = session(["q", "1", "made up quote", "n", "v"])
+    assert saved[0]["codes"][0]["quote"] == "Increase lisinopril."  # unchanged
+
+
+def test_cannot_verify_without_codes(session):
+    saved, out = session(["d", "1", "v", "s"])
+    assert saved[0]["verified"] is False
+    assert saved[0]["codes"] == []
+    assert "at least one diagnosis code" in out
+
+
+def test_edits_are_saved_even_when_quitting_unverified(session):
+    saved, _ = session(["d", "1", "!quit"])
+    assert saved[0]["codes"] == [] and saved[0]["verified"] is False
+
+
+def test_queue_skips_verified_and_next_moves_on(session):
+    done = _record("D2N001")
+    done["verified"] = True
+    saved, out = session(["n", "v"], records=[done, _record("D2N002"), _record("D2N003")])
+    assert [r["verified"] for r in saved] == [True, False, True]
+    assert "D2N001  (split" not in out  # verified notes are not queued
+    assert "D2N002  (split" in out and "D2N003  (split" in out
+
+
+def test_invalid_inputs_do_not_crash(session):
+    saved, out = session(["zz", "a", "not-a-code", "d", "9", "l", "x", "v"])
+    assert saved[0]["verified"] is True
+    assert "Unknown choice" in out and "not a valid ICD-10-CM code" in out and "Not a valid number" in out
