@@ -10,8 +10,10 @@ Usage:
 
 from __future__ import annotations
 
+import argparse
 import json
 import random
+from collections import Counter
 from pathlib import Path
 from typing import Any
 
@@ -171,3 +173,26 @@ def write_jsonl(path: Path, records: list[dict[str, Any]]) -> None:
 def read_jsonl(path: Path) -> list[dict[str, Any]]:
     with path.open(encoding="utf-8") as f:
         return [json.loads(line) for line in f if line.strip()]
+
+
+def main(argv: list[str] | None = None) -> None:
+    parser = argparse.ArgumentParser(description="Generate synthetic chart review data.")
+    parser.add_argument("--n", type=int, default=60, help="number of notes")
+    parser.add_argument("--seed", type=int, default=42)
+    parser.add_argument("--clean-fraction", type=float, default=0.4, help="share of notes with no injected issue")
+    parser.add_argument("--out", type=Path, default=DEFAULT_OUT, help="output directory")
+    args = parser.parse_args(argv)
+
+    dataset = generate_dataset(args.n, args.seed, args.clean_fraction)
+    write_jsonl(args.out / "notes.jsonl", [note for note, _ in dataset])
+    write_jsonl(args.out / "labels.jsonl", [label for _, label in dataset])
+
+    injected = Counter(label["generator"]["injected"] for _, label in dataset)
+    levels = Counter(label["correct_em_level"] for _, label in dataset)
+    print(f"Wrote {len(dataset)} notes to {args.out}")
+    print("Injected:", dict(sorted(injected.items())))
+    print("Gold levels:", dict(sorted(levels.items())))
+
+
+if __name__ == "__main__":
+    main()
