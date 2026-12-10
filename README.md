@@ -22,6 +22,23 @@ cp .env.example .env   # then add an API key
 
 Backend and frontend run instructions will be added once they exist.
 
+## Synthetic data
+
+`data/synthetic/` holds 60 generated outpatient SOAP notes (seed 42). About 40% are clean, and 60% have one injected billing or documentation issue.
+
+- `notes.jsonl`: note text and the submitted claim (E/M level + ICD-10-CM codes). This is what the reviewer sees.
+- `labels.jsonl`: the gold answer: correct E/M level, supported codes, MDM breakdown, and the issue list.
+
+Issue types: `em_level_too_high`, `em_level_too_low`, `unsupported_diagnosis`, `uncoded_chronic_condition`, `missing_required_element`.
+
+To regenerate:
+
+```bash
+cd backend
+uv run python -m margin.data.generate --n 60 --seed 42
+uv run pytest
+```
+
 ## Repo layout
 
 | Path | Contents |
