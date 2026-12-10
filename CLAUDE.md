@@ -1,0 +1,52 @@
+# Margin: project rules for Claude
+
+Margin is a small AI chart review tool (inspired by Charta Health). It reads clinical notes and flags documentation and coding issues. These rules apply for the whole project.
+
+## 1. Git
+
+- If there is no repo, run `git init`.
+- Commit after every significant change: a working feature, a new eval, or a refactor that passes tests.
+- Use conventional commit messages: `feat:`, `fix:`, `test:`, `docs:`, `refactor:`, `chore:`.
+- One logical change per commit. Never put unrelated changes in the same commit.
+- Never commit `.env` files, API keys, or any secret.
+- Never commit generated result files over 1MB. Eval outputs go in `results/`, which is gitignored.
+- Run the tests before committing code changes.
+
+## 2. Data
+
+- **Never use real patient data.** No real PHI, ever, including "de-identified" real records.
+- Allowed data: synthetic notes we generate ourselves, and public sample notes that are clearly licensed for reuse.
+- Synthetic notes live in `data/synthetic/` and public samples in `data/samples/`. Note where each public sample came from.
+- Synthetic names, MRNs, and dates must be obviously fake.
+
+## 3. Stack
+
+- Backend: Python 3.11+, FastAPI, managed with **uv** (`uv add`, `uv run`). No pip or requirements.txt.
+- Tests: pytest, under `backend/tests/`. Run with `uv run pytest` from `backend/`.
+- Frontend: Next.js + TypeScript in `web/`.
+
+## 4. LLM provider
+
+- Every LLM call goes through a single provider module: `backend/src/margin/llm/provider.py`.
+- The provider is picked by the `LLM_PROVIDER` env var: `groq`, `openai`, or `anthropic`.
+- No other module imports a vendor SDK (`groq`, `openai`, `anthropic`) directly.
+- Tests must not make real API calls. Use a fake or mocked provider.
+
+## 5. LEARNINGS.md
+
+- Add a short dated entry to `LEARNINGS.md` whenever we make a design decision or hit a surprising result (for example an eval score that moved unexpectedly or a model behaving oddly).
+- Keep entries brief: what happened, why it matters, what we decided.
+
+## Layout
+
+```
+backend/            FastAPI app, Python package, tests
+  src/margin/       application code
+    llm/            provider module (the only place vendor SDKs are used)
+  tests/            pytest tests
+web/                Next.js + TypeScript frontend
+data/synthetic/     generated synthetic notes
+data/samples/       public sample notes
+evals/              eval definitions and scripts
+results/            eval outputs (gitignored)
+```
