@@ -13,7 +13,8 @@ REAL_LOAD_DOTENV = p.load_dotenv  # captured before the autouse fixture stubs it
 @pytest.fixture(autouse=True)
 def clean_env(monkeypatch):
     monkeypatch.setattr(p, "load_dotenv", lambda *a, **k: None)
-    for var in ("LLM_PROVIDER", "LLM_MODEL", *p.ROLE_MODEL_VARS.values(), *p.KEY_VARS.values()):
+    for var in ("LLM_PROVIDER", "LLM_MODEL", "LLM_REASONING_EFFORT", "LLM_CALL_LOG",
+                *p.ROLE_MODEL_VARS.values(), *p.ROLE_EFFORT_VARS.values(), *p.KEY_VARS.values()):
         monkeypatch.delenv(var, raising=False)
 
 
@@ -68,6 +69,52 @@ def test_role_models_fall_back_to_llm_model(monkeypatch, env, role, flag, expect
 def test_unknown_role_is_rejected():
     with pytest.raises(p.LLMError, match="role"):
         p.resolve_model("groq", role="writer")
+
+
+@pytest.mark.parametrize(
+    "env, role, flag, expected",
+    [
+        ({}, "draft", None, "low"),  # drafting defaults to low
+        ({}, "agent", None, None),
+        ({"LLM_REASONING_EFFORT": "medium"}, "agent", None, "medium"),
+        ({"LLM_REASONING_EFFORT": "medium", "DRAFT_REASONING_EFFORT": "high"}, "draft", None, "high"),
+        ({"DRAFT_REASONING_EFFORT": "high"}, "draft", "low", "low"),
+    ],
+)
+def test_reasoning_effort_resolution(monkeypatch, env, role, flag, expected):
+    for k, v in env.items():
+        monkeypatch.setenv(k, v)
+    assert p.resolve_reasoning_effort(role, flag) == expected
+
+
+def test_invalid_reasoning_effort_is_rejected():
+    with pytest.raises(p.LLMError, match="reasoning effort"):
+        p.resolve_reasoning_effort("draft", "extreme")
+
+
+def _capturing_client(captured):
+    class Resp:
+        choices = [type("C", (), {"message": type("M", (), {"content": "{}"})()})()]
+        usage = None
+
+    class Client:
+        class chat:
+            class completions:
+                @staticmethod
+                def create(**kwargs):
+                    captured.update(kwargs)
+                    return Resp()
+
+    return Client()
+
+
+@pytest.mark.parametrize("model, sent", [("openai/gpt-oss-120b", "low"), ("qwen/qwen3.8-27b", None)])
+def test_reasoning_effort_only_sent_to_gpt_oss(model, sent):
+    captured: dict = {}
+    llm = p.OpenAICompatibleProvider("groq", model, "key", client=_capturing_client(captured), reasoning_effort="low")
+    result = llm.complete("s", "u")
+    assert captured.get("reasoning_effort") == sent
+    assert result.reasoning_effort == sent
 
 
 def test_dotenv_does_not_override_existing_env(tmp_path, monkeypatch):

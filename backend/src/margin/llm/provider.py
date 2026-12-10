@@ -7,7 +7,12 @@ same provider:
     role "draft" (ACI reference drafting): --model, else DRAFT_MODEL, else LLM_MODEL
     role "agent" (review agent and evals): --model, else AGENT_MODEL, else LLM_MODEL
 
-and finally the provider's default model. Keys come from GROQ_API_KEY, OPENAI_API_KEY, or
+and finally the provider's default model.
+
+Reasoning effort (low | medium | high) is resolved the same way, from
+--reasoning-effort, DRAFT_REASONING_EFFORT / AGENT_REASONING_EFFORT, then
+LLM_REASONING_EFFORT. Drafting defaults to low. It is only sent to models that
+support it (gpt-oss); for other models it is ignored. Keys come from GROQ_API_KEY, OPENAI_API_KEY, or
 ANTHROPIC_API_KEY. A .env file at the repo root is read if present; real
 environment variables take precedence.
 
@@ -47,6 +52,12 @@ ROLE_MODEL_VARS: dict[str, str] = {
     "draft": "DRAFT_MODEL",
     "agent": "AGENT_MODEL",
 }
+ROLE_EFFORT_VARS: dict[str, str] = {
+    "draft": "DRAFT_REASONING_EFFORT",
+    "agent": "AGENT_REASONING_EFFORT",
+}
+ROLE_DEFAULT_EFFORT: dict[str, str] = {"draft": "low"}
+REASONING_EFFORTS = ("low", "medium", "high")
 GROQ_BASE_URL = "https://api.groq.com/openai/v1"
 DEFAULT_MAX_TOKENS = 4096
 DEFAULT_CALL_LOG = REPO_ROOT / "results" / "llm_calls.jsonl"
@@ -74,6 +85,7 @@ class Completion:
     model: str
     usage: Usage = field(default_factory=Usage)
     latency_s: float = 0.0
+    reasoning_effort: str | None = None  # effort actually sent, None if not applicable
 
     def usage_record(self) -> dict[str, Any]:
         """Compact usage summary to store next to whatever the call produced."""
@@ -83,6 +95,7 @@ class Completion:
             **asdict(self.usage),
             "total_tokens": self.usage.total_tokens,
             "latency_s": round(self.latency_s, 3),
+            "reasoning_effort": self.reasoning_effort,
         }
 
 
@@ -95,10 +108,18 @@ class BaseProvider:
 
     name: str = "base"
 
-    def __init__(self, model: str, *, role: str | None = None, call_log: Path | None = None):
+    def __init__(
+        self, model: str, *, role: str | None = None, call_log: Path | None = None, reasoning_effort: str | None = None
+    ):
         self.model = model
         self.role = role
         self.call_log = call_log
+        self.reasoning_effort = reasoning_effort
+
+    @property
+    def effective_reasoning_effort(self) -> str | None:
+        """The effort that is actually sent: only for models that support it."""
+        return self.reasoning_effort if supports_reasoning_effort(self.model) else None
 
     def _call(self, system: str, user: str, *, json_mode: bool, max_tokens: int) -> tuple[str, Usage]:
         raise NotImplementedError
@@ -108,7 +129,7 @@ class BaseProvider:
     ) -> Completion:
         start = time.monotonic()
         text, usage = self._call(system, user, json_mode=json_mode, max_tokens=max_tokens)
-        result = Completion(text, self.name, self.model, usage, time.monotonic() - start)
+        result = Completion(text, self.name, self.model, usage, time.monotonic() - start, self.effective_reasoning_effort)
         self._log_call(result, tag)
         return result
 
@@ -155,6 +176,8 @@ class OpenAICompatibleProvider(BaseProvider):
         kwargs: dict[str, Any] = {}
         if json_mode:
             kwargs["response_format"] = {"type": "json_object"}
+        if self.effective_reasoning_effort:
+            kwargs["reasoning_effort"] = self.effective_reasoning_effort
         resp = self._client.chat.completions.create(
             model=self.model,
             messages=[{"role": "system", "content": system}, {"role": "user", "content": user}],
@@ -214,7 +237,29 @@ def resolve_model(provider: str, role: str | None = None, model: str | None = No
     return model or role_model or _env("LLM_MODEL") or DEFAULT_MODELS[provider]
 
 
-def get_provider(name: str | None = None, model: str | None = None, role: str | None = None) -> Provider:
+def supports_reasoning_effort(model: str) -> bool:
+    return "gpt-oss" in model.lower()
+
+
+def resolve_reasoning_effort(role: str | None = None, effort: str | None = None) -> str | None:
+    """Explicit effort, else the role's env var, else LLM_REASONING_EFFORT, else the role default."""
+    value = (
+        effort
+        or (_env(ROLE_EFFORT_VARS[role]) if role in ROLE_EFFORT_VARS else None)
+        or _env("LLM_REASONING_EFFORT")
+        or ROLE_DEFAULT_EFFORT.get(role or "")
+    )
+    if value is None:
+        return None
+    value = value.strip().lower()
+    if value not in REASONING_EFFORTS:
+        raise LLMError(f"reasoning effort must be one of {REASONING_EFFORTS}, got {value!r}")
+    return value
+
+
+def get_provider(
+    name: str | None = None, model: str | None = None, role: str | None = None, reasoning_effort: str | None = None
+) -> Provider:
     """Build the provider named by `name` or LLM_PROVIDER, with the model for `role`."""
     load_dotenv()
     name = (name or os.environ.get("LLM_PROVIDER") or "").strip().lower()
@@ -225,7 +270,11 @@ def get_provider(name: str | None = None, model: str | None = None, role: str | 
     if not api_key:
         raise LLMError(f"{KEY_VARS[name]} is not set (add it to .env)")
     log_path = _env("LLM_CALL_LOG")
-    common: dict[str, Any] = {"role": role, "call_log": Path(log_path) if log_path else DEFAULT_CALL_LOG}
+    common: dict[str, Any] = {
+        "role": role,
+        "call_log": Path(log_path) if log_path else DEFAULT_CALL_LOG,
+        "reasoning_effort": resolve_reasoning_effort(role, reasoning_effort),
+    }
     if name == "anthropic":
         return AnthropicProvider(model, api_key, **common)
     return OpenAICompatibleProvider(name, model, api_key, GROQ_BASE_URL if name == "groq" else None, **common)
