@@ -18,7 +18,7 @@ Margin is a small AI chart review tool (inspired by Charta Health). It reads cli
 
 - **Never use real patient data.** No real PHI, ever, including "de-identified" real records.
 - Allowed data: synthetic notes we generate ourselves, and public sample notes that are clearly licensed for reuse.
-- Synthetic notes live in `data/synthetic/` and public samples in `data/samples/`. Note where each public sample came from.
+- Generated notes live in `data/stress/`. Public sample notes live in their own folder (for example `data/aci/` for ACI-Bench). Record where each public dataset came from and its license.
 - Synthetic names, MRNs, and dates must be obviously fake.
 
 ## 3. Stack
@@ -47,8 +47,8 @@ backend/            FastAPI app, Python package, tests
     llm/            provider module (the only place vendor SDKs are used)
   tests/            pytest tests
 web/                Next.js + TypeScript frontend
-data/synthetic/     generated synthetic notes
-data/samples/       public sample notes
+data/stress/        stress dataset: template-generated notes with injected errors
+data/aci/           ACI-Bench dataset: public expert-written notes, reference coding, claims
 evals/              eval definitions and scripts
 results/            eval outputs (gitignored)
 ```

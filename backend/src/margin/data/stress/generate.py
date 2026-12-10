@@ -26,7 +26,7 @@ from margin.data.schema import SCHEMA_VERSION, IssueType
 CLEAN = "clean"
 MAX_ATTEMPTS = 200
 REPO_ROOT = Path(__file__).resolve().parents[5]
-DEFAULT_OUT = REPO_ROOT / "data" / "synthetic"
+DEFAULT_OUT = REPO_ROOT / "data" / "stress"
 
 
 def _desc(code: str) -> str:
