@@ -6,7 +6,7 @@ items (tests ordered or reviewed, etc.) it implies, so a generated note's gold
 E/M level can be computed from exactly what was rendered into the text.
 
 `family` groups codes that must not appear together in one encounter
-(for example I10 and I16.0, or E11.9 and E11.65), and keeps an injected
+(for example N39.0 and N10, or E11.9 and E11.65), and keeps an injected
 "unsupported" code from being a near-duplicate of a documented one.
 
 All content is synthetic and written for this project.
@@ -84,7 +84,6 @@ FLU_ORDER = DataItem(D.TEST_ORDERED, "rapid_flu", "Rapid influenza A/B test orde
 ANKLE_XR = DataItem(D.TEST_ORDERED, "ankle_xray", "Ordered right ankle X-ray, 3 views.")
 CBC_ORDER = DataItem(D.TEST_ORDERED, "cbc", "Ordered CBC with differential.")
 TROPONIN_ORDER = DataItem(D.TEST_ORDERED, "troponin", "Ordered stat troponin.")
-ED_RECORDS = DataItem(D.EXTERNAL_NOTES, "outside_ed_records", "Reviewed outside emergency department records from last week.")
 CARDS_NOTE = DataItem(D.EXTERNAL_NOTES, "outside_cardiology_note", "Reviewed outside cardiology note and stress test report from last year.")
 CXR_INTERP = DataItem(
     D.INDEPENDENT_INTERPRETATION,
@@ -605,27 +604,28 @@ HIGH = (
         medication="Tiotropium inhaler daily",
     ),
     ProblemDef(
-        code="I16.0",
-        description="Hypertensive urgency",
+        code="N10",
+        description="Acute pyelonephritis",
         kind=K.ACUTE_THREAT,
-        family="hypertension",
-        chief_complaint="very high blood pressure and headache",
+        family="uti",
+        chief_complaint="fever and flank pain",
         hpi=(
-            "Home blood pressure 194/118 this morning with a dull headache. No chest pain, focal weakness, or vision loss. Ran out of lisinopril 5 days ago.",
-            "Reports headache and blood pressure readings over 190/115 since stopping lisinopril last week. No neurologic symptoms.",
+            "Reports 2 days of dysuria followed by fever to 102.8 F, right flank pain, and vomiting. Unable to keep fluids down since last night.",
+            "Developed shaking chills, right-sided back pain, and repeated vomiting today after several days of urinary burning.",
         ),
-        vitals={"sbp": (186, 198), "dbp": (114, 122)},
-        exam={"Neurologic": ("Alert and oriented. No focal deficits. Fundi without papilledema.",)},
-        assessment=("Hypertensive urgency without evidence of end-organ damage.",),
+        exam={
+            "General": ("Appears ill, uncomfortable.",),
+            "Abdomen": ("Right costovertebral angle tenderness. Mild suprapubic tenderness. No peritoneal signs.",),
+        },
+        vitals={"temp": (101.8, 102.9), "hr": (108, 118), "sbp": (98, 106), "dbp": (58, 66)},
+        assessment=("Acute pyelonephritis with vomiting and tachycardia, concern for early sepsis.",),
         plans=(
             PlanOption(
-                "Decision regarding hospitalization: considered emergency department referral; given no end-organ symptoms, managing as outpatient. Restart lisinopril 20 mg daily, add amlodipine 5 mg. Recheck tomorrow.",
+                "Decision regarding hospitalization: unable to tolerate oral antibiotics; referred to the emergency department for IV antibiotics and fluids, likely admission.",
                 R.HIGH,
-                (BMP_ORDER, ED_RECORDS, CARDS_DISCUSS),
+                (UA_ORDER, UCX_ORDER, CBC_ORDER),
             ),
         ),
-        pmh="Hypertension",
-        medication="Lisinopril 20 mg daily (ran out)",
     ),
     ProblemDef(
         code="R07.9",
