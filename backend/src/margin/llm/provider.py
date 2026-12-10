@@ -1,11 +1,17 @@
 """The single entry point for LLM calls. No other module imports a vendor SDK.
 
-Pick a provider with LLM_PROVIDER (groq | openai | anthropic) and optionally a
-model with LLM_MODEL. Keys come from GROQ_API_KEY, OPENAI_API_KEY, or
+Pick a provider with LLM_PROVIDER (groq | openai | anthropic). Models are set
+per role, so drafting and the review agent can use different models from the
+same provider:
+
+    role "draft" (ACI reference drafting): --model, else DRAFT_MODEL, else LLM_MODEL
+    role "agent" (review agent and evals): --model, else AGENT_MODEL, else LLM_MODEL
+
+and finally the provider's default model. Keys come from GROQ_API_KEY, OPENAI_API_KEY, or
 ANTHROPIC_API_KEY. A .env file at the repo root is read if present; real
 environment variables take precedence.
 
-    llm = get_provider()
+    llm = get_provider(role="draft")
     text = llm.complete(system="...", user="...")
     data = complete_json(llm, system="...", user="...")
 """
@@ -29,6 +35,10 @@ KEY_VARS: dict[str, str] = {
     "groq": "GROQ_API_KEY",
     "openai": "OPENAI_API_KEY",
     "anthropic": "ANTHROPIC_API_KEY",
+}
+ROLE_MODEL_VARS: dict[str, str] = {
+    "draft": "DRAFT_MODEL",
+    "agent": "AGENT_MODEL",
 }
 GROQ_BASE_URL = "https://api.groq.com/openai/v1"
 DEFAULT_MAX_TOKENS = 4096
@@ -106,13 +116,26 @@ class AnthropicProvider:
         return text
 
 
-def get_provider(name: str | None = None, model: str | None = None) -> Provider:
-    """Build the provider named by `name` or LLM_PROVIDER."""
+def _env(var: str) -> str | None:
+    value = os.environ.get(var, "").strip()
+    return value or None
+
+
+def resolve_model(provider: str, role: str | None = None, model: str | None = None) -> str:
+    """Explicit model, else the role's env var, else LLM_MODEL, else the provider default."""
+    if role is not None and role not in ROLE_MODEL_VARS:
+        raise LLMError(f"unknown role {role!r}; choose from {sorted(ROLE_MODEL_VARS)}")
+    role_model = _env(ROLE_MODEL_VARS[role]) if role else None
+    return model or role_model or _env("LLM_MODEL") or DEFAULT_MODELS[provider]
+
+
+def get_provider(name: str | None = None, model: str | None = None, role: str | None = None) -> Provider:
+    """Build the provider named by `name` or LLM_PROVIDER, with the model for `role`."""
     load_dotenv()
     name = (name or os.environ.get("LLM_PROVIDER") or "").strip().lower()
     if name not in DEFAULT_MODELS:
         raise LLMError(f"LLM_PROVIDER must be one of {sorted(DEFAULT_MODELS)}, got {name!r}")
-    model = model or os.environ.get("LLM_MODEL") or DEFAULT_MODELS[name]
+    model = resolve_model(name, role, model)
     api_key = os.environ.get(KEY_VARS[name])
     if not api_key:
         raise LLMError(f"{KEY_VARS[name]} is not set (add it to .env)")

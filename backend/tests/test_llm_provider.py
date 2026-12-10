@@ -12,7 +12,7 @@ REAL_LOAD_DOTENV = p.load_dotenv  # captured before the autouse fixture stubs it
 @pytest.fixture(autouse=True)
 def clean_env(monkeypatch):
     monkeypatch.setattr(p, "load_dotenv", lambda *a, **k: None)
-    for var in ("LLM_PROVIDER", "LLM_MODEL", *p.KEY_VARS.values()):
+    for var in ("LLM_PROVIDER", "LLM_MODEL", *p.ROLE_MODEL_VARS.values(), *p.KEY_VARS.values()):
         monkeypatch.delenv(var, raising=False)
 
 
@@ -42,6 +42,31 @@ def test_llm_model_overrides_default(monkeypatch):
     monkeypatch.setenv("GROQ_API_KEY", "test-key")
     monkeypatch.setenv("LLM_MODEL", "some-other-model")
     assert p.get_provider().model == "some-other-model"
+
+
+@pytest.mark.parametrize(
+    "env, role, flag, expected",
+    [
+        ({}, "draft", None, p.DEFAULT_MODELS["groq"]),
+        ({"LLM_MODEL": "shared"}, "draft", None, "shared"),
+        ({"LLM_MODEL": "shared", "DRAFT_MODEL": "drafter"}, "draft", None, "drafter"),
+        ({"LLM_MODEL": "shared", "DRAFT_MODEL": "drafter"}, "agent", None, "shared"),
+        ({"LLM_MODEL": "shared", "AGENT_MODEL": "agent-m"}, "agent", None, "agent-m"),
+        ({"DRAFT_MODEL": "drafter"}, "draft", "from-flag", "from-flag"),
+        ({"DRAFT_MODEL": "  "}, "draft", None, p.DEFAULT_MODELS["groq"]),  # blank means unset
+    ],
+)
+def test_role_models_fall_back_to_llm_model(monkeypatch, env, role, flag, expected):
+    monkeypatch.setenv("LLM_PROVIDER", "groq")
+    monkeypatch.setenv("GROQ_API_KEY", "test-key")
+    for k, v in env.items():
+        monkeypatch.setenv(k, v)
+    assert p.get_provider(role=role, model=flag).model == expected
+
+
+def test_unknown_role_is_rejected():
+    with pytest.raises(p.LLMError, match="role"):
+        p.resolve_model("groq", role="writer")
 
 
 def test_dotenv_does_not_override_existing_env(tmp_path, monkeypatch):
