@@ -4,7 +4,8 @@ import re
 import pytest
 
 from margin.data.stress import catalog
-from margin.data.stress.generate import CLEAN, generate_dataset, main, read_jsonl
+from margin.data.jsonl import read_jsonl
+from margin.data.stress.generate import CLEAN, generate_dataset, main
 from margin.data.mdm import EM_CODE_BY_LEVEL, MDMLevel, mdm_level
 from margin.data.schema import IssueType, ValidationError, validate_label, validate_note
 

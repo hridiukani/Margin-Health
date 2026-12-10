@@ -11,7 +11,6 @@ Usage:
 from __future__ import annotations
 
 import argparse
-import json
 import random
 from collections import Counter
 from pathlib import Path
@@ -19,6 +18,7 @@ from typing import Any
 
 from margin.data.stress import catalog
 from margin.data.stress.encounter import Encounter, build_encounter, mdm_label
+from margin.data.jsonl import write_jsonl
 from margin.data.mdm import EM_CODES
 from margin.data.stress.render import render_note
 from margin.data.schema import SCHEMA_VERSION, IssueType
@@ -162,18 +162,6 @@ def generate_dataset(n: int = 60, seed: int = 42, clean_fraction: float = 0.4) -
     schedule = issue_schedule(n, clean_fraction, rng)
     width = max(4, len(str(n)))
     return [make_example(rng, f"syn-{i + 1:0{width}d}", issue, seed) for i, issue in enumerate(schedule)]
-
-
-def write_jsonl(path: Path, records: list[dict[str, Any]]) -> None:
-    path.parent.mkdir(parents=True, exist_ok=True)
-    with path.open("w", encoding="utf-8", newline="\n") as f:
-        for r in records:
-            f.write(json.dumps(r, ensure_ascii=False) + "\n")
-
-
-def read_jsonl(path: Path) -> list[dict[str, Any]]:
-    with path.open(encoding="utf-8") as f:
-        return [json.loads(line) for line in f if line.strip()]
 
 
 def main(argv: list[str] | None = None) -> None:
