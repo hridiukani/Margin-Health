@@ -6,7 +6,7 @@ Codes are never written into the note; the reviewer has to infer them.
 
 from __future__ import annotations
 
-from margin.data.encounter import Encounter
+from margin.data.stress.encounter import Encounter
 from margin.data.mdm import DataKind, ProblemKind
 
 HEADER = "SYNTHETIC NOTE - NOT REAL PATIENT DATA"

@@ -5,7 +5,7 @@ problems the note addresses. For a share of notes we then inject exactly one
 error into the claim, so the right answer is known by construction.
 
 Usage:
-    uv run python -m margin.data.generate --n 60 --seed 42
+    uv run python -m margin.data.stress.generate --n 60 --seed 42
 """
 
 from __future__ import annotations
@@ -17,15 +17,15 @@ from collections import Counter
 from pathlib import Path
 from typing import Any
 
-from margin.data import catalog
-from margin.data.encounter import Encounter, build_encounter, mdm_label
+from margin.data.stress import catalog
+from margin.data.stress.encounter import Encounter, build_encounter, mdm_label
 from margin.data.mdm import EM_CODES
-from margin.data.render import render_note
+from margin.data.stress.render import render_note
 from margin.data.schema import SCHEMA_VERSION, IssueType
 
 CLEAN = "clean"
 MAX_ATTEMPTS = 200
-REPO_ROOT = Path(__file__).resolve().parents[4]
+REPO_ROOT = Path(__file__).resolve().parents[5]
 DEFAULT_OUT = REPO_ROOT / "data" / "synthetic"
 
 

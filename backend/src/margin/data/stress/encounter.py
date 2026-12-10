@@ -12,8 +12,8 @@ import random
 from dataclasses import dataclass, field
 from typing import Callable
 
-from margin.data import catalog
-from margin.data.catalog import HistoryOnlyDef, PlanOption, ProblemDef
+from margin.data.stress import catalog
+from margin.data.stress.catalog import HistoryOnlyDef, PlanOption, ProblemDef
 from margin.data.mdm import MDMResult, ProblemKind, score
 
 

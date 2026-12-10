@@ -1,6 +1,6 @@
 import re
 
-from margin.data import catalog
+from margin.data.stress import catalog
 from margin.data.mdm import DataKind, MDMLevel, ProblemKind
 
 ICD10_RE = re.compile(r"^[A-Z][0-9][0-9A-Z](\.[0-9A-Z]{1,4})?$")
