@@ -5,9 +5,11 @@ Margin is a small AI chart review tool (inspired by Charta Health). It reads cli
 ## 1. Git
 
 - If there is no repo, run `git init`.
-- Commit after every significant change: a working feature, a new eval, or a refactor that passes tests.
+- Make lots of small, granular commits. Commit after every individual unit of work: each new file, function, test, fix, config change, or prompt tweak.
+- One task from the user should normally produce several commits, not one big one.
 - Use conventional commit messages: `feat:`, `fix:`, `test:`, `docs:`, `refactor:`, `chore:`.
-- One logical change per commit. Never put unrelated changes in the same commit.
+- Each commit holds exactly one unit of work. Never put unrelated changes in the same commit.
+- Each commit should leave the repo in a working state. Don't commit code that breaks the tests or the build.
 - Never commit `.env` files, API keys, or any secret.
 - Never commit generated result files over 1MB. Eval outputs go in `results/`, which is gitignored.
 - Run the tests before committing code changes.
