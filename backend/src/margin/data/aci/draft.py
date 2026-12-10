@@ -152,8 +152,9 @@ def parse_draft(raw: dict[str, Any], note_text: str) -> dict[str, Any]:
 
 def draft_note(llm: Provider, note: dict[str, Any]) -> dict[str, Any]:
     """Draft one reference coding record (verified=false)."""
-    raw = complete_json(llm, SYSTEM_PROMPT, build_user_prompt(note["note_text"]))
+    raw, result = complete_json(llm, SYSTEM_PROMPT, build_user_prompt(note["note_text"]), tag=note["note_id"])
     coding = parse_draft(raw, note["note_text"])
+    usage = result.usage_record()
     snapshot = {
         "em_level": coding["em_level"],
         "codes": [c["code"] for c in coding["codes"]],
@@ -167,9 +168,10 @@ def draft_note(llm: Provider, note: dict[str, Any]) -> dict[str, Any]:
         "codes": coding["codes"],
         "history_only": coding["history_only"],
         "draft": {
-            "provider": llm.name,
-            "model": llm.model,
+            "provider": usage.pop("provider"),
+            "model": usage.pop("model"),  # the model that actually produced this draft
             "prompt_version": PROMPT_VERSION,
+            "usage": usage,
             "stated_em_level": coding["stated_em_level"],
             "warnings": coding["warnings"],
             **snapshot,

@@ -6,7 +6,7 @@ import pytest
 
 from margin.data.aci import draft
 from margin.data.jsonl import read_jsonl, write_jsonl
-from margin.llm.provider import LLMError
+from margin.llm.provider import BaseProvider, LLMError, Usage
 
 NOTE_TEXT = """CHIEF COMPLAINT
 
@@ -34,17 +34,18 @@ GOOD = {
 }
 
 
-class FakeLLM:
-    name, model = "fake", "fake-1"
+class FakeLLM(BaseProvider):
+    name = "fake"
 
     def __init__(self, responses):
+        super().__init__("fake-1")
         self.responses = list(responses)
         self.calls = 0
 
-    def complete(self, system, user, *, json_mode=False, max_tokens=0):
+    def _call(self, system, user, *, json_mode, max_tokens):
         self.calls += 1
         r = self.responses.pop(0)
-        return r if isinstance(r, str) else json.dumps(r)
+        return (r if isinstance(r, str) else json.dumps(r)), Usage(input_tokens=900, output_tokens=300)
 
 
 def _note(note_id="D2N001", text=NOTE_TEXT):
@@ -59,6 +60,7 @@ def test_draft_note_normalizes_and_checks_quotes():
     assert rec["codes"][0]["quote_found"] is True  # whitespace/case-insensitive match
     assert rec["history_only"][0]["code"] == "M10.9"  # dot inserted
     assert rec["draft"]["codes"] == ["I10"] and rec["draft"]["model"] == "fake-1"
+    assert rec["draft"]["usage"]["total_tokens"] == 1200
 
 
 def test_em_level_comes_from_mdm_elements_not_stated_level():
