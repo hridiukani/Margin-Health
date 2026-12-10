@@ -61,6 +61,21 @@ def test_draft_note_normalizes_and_checks_quotes():
     assert rec["history_only"][0]["code"] == "M10.9"  # dot inserted
     assert rec["draft"]["codes"] == ["I10"] and rec["draft"]["model"] == "fake-1"
     assert rec["draft"]["usage"]["total_tokens"] == 1200
+    assert "reasoning_effort" in rec["draft"] and "model" not in rec["draft"]["usage"]
+
+
+def test_cli_passes_model_and_effort_to_draft_role(monkeypatch, tmp_path):
+    seen = {}
+
+    def fake_get_provider(**kwargs):
+        seen.update(kwargs)
+        return FakeLLM([GOOD])
+
+    monkeypatch.setattr(draft, "get_provider", fake_get_provider)
+    monkeypatch.setattr(draft, "read_jsonl", lambda _: [_note()])
+    monkeypatch.setattr(draft, "draft_all", lambda llm, notes, **kw: {"drafted": 0})
+    draft.main(["--model", "openai/gpt-oss-20b", "--reasoning-effort", "medium"])
+    assert seen == {"role": "draft", "model": "openai/gpt-oss-20b", "reasoning_effort": "medium"}
 
 
 def test_em_level_comes_from_mdm_elements_not_stated_level():

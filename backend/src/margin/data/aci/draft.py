@@ -14,6 +14,7 @@ have a coding are skipped, and verified codings are never overwritten.
 
 Usage:
     uv run python -m margin.data.aci.draft --limit 5
+    uv run python -m margin.data.aci.draft --model openai/gpt-oss-20b --reasoning-effort medium
 """
 
 from __future__ import annotations
@@ -28,7 +29,7 @@ from margin.data.aci.source import ACI_DIR, SOURCE_NOTES
 from margin.data.jsonl import read_jsonl, write_jsonl
 from margin.data.mdm import EM_CODE_BY_LEVEL, EM_CODES, MDMLevel, mdm_level
 from margin.data.schema import ICD10_RE, MDM_ELEMENT_LEVELS
-from margin.llm.provider import LLMError, Provider, complete_json, get_provider
+from margin.llm.provider import REASONING_EFFORTS, LLMError, Provider, complete_json, get_provider
 
 REFERENCE_CODING = ACI_DIR / "reference_coding.jsonl"
 PROMPT_VERSION = "draft-v1"
@@ -170,6 +171,7 @@ def draft_note(llm: Provider, note: dict[str, Any]) -> dict[str, Any]:
         "draft": {
             "provider": usage.pop("provider"),
             "model": usage.pop("model"),  # the model that actually produced this draft
+            "reasoning_effort": usage.pop("reasoning_effort"),
             "prompt_version": PROMPT_VERSION,
             "usage": usage,
             "stated_em_level": coding["stated_em_level"],
@@ -226,14 +228,17 @@ def main(argv: list[str] | None = None) -> None:
     parser.add_argument("--limit", type=int, help="draft at most this many notes")
     parser.add_argument("--ids", nargs="*", help="only these note IDs (e.g. D2N001 D2N002)")
     parser.add_argument("--redraft", action="store_true", help="redraft unverified codings that already exist")
+    parser.add_argument("--model", help="override DRAFT_MODEL / LLM_MODEL for this run")
+    parser.add_argument("--reasoning-effort", choices=REASONING_EFFORTS, help="gpt-oss reasoning effort (default: low)")
     args = parser.parse_args(argv)
 
     try:
-        llm = get_provider()
+        llm = get_provider(role="draft", model=args.model, reasoning_effort=args.reasoning_effort)
     except LLMError as e:
         sys.exit(f"error: {e}")
     notes = read_jsonl(SOURCE_NOTES)
-    print(f"Drafting with {llm.name} / {llm.model}")
+    effort = f", reasoning effort {llm.effective_reasoning_effort}" if llm.effective_reasoning_effort else ""
+    print(f"Drafting with {llm.name} / {llm.model}{effort}")
     stats = draft_all(llm, notes, limit=args.limit, ids=set(args.ids) if args.ids else None, redraft=args.redraft)
     print(f"Done: {stats}")
 
