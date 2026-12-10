@@ -1,0 +1,39 @@
+"""Registry of review datasets, so the agent and evals can run on any of them.
+
+Every dataset directory holds the same two files in the shared schema:
+notes.jsonl (note text + submitted claim) and labels.jsonl (gold answer).
+
+    load_dataset("aci")     # headline benchmark: ACI-Bench expert-written notes
+    load_dataset("stress")  # template-generated notes covering every error type
+"""
+
+from __future__ import annotations
+
+from pathlib import Path
+from typing import Any
+
+from margin.data.jsonl import read_jsonl
+from margin.data.schema import DATASETS
+
+REPO_ROOT = Path(__file__).resolve().parents[4]
+DATA_DIR = REPO_ROOT / "data"
+
+
+def dataset_dir(name: str) -> Path:
+    if name not in DATASETS:
+        raise ValueError(f"unknown dataset {name!r}; choose from {DATASETS}")
+    return DATA_DIR / name
+
+
+def load_dataset(name: str) -> list[tuple[dict[str, Any], dict[str, Any]]]:
+    """Return (note, label) pairs for a dataset, joined on note_id, in file order."""
+    d = dataset_dir(name)
+    notes_path, labels_path = d / "notes.jsonl", d / "labels.jsonl"
+    if not notes_path.exists() or not labels_path.exists():
+        raise FileNotFoundError(f"dataset {name!r} has not been built yet (expected {notes_path} and {labels_path})")
+    labels = {label["note_id"]: label for label in read_jsonl(labels_path)}
+    notes = read_jsonl(notes_path)
+    missing = [n["note_id"] for n in notes if n["note_id"] not in labels]
+    if missing or len(labels) != len(notes):
+        raise ValueError(f"dataset {name!r}: notes and labels do not match (unlabeled: {missing[:5]})")
+    return [(n, labels[n["note_id"]]) for n in notes]
