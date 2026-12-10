@@ -21,7 +21,7 @@ from typing import Any, Protocol
 REPO_ROOT = Path(__file__).resolve().parents[4]
 
 DEFAULT_MODELS: dict[str, str] = {
-    "groq": "llama-3.3-70b-versatile",
+    "groq": "openai/gpt-oss-120b",
     "openai": "gpt-4.1",
     "anthropic": "claude-sonnet-5-5",
 }
