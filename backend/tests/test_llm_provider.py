@@ -1,5 +1,6 @@
 """Provider selection and JSON parsing. No test makes a real API call."""
 
+import json
 import os
 
 import pytest
@@ -102,12 +103,44 @@ def test_parse_json_rejects_non_objects(text):
         p.parse_json(text)
 
 
-def test_complete_json_requests_json_mode():
-    class Fake:
-        name, model = "fake", "fake-1"
+class EchoProvider(p.BaseProvider):
+    name = "fake"
 
-        def complete(self, system, user, *, json_mode=False, max_tokens=0):
-            assert json_mode
-            return '{"ok": true}'
+    def _call(self, system, user, *, json_mode, max_tokens):
+        assert json_mode
+        return '{"ok": true}', p.Usage(input_tokens=120, output_tokens=30, reasoning_tokens=10)
 
-    assert p.complete_json(Fake(), "sys", "user") == {"ok": True}
+
+def test_complete_json_requests_json_mode_and_returns_usage():
+    data, result = p.complete_json(EchoProvider("fake-1"), "sys", "user")
+    assert data == {"ok": True}
+    assert result.usage.total_tokens == 150
+    assert result.usage_record()["reasoning_tokens"] == 10
+
+
+def test_each_call_is_appended_to_the_call_log(tmp_path):
+    log = tmp_path / "calls.jsonl"
+    llm = EchoProvider("fake-1", role="draft", call_log=log)
+    p.complete_json(llm, "sys", "user", tag="D2N001")
+    p.complete_json(llm, "sys", "user", tag="D2N002")
+    rows = [json.loads(line) for line in log.read_text(encoding="utf-8").splitlines()]
+    assert [r["tag"] for r in rows] == ["D2N001", "D2N002"]
+    assert rows[0]["role"] == "draft" and rows[0]["total_tokens"] == 150 and rows[0]["model"] == "fake-1"
+
+
+def test_openai_usage_is_parsed_from_a_mocked_client():
+    class Resp:
+        choices = [type("C", (), {"message": type("M", (), {"content": '{"a": 1}'})()})()]
+        usage = type("U", (), {"prompt_tokens": 800, "completion_tokens": 250,
+                               "completion_tokens_details": type("D", (), {"reasoning_tokens": 90})()})()
+
+    class Client:
+        class chat:
+            class completions:
+                @staticmethod
+                def create(**kwargs):
+                    return Resp()
+
+    llm = p.OpenAICompatibleProvider("groq", "m", "key", client=Client())
+    result = llm.complete("s", "u")
+    assert result.usage == p.Usage(800, 250, 90)

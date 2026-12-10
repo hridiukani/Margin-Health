@@ -7,6 +7,7 @@ from margin.data.aci import claims, draft, source
 from margin.data.aci.review import Reviewer
 from margin.data.jsonl import read_jsonl
 from margin.data.schema import validate_label, validate_note
+from margin.llm.provider import BaseProvider, Usage
 
 NOTE = """CHIEF COMPLAINT
 
@@ -38,11 +39,14 @@ DRAFT = {
 }
 
 
-class FakeLLM:
-    name, model = "fake", "fake-1"
+class FakeLLM(BaseProvider):
+    name = "fake"
 
-    def complete(self, system, user, *, json_mode=False, max_tokens=0):
-        return json.dumps(DRAFT)
+    def __init__(self):
+        super().__init__("fake-1")
+
+    def _call(self, system, user, *, json_mode, max_tokens):
+        return json.dumps(DRAFT), Usage(input_tokens=1000, output_tokens=400)
 
 
 def test_full_aci_pipeline(tmp_path):

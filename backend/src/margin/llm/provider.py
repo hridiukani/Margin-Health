@@ -12,8 +12,12 @@ ANTHROPIC_API_KEY. A .env file at the repo root is read if present; real
 environment variables take precedence.
 
     llm = get_provider(role="draft")
-    text = llm.complete(system="...", user="...")
-    data = complete_json(llm, system="...", user="...")
+    result = llm.complete(system="...", user="...")      # Completion: .text, .usage
+    data, result = complete_json(llm, system="...", user="...")
+
+Every call's token usage is returned on the Completion and appended to a
+call log (results/llm_calls.jsonl by default, override with LLM_CALL_LOG), so
+evals can report tokens and cost per chart.
 """
 
 from __future__ import annotations
@@ -21,8 +25,11 @@ from __future__ import annotations
 import json
 import os
 import re
+import time
+from dataclasses import asdict, dataclass, field
+from datetime import datetime, timezone
 from pathlib import Path
-from typing import Any, Protocol
+from typing import Any
 
 REPO_ROOT = Path(__file__).resolve().parents[4]
 
@@ -42,17 +49,80 @@ ROLE_MODEL_VARS: dict[str, str] = {
 }
 GROQ_BASE_URL = "https://api.groq.com/openai/v1"
 DEFAULT_MAX_TOKENS = 4096
+DEFAULT_CALL_LOG = REPO_ROOT / "results" / "llm_calls.jsonl"
 
 
 class LLMError(RuntimeError):
     pass
 
 
-class Provider(Protocol):
-    name: str
-    model: str
+@dataclass(frozen=True)
+class Usage:
+    input_tokens: int = 0
+    output_tokens: int = 0  # includes reasoning tokens where the API counts them as output
+    reasoning_tokens: int | None = None
 
-    def complete(self, system: str, user: str, *, json_mode: bool = False, max_tokens: int = DEFAULT_MAX_TOKENS) -> str: ...
+    @property
+    def total_tokens(self) -> int:
+        return self.input_tokens + self.output_tokens
+
+
+@dataclass(frozen=True)
+class Completion:
+    text: str
+    provider: str
+    model: str
+    usage: Usage = field(default_factory=Usage)
+    latency_s: float = 0.0
+
+    def usage_record(self) -> dict[str, Any]:
+        """Compact usage summary to store next to whatever the call produced."""
+        return {
+            "provider": self.provider,
+            "model": self.model,
+            **asdict(self.usage),
+            "total_tokens": self.usage.total_tokens,
+            "latency_s": round(self.latency_s, 3),
+        }
+
+
+class BaseProvider:
+    """Shared call path for every backend: timing, usage, and the call log.
+
+    Subclasses implement _call(), which makes one API request and returns the
+    text and token usage.
+    """
+
+    name: str = "base"
+
+    def __init__(self, model: str, *, role: str | None = None, call_log: Path | None = None):
+        self.model = model
+        self.role = role
+        self.call_log = call_log
+
+    def _call(self, system: str, user: str, *, json_mode: bool, max_tokens: int) -> tuple[str, Usage]:
+        raise NotImplementedError
+
+    def complete(
+        self, system: str, user: str, *, json_mode: bool = False, max_tokens: int = DEFAULT_MAX_TOKENS, tag: str | None = None
+    ) -> Completion:
+        start = time.monotonic()
+        text, usage = self._call(system, user, json_mode=json_mode, max_tokens=max_tokens)
+        result = Completion(text, self.name, self.model, usage, time.monotonic() - start)
+        self._log_call(result, tag)
+        return result
+
+    def _log_call(self, result: Completion, tag: str | None) -> None:
+        if self.call_log is None:
+            return
+        record = {"time": datetime.now(timezone.utc).isoformat(timespec="seconds"), "role": self.role, "tag": tag,
+                  **result.usage_record()}
+        self.call_log.parent.mkdir(parents=True, exist_ok=True)
+        with self.call_log.open("a", encoding="utf-8") as f:
+            f.write(json.dumps(record) + "\n")
+
+
+Provider = BaseProvider
 
 
 def load_dotenv(path: Path = REPO_ROOT / ".env") -> None:
@@ -69,16 +139,19 @@ def load_dotenv(path: Path = REPO_ROOT / ".env") -> None:
             os.environ.setdefault(key.strip(), value)
 
 
-class OpenAICompatibleProvider:
+class OpenAICompatibleProvider(BaseProvider):
     """OpenAI, and Groq through its OpenAI-compatible endpoint."""
 
-    def __init__(self, name: str, model: str, api_key: str, base_url: str | None = None):
-        from openai import OpenAI
+    def __init__(self, name: str, model: str, api_key: str, base_url: str | None = None, *, client: Any = None, **kwargs: Any):
+        super().__init__(model, **kwargs)
+        self.name = name
+        if client is None:
+            from openai import OpenAI
 
-        self.name, self.model = name, model
-        self._client = OpenAI(api_key=api_key, base_url=base_url)
+            client = OpenAI(api_key=api_key, base_url=base_url)
+        self._client = client
 
-    def complete(self, system: str, user: str, *, json_mode: bool = False, max_tokens: int = DEFAULT_MAX_TOKENS) -> str:
+    def _call(self, system: str, user: str, *, json_mode: bool, max_tokens: int) -> tuple[str, Usage]:
         kwargs: dict[str, Any] = {}
         if json_mode:
             kwargs["response_format"] = {"type": "json_object"}
@@ -91,17 +164,28 @@ class OpenAICompatibleProvider:
         text = resp.choices[0].message.content
         if not text:
             raise LLMError(f"{self.name} returned an empty response")
-        return text
+        u = getattr(resp, "usage", None)
+        details = getattr(u, "completion_tokens_details", None)
+        usage = Usage(
+            input_tokens=getattr(u, "prompt_tokens", 0) or 0,
+            output_tokens=getattr(u, "completion_tokens", 0) or 0,
+            reasoning_tokens=getattr(details, "reasoning_tokens", None),
+        )
+        return text, usage
 
 
-class AnthropicProvider:
-    def __init__(self, model: str, api_key: str):
-        from anthropic import Anthropic
+class AnthropicProvider(BaseProvider):
+    name = "anthropic"
 
-        self.name, self.model = "anthropic", model
-        self._client = Anthropic(api_key=api_key)
+    def __init__(self, model: str, api_key: str, *, client: Any = None, **kwargs: Any):
+        super().__init__(model, **kwargs)
+        if client is None:
+            from anthropic import Anthropic
 
-    def complete(self, system: str, user: str, *, json_mode: bool = False, max_tokens: int = DEFAULT_MAX_TOKENS) -> str:
+            client = Anthropic(api_key=api_key)
+        self._client = client
+
+    def _call(self, system: str, user: str, *, json_mode: bool, max_tokens: int) -> tuple[str, Usage]:
         if json_mode:
             system += "\n\nRespond with a single JSON object and nothing else."
         resp = self._client.messages.create(
@@ -113,7 +197,8 @@ class AnthropicProvider:
         text = "".join(block.text for block in resp.content if block.type == "text")
         if not text:
             raise LLMError("anthropic returned an empty response")
-        return text
+        u = getattr(resp, "usage", None)
+        return text, Usage(input_tokens=getattr(u, "input_tokens", 0) or 0, output_tokens=getattr(u, "output_tokens", 0) or 0)
 
 
 def _env(var: str) -> str | None:
@@ -139,9 +224,11 @@ def get_provider(name: str | None = None, model: str | None = None, role: str | 
     api_key = os.environ.get(KEY_VARS[name])
     if not api_key:
         raise LLMError(f"{KEY_VARS[name]} is not set (add it to .env)")
+    log_path = _env("LLM_CALL_LOG")
+    common: dict[str, Any] = {"role": role, "call_log": Path(log_path) if log_path else DEFAULT_CALL_LOG}
     if name == "anthropic":
-        return AnthropicProvider(model, api_key)
-    return OpenAICompatibleProvider(name, model, api_key, GROQ_BASE_URL if name == "groq" else None)
+        return AnthropicProvider(model, api_key, **common)
+    return OpenAICompatibleProvider(name, model, api_key, GROQ_BASE_URL if name == "groq" else None, **common)
 
 
 _FENCE_RE = re.compile(r"^```(?:json)?\s*|\s*```$", re.IGNORECASE)
@@ -165,5 +252,8 @@ def parse_json(text: str) -> dict[str, Any]:
     return value
 
 
-def complete_json(llm: Provider, system: str, user: str, *, max_tokens: int = DEFAULT_MAX_TOKENS) -> dict[str, Any]:
-    return parse_json(llm.complete(system, user, json_mode=True, max_tokens=max_tokens))
+def complete_json(
+    llm: Provider, system: str, user: str, *, max_tokens: int = DEFAULT_MAX_TOKENS, tag: str | None = None
+) -> tuple[dict[str, Any], Completion]:
+    result = llm.complete(system, user, json_mode=True, max_tokens=max_tokens, tag=tag)
+    return parse_json(result.text), result
