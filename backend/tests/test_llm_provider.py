@@ -13,7 +13,7 @@ REAL_LOAD_DOTENV = p.load_dotenv  # captured before the autouse fixture stubs it
 @pytest.fixture(autouse=True)
 def clean_env(monkeypatch):
     monkeypatch.setattr(p, "load_dotenv", lambda *a, **k: None)
-    for var in ("LLM_PROVIDER", "LLM_MODEL", "LLM_REASONING_EFFORT", "LLM_CALL_LOG",
+    for var in ("LLM_PROVIDER", "LLM_MODEL", "LLM_REASONING_EFFORT", "LLM_CALL_LOG", "LLM_TPM_LIMIT", "LLM_RPM_LIMIT",
                 *p.ROLE_MODEL_VARS.values(), *p.ROLE_EFFORT_VARS.values(), *p.KEY_VARS.values()):
         monkeypatch.delenv(var, raising=False)
 
@@ -115,6 +115,39 @@ def test_reasoning_effort_only_sent_to_gpt_oss(model, sent):
     result = llm.complete("s", "u")
     assert captured.get("reasoning_effort") == sent
     assert result.reasoning_effort == sent
+
+
+def test_groq_gets_free_plan_limits_with_headroom():
+    rl = p.build_limiter("groq")
+    assert (rl.tpm, rl.rpm) == (7200, 27)
+
+
+def test_limits_can_be_overridden_or_disabled(monkeypatch):
+    assert p.build_limiter("anthropic") is None
+    monkeypatch.setenv("LLM_TPM_LIMIT", "20000")
+    monkeypatch.setenv("LLM_RPM_LIMIT", "off")
+    rl = p.build_limiter("groq")
+    assert (rl.tpm, rl.rpm) == (18000, None)
+
+
+def test_calls_are_throttled_and_settled_to_actual_usage():
+    from margin.llm.ratelimit import RateLimiter
+
+    now = [0.0]
+    sleeps = []
+
+    def sleep(s):
+        sleeps.append(s)
+        now[0] += s
+
+    limiter = RateLimiter(3000, None, clock=lambda: now[0], sleep=sleep)
+    llm = EchoProvider("fake-1", limiter=limiter)  # each call really uses 150 tokens
+    for _ in range(10):
+        result = llm.complete("s" * 3500, "u", json_mode=True)  # ~1000 input + output estimate
+    # After the first call the output estimate tracks real output (30 tokens), so most calls fit.
+    assert limiter.tokens_in_window() == 1500
+    assert result.usage_record()["throttled_s"] >= 0
+    assert llm.estimate_call_tokens("s" * 3500, "u", 4096) < 1100
 
 
 def test_dotenv_does_not_override_existing_env(tmp_path, monkeypatch):

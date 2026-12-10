@@ -20,6 +20,11 @@ environment variables take precedence.
     result = llm.complete(system="...", user="...")      # Completion: .text, .usage
     data, result = complete_json(llm, system="...", user="...")
 
+Calls are throttled client-side to stay under tokens/requests-per-minute
+limits (LLM_TPM_LIMIT, LLM_RPM_LIMIT; Groq defaults to its free plan, 8000
+tokens and 30 requests per minute, with 10% headroom). Set either to "off" to
+disable.
+
 Every call's token usage is returned on the Completion and appended to a
 call log (results/llm_calls.jsonl by default, override with LLM_CALL_LOG), so
 evals can report tokens and cost per chart.
@@ -34,7 +39,9 @@ import time
 from dataclasses import asdict, dataclass, field
 from datetime import datetime, timezone
 from pathlib import Path
-from typing import Any
+from typing import Any, Callable
+
+from margin.llm.ratelimit import RateLimiter, estimate_tokens
 
 REPO_ROOT = Path(__file__).resolve().parents[4]
 
@@ -61,6 +68,9 @@ REASONING_EFFORTS = ("low", "medium", "high")
 GROQ_BASE_URL = "https://api.groq.com/openai/v1"
 DEFAULT_MAX_TOKENS = 4096
 DEFAULT_CALL_LOG = REPO_ROOT / "results" / "llm_calls.jsonl"
+# Per-model (tokens per minute, requests per minute). Groq's free plan.
+DEFAULT_RATE_LIMITS: dict[str, tuple[int, int]] = {"groq": (8000, 30)}
+RATE_LIMIT_HEADROOM = 0.9
 
 
 class LLMError(RuntimeError):
@@ -86,6 +96,7 @@ class Completion:
     usage: Usage = field(default_factory=Usage)
     latency_s: float = 0.0
     reasoning_effort: str | None = None  # effort actually sent, None if not applicable
+    throttled_s: float = 0.0  # time spent waiting for the rate limiter
 
     def usage_record(self) -> dict[str, Any]:
         """Compact usage summary to store next to whatever the call produced."""
@@ -96,6 +107,7 @@ class Completion:
             "total_tokens": self.usage.total_tokens,
             "latency_s": round(self.latency_s, 3),
             "reasoning_effort": self.reasoning_effort,
+            "throttled_s": round(self.throttled_s, 3),
         }
 
 
@@ -109,12 +121,33 @@ class BaseProvider:
     name: str = "base"
 
     def __init__(
-        self, model: str, *, role: str | None = None, call_log: Path | None = None, reasoning_effort: str | None = None
+        self,
+        model: str,
+        *,
+        role: str | None = None,
+        call_log: Path | None = None,
+        reasoning_effort: str | None = None,
+        limiter: RateLimiter | None = None,
+        sleep: Callable[[float], None] = time.sleep,
     ):
         self.model = model
         self.role = role
         self.call_log = call_log
         self.reasoning_effort = reasoning_effort
+        self.limiter = limiter
+        self.sleep = sleep
+        self._expected_output: float | None = None  # running average of output tokens
+
+    def estimate_call_tokens(self, system: str, user: str, max_tokens: int) -> int:
+        """Input estimate plus expected output (running average, capped at max_tokens)."""
+        expected = self._expected_output if self._expected_output is not None else min(max_tokens, 1024)
+        return estimate_tokens(system) + estimate_tokens(user) + int(min(expected, max_tokens))
+
+    def _observe_output(self, output_tokens: int) -> None:
+        if output_tokens <= 0:
+            return
+        prev = self._expected_output
+        self._expected_output = output_tokens if prev is None else 0.7 * prev + 0.3 * output_tokens
 
     @property
     def effective_reasoning_effort(self) -> str | None:
@@ -127,9 +160,16 @@ class BaseProvider:
     def complete(
         self, system: str, user: str, *, json_mode: bool = False, max_tokens: int = DEFAULT_MAX_TOKENS, tag: str | None = None
     ) -> Completion:
+        estimate = self.estimate_call_tokens(system, user, max_tokens)
+        reservation, throttled = self.limiter.acquire(estimate) if self.limiter else (None, 0.0)
         start = time.monotonic()
         text, usage = self._call(system, user, json_mode=json_mode, max_tokens=max_tokens)
-        result = Completion(text, self.name, self.model, usage, time.monotonic() - start, self.effective_reasoning_effort)
+        if reservation is not None:
+            reservation.settle(usage.total_tokens or estimate)
+        self._observe_output(usage.output_tokens)
+        result = Completion(
+            text, self.name, self.model, usage, time.monotonic() - start, self.effective_reasoning_effort, throttled
+        )
         self._log_call(result, tag)
         return result
 
@@ -257,6 +297,26 @@ def resolve_reasoning_effort(role: str | None = None, effort: str | None = None)
     return value
 
 
+def _limit(var: str, default: int | None) -> int | None:
+    value = _env(var)
+    if value is None:
+        return default
+    if value.lower() in ("0", "off", "none"):
+        return None
+    return int(value)
+
+
+def build_limiter(provider: str) -> RateLimiter | None:
+    default_tpm, default_rpm = DEFAULT_RATE_LIMITS.get(provider, (None, None))
+    tpm, rpm = _limit("LLM_TPM_LIMIT", default_tpm), _limit("LLM_RPM_LIMIT", default_rpm)
+    if not tpm and not rpm:
+        return None
+    return RateLimiter(
+        int(tpm * RATE_LIMIT_HEADROOM) if tpm else None,
+        max(1, int(rpm * RATE_LIMIT_HEADROOM)) if rpm else None,
+    )
+
+
 def get_provider(
     name: str | None = None, model: str | None = None, role: str | None = None, reasoning_effort: str | None = None
 ) -> Provider:
@@ -274,6 +334,7 @@ def get_provider(
         "role": role,
         "call_log": Path(log_path) if log_path else DEFAULT_CALL_LOG,
         "reasoning_effort": resolve_reasoning_effort(role, reasoning_effort),
+        "limiter": build_limiter(name),
     }
     if name == "anthropic":
         return AnthropicProvider(model, api_key, **common)
