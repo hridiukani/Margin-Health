@@ -1,0 +1,136 @@
+"""Reference coding drafts, using a fake LLM (no API calls)."""
+
+import json
+
+import pytest
+
+from margin.data.aci import draft
+from margin.data.jsonl import read_jsonl, write_jsonl
+from margin.llm.provider import LLMError
+
+NOTE_TEXT = """CHIEF COMPLAINT
+
+Follow-up.
+
+HISTORY OF PRESENT ILLNESS
+
+The patient has a history of hypertension and gout. Gout has been quiet for years.
+
+ASSESSMENT AND PLAN
+
+Hypertension.
+Medical Reasoning: Blood pressure is elevated today.
+Medical Treatment: Increase lisinopril to 20 mg daily.
+"""
+
+GOOD = {
+    "mdm": {"problems": "moderate", "data": "straightforward", "risk": "moderate", "rationale": "Uncontrolled HTN, Rx change."},
+    "em_level": "99214",
+    "codes": [
+        {"code": "i10", "description": "Essential hypertension", "chronic": True, "quote": "Increase   lisinopril to 20 mg daily."},
+        {"code": "I10", "description": "dup", "chronic": True, "quote": "Hypertension."},
+    ],
+    "history_only": [{"code": "M109", "description": "Gout, unspecified", "quote": "history of hypertension and gout"}],
+}
+
+
+class FakeLLM:
+    name, model = "fake", "fake-1"
+
+    def __init__(self, responses):
+        self.responses = list(responses)
+        self.calls = 0
+
+    def complete(self, system, user, *, json_mode=False, max_tokens=0):
+        self.calls += 1
+        r = self.responses.pop(0)
+        return r if isinstance(r, str) else json.dumps(r)
+
+
+def _note(note_id="D2N001", text=NOTE_TEXT):
+    return {"note_id": note_id, "note_text": text}
+
+
+def test_draft_note_normalizes_and_checks_quotes():
+    rec = draft.draft_note(FakeLLM([GOOD]), _note())
+    assert rec["verified"] is False
+    assert rec["em_level"] == "99214"
+    assert [c["code"] for c in rec["codes"]] == ["I10"]  # normalized and de-duplicated
+    assert rec["codes"][0]["quote_found"] is True  # whitespace/case-insensitive match
+    assert rec["history_only"][0]["code"] == "M10.9"  # dot inserted
+    assert rec["draft"]["codes"] == ["I10"] and rec["draft"]["model"] == "fake-1"
+
+
+def test_em_level_comes_from_mdm_elements_not_stated_level():
+    raw = {**GOOD, "em_level": "99215"}
+    rec = draft.draft_note(FakeLLM([raw]), _note())
+    assert rec["em_level"] == "99214"
+    assert rec["draft"]["stated_em_level"] == "99215"
+    assert any("stated" in w for w in rec["draft"]["warnings"])
+
+
+def test_fabricated_quote_is_flagged():
+    raw = {**GOOD, "codes": [{"code": "I10", "description": "HTN", "chronic": True, "quote": "BP 190/110 in clinic"}]}
+    rec = draft.draft_note(FakeLLM([raw]), _note())
+    assert rec["codes"][0]["quote_found"] is False
+    assert any("not found" in w for w in rec["draft"]["warnings"])
+
+
+def test_malformed_codes_are_dropped_with_warning():
+    raw = {**GOOD, "codes": [*GOOD["codes"], {"code": "hypertension", "quote": "x"}]}
+    rec = draft.draft_note(FakeLLM([raw]), _note())
+    assert [c["code"] for c in rec["codes"]] == ["I10"]
+    assert any("malformed" in w for w in rec["draft"]["warnings"])
+
+
+@pytest.mark.parametrize(
+    "raw",
+    [
+        {**GOOD, "codes": []},
+        {**GOOD, "mdm": {"problems": "huge", "data": "low", "risk": "low"}},
+    ],
+)
+def test_unusable_drafts_raise(raw):
+    with pytest.raises(LLMError):
+        draft.draft_note(FakeLLM([raw]), _note())
+
+
+def test_history_only_excludes_coded_conditions():
+    raw = {**GOOD, "history_only": [{"code": "I10", "description": "HTN", "quote": "history of hypertension"}]}
+    rec = draft.draft_note(FakeLLM([raw]), _note())
+    assert rec["history_only"] == []
+
+
+def test_draft_all_is_resumable_and_never_overwrites_verified(tmp_path):
+    out = tmp_path / "reference_coding.jsonl"
+    notes = [_note("D2N001"), _note("D2N002"), _note("D2N003")]
+
+    llm = FakeLLM([GOOD, "not json at all", GOOD])
+    stats = draft.draft_all(llm, notes, out, log=lambda *_: None)
+    assert stats == {"drafted": 2, "skipped": 0, "failed": 1}
+    assert [r["note_id"] for r in read_jsonl(out)] == ["D2N001", "D2N003"]
+
+    # Mark one verified; a redraft must skip it and only fill the gap / redo the unverified one.
+    records = read_jsonl(out)
+    records[0]["verified"] = True
+    write_jsonl(out, records)
+    llm = FakeLLM([GOOD, GOOD])
+    stats = draft.draft_all(llm, notes, out, redraft=True, log=lambda *_: None)
+    assert stats == {"drafted": 2, "skipped": 1, "failed": 0}
+    after = {r["note_id"]: r for r in read_jsonl(out)}
+    assert after["D2N001"]["verified"] is True
+    assert list(after) == ["D2N001", "D2N002", "D2N003"]
+
+
+def test_draft_all_respects_limit_and_ids(tmp_path):
+    out = tmp_path / "rc.jsonl"
+    notes = [_note(f"D2N00{i}") for i in range(1, 5)]
+    llm = FakeLLM([GOOD] * 4)
+    draft.draft_all(llm, notes, out, limit=2, log=lambda *_: None)
+    assert llm.calls == 2
+    draft.draft_all(llm, notes, out, ids={"D2N004"}, log=lambda *_: None)
+    assert [r["note_id"] for r in read_jsonl(out)] == ["D2N001", "D2N002", "D2N004"]
+
+
+def test_prompt_contains_note_verbatim():
+    assert NOTE_TEXT in draft.build_user_prompt(NOTE_TEXT)
