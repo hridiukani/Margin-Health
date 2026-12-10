@@ -40,3 +40,6 @@ results/*
 .idea/
 .DS_Store
 Thumbs.db
+
+# Downloaded third-party raw data (re-fetch with the source CLI)
+data/aci/raw/
