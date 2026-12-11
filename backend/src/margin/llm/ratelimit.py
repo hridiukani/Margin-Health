@@ -3,11 +3,13 @@
 A sliding 60-second window of (time, tokens) entries. Before a call we reserve
 an estimate; after the call the reservation is corrected to the real usage.
 If a call would exceed a limit we sleep until the oldest entry leaves the window.
+Thread-safe: concurrent callers (e.g. API requests) queue behind one lock.
 """
 
 from __future__ import annotations
 
 import math
+import threading
 import time
 from collections import deque
 from typing import Callable
@@ -47,6 +49,7 @@ class RateLimiter:
         self.clock = clock
         self.sleep = sleep
         self._entries: deque[Reservation] = deque()
+        self._lock = threading.Lock()
 
     @property
     def enabled(self) -> bool:
@@ -62,6 +65,10 @@ class RateLimiter:
 
     def acquire(self, tokens: int) -> tuple[Reservation, float]:
         """Wait until `tokens` fit in the window, then reserve them. Returns (reservation, seconds waited)."""
+        with self._lock:  # waiting while holding the lock serializes callers, which is what we want
+            return self._acquire(tokens)
+
+    def _acquire(self, tokens: int) -> tuple[Reservation, float]:
         waited = 0.0
         while True:
             now = self.clock()
