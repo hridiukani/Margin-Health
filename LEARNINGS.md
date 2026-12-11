@@ -2,6 +2,25 @@
 
 Short notes on design decisions and surprising results, newest first.
 
+## 2026-12-10: Review agent
+
+- **One leveling rule everywhere.** The agent rates MDM elements and `margin.data.mdm` computes the level, just as for the gold labels. The MDM and ICD-10 rule text lives in `margin/coding_rules.py` and is shared by the drafting and agent prompts (the draft prompt text didn't change; I verified it byte for byte). Level findings are reconciled with the calculator: one that contradicts it is dropped, and a missing one is derived.
+- **Deterministic guards on the model's output.**
+  - A finding with an evidence quote that isn't in the note is `ungrounded` and can't flag a chart.
+  - An undocumented diagnosis and a calculator-confirmed level finding need no quote (`not_applicable`).
+  - Code findings must fit the claim: an unsupported or missing-element code must be billed, and an uncoded condition must not be.
+- **Kept raw output.** Each review stores `model_output`, and `build_review()` is pure, so rule changes can be re-checked on saved runs without spending tokens. That's how the fixes below were checked.
+- **Qwen (`qwen/qwen3.8-27b`) on Groq returns plain JSON with no reasoning tokens in JSON mode,** so no special parameters were needed. The prompt asks for compact output (short keys, 15-word explanations and quotes). The real run used about 1,240 tokens per chart: about 980 in and 230–285 out.
+- **First real run (3 stress charts, agent-v1):** all three E/M levels were correct. One of two injected issues was caught with the right type. There were 3 false-positive findings:
+  1. A code-knowledge error: Qwen read S50.861A (insect bite) as a contusion.
+  2. A history-only, unbilled condition reported as `uncoded_chronic_condition`, even though the model's own explanation said it wasn't managed.
+  3. `missing_required_element` for a code that wasn't billed.
+
+  The correct level finding was also marked ungrounded because the model left its quote empty. Fixes:
+  - #3 and the empty level quote are now handled by deterministic rules (verified offline on the saved outputs).
+  - #2 is addressed by a prompt change (agent-v2), not yet measured.
+  - #1 needs either a stronger model or code descriptions in the prompt. **Code-knowledge errors look like the main precision risk for small models,** and the evals should measure them separately.
+
 ## 2026-12-10: Running on Groq's free plan
 
 - **Separate models per role.** `DRAFT_MODEL` (reference drafting) and `AGENT_MODEL` (review agent and evals) both fall back to `LLM_MODEL`, and `--model` overrides either. Keeping them separate means the agent being evaluated doesn't have to be the model that drafted the gold labels. That reduces self-agreement bias, and on Groq, where limits are per model, it also doubles the daily budget.
