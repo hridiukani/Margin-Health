@@ -6,6 +6,8 @@ We then:
   (the same calculator used for the gold labels),
 - reconcile level findings with that level: a level finding that disagrees is
   dropped, and a missing one is derived,
+- drop code findings that contradict the claim (an unsupported or missing-element
+  code must be billed; an uncoded condition must not be),
 - ground every evidence quote against the note with margin.grounding (the same
   matching used for drafts); quotes not found are marked ungrounded and logged,
 - set the verdict to "flag" only if at least one finding is not ungrounded.
@@ -51,6 +53,22 @@ def ground(finding: LLMFinding, note_text: str) -> str:
     return "grounded" if quote_in_note(finding.quote, note_text) else "ungrounded"
 
 
+BILLED_CODE_ISSUES = (IssueType.UNSUPPORTED_DIAGNOSIS, IssueType.MISSING_REQUIRED_ELEMENT)
+
+
+def claim_conflict(finding: LLMFinding, billed_codes: list[str]) -> str | None:
+    """Why a code finding cannot be right given the claim, or None if it is consistent."""
+    if finding.type in IssueType.LEVEL_ISSUES:
+        return None
+    if finding.code is None or finding.code in EM_CODES:
+        return "no ICD-10-CM code given"
+    if finding.type in BILLED_CODE_ISSUES and finding.code not in billed_codes:
+        return f"{finding.code} is not on the claim"
+    if finding.type == IssueType.UNCODED_CHRONIC_CONDITION and finding.code in billed_codes:
+        return f"{finding.code} is already billed"
+    return None
+
+
 def expected_level_issue(recommended: str, billed: str) -> str | None:
     if recommended == billed:
         return None
@@ -92,6 +110,10 @@ def build_review(
                 warnings.append(f"dropped {f.type}: MDM gives {recommended}, billed {claim.em_level}")
                 continue
             level_reported = True
+        conflict = claim_conflict(f, claim.icd10_codes)
+        if conflict:
+            warnings.append(f"dropped {f.type}: {conflict}")
+            continue
         grounding = ground(f, note_text)
         if grounding == "ungrounded":
             msg = f"ungrounded {f.type} ({f.code}): quote not found in note: {f.quote!r}"

@@ -147,6 +147,23 @@ def test_missing_level_finding_is_derived_from_mdm():
     assert r.verdict == "flag"
 
 
+@pytest.mark.parametrize(
+    "finding, reason",
+    [
+        ({"type": "missing_required_element", "code": "E55.9", "why": "x", "quote": "Past medical history of gout."},
+         "E55.9 is not on the claim"),
+        ({"type": "unsupported_diagnosis", "code": "J45.909", "why": "x", "quote": ""}, "J45.909 is not on the claim"),
+        ({"type": "uncoded_chronic_condition", "code": "I10", "why": "x", "quote": "Essential hypertension, uncontrolled."},
+         "I10 is already billed"),
+        ({"type": "unsupported_diagnosis", "code": None, "why": "x", "quote": ""}, "no ICD-10-CM code given"),
+    ],
+)
+def test_code_findings_that_contradict_the_claim_are_dropped(finding, reason):
+    r = agent.review_note(MockLLM(response([finding], verdict="flag")), NOTE)  # claim: I10, M10.9
+    assert r.findings == [] and r.verdict == "pass"
+    assert f"dropped {finding['type']}: {reason}" in r.warnings
+
+
 def test_unexplained_code_differences_are_warned():
     r = agent.review_note(MockLLM(response([], verdict="pass")), NOTE)  # M10.9 billed, not recommended, no finding
     assert any("billed M10.9" in w for w in r.warnings)
