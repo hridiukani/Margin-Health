@@ -18,6 +18,28 @@ def test_committed_dataset_validates(name):
         assert note["source"]["dataset"] == name
 
 
+def test_eval_subset_only_for_aci():
+    with pytest.raises(ValueError):
+        load_dataset("stress", subset="eval")
+    with pytest.raises(ValueError):
+        load_dataset("aci", subset="tiny")
+
+
+def test_eval_subset_filters_aci(monkeypatch, tmp_path):
+    import json
+
+    from margin.data import datasets
+    from margin.data.aci import subset
+
+    (tmp_path / "aci").mkdir()
+    rows = [{"note_id": f"D2N00{i}"} for i in range(1, 4)]
+    for fname in ("notes.jsonl", "labels.jsonl"):
+        (tmp_path / "aci" / fname).write_text("".join(json.dumps(r) + "\n" for r in rows), encoding="utf-8")
+    monkeypatch.setattr(datasets, "DATA_DIR", tmp_path)
+    monkeypatch.setattr(subset, "load_eval_subset", lambda: ["D2N002"])
+    assert [n["note_id"] for n, _ in load_dataset("aci", subset="eval")] == ["D2N002"]
+
+
 def test_unknown_dataset_is_rejected():
     with pytest.raises(ValueError):
         dataset_dir("nope")

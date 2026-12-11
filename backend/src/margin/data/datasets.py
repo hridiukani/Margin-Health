@@ -5,6 +5,7 @@ notes.jsonl (note text + submitted claim) and labels.jsonl (gold answer).
 
     load_dataset("aci")     # headline benchmark: ACI-Bench expert-written notes
     load_dataset("stress")  # template-generated notes covering every error type
+    load_dataset("aci", subset="eval")  # the fixed 50-chart ACI subset for fast iteration
 """
 
 from __future__ import annotations
@@ -25,8 +26,16 @@ def dataset_dir(name: str) -> Path:
     return DATA_DIR / name
 
 
-def load_dataset(name: str) -> list[tuple[dict[str, Any], dict[str, Any]]]:
-    """Return (note, label) pairs for a dataset, joined on note_id, in file order."""
+SUBSETS = ("eval",)
+
+
+def load_dataset(name: str, subset: str | None = None) -> list[tuple[dict[str, Any], dict[str, Any]]]:
+    """Return (note, label) pairs for a dataset, joined on note_id, in file order.
+
+    subset="eval" (aci only) keeps just the fixed 50-chart eval subset.
+    """
+    if subset is not None and (subset not in SUBSETS or name != "aci"):
+        raise ValueError(f"subset {subset!r} is not available for dataset {name!r}")
     d = dataset_dir(name)
     notes_path, labels_path = d / "notes.jsonl", d / "labels.jsonl"
     if not notes_path.exists() or not labels_path.exists():
@@ -36,4 +45,10 @@ def load_dataset(name: str) -> list[tuple[dict[str, Any], dict[str, Any]]]:
     missing = [n["note_id"] for n in notes if n["note_id"] not in labels]
     if missing or len(labels) != len(notes):
         raise ValueError(f"dataset {name!r}: notes and labels do not match (unlabeled: {missing[:5]})")
-    return [(n, labels[n["note_id"]]) for n in notes]
+    pairs = [(n, labels[n["note_id"]]) for n in notes]
+    if subset == "eval":
+        from margin.data.aci.subset import load_eval_subset  # local import: aci modules import this one
+
+        keep = set(load_eval_subset())
+        pairs = [(n, l) for n, l in pairs if n["note_id"] in keep]
+    return pairs
