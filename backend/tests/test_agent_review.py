@@ -197,6 +197,11 @@ def test_prompt_contains_note_and_claim_but_no_gold_label():
     assert user == build_user_prompt(note)
 
 
+def test_prompt_rules_for_quotes_and_history_only_conditions():
+    assert 'Use "" for unsupported_diagnosis and level findings.' in SYSTEM_PROMPT
+    assert "only in history and NOT billed is not a finding" in SYSTEM_PROMPT
+
+
 def test_prompt_lists_exactly_the_five_issue_types():
     for t in IssueType.ALL:
         assert f"- {t}:" in SYSTEM_PROMPT
