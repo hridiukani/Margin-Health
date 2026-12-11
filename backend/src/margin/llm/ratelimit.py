@@ -60,8 +60,9 @@ class RateLimiter:
             self._entries.popleft()
 
     def tokens_in_window(self) -> int:
-        self._prune(self.clock())
-        return sum(e.tokens for e in self._entries)
+        with self._lock:
+            self._prune(self.clock())
+            return sum(e.tokens for e in self._entries)
 
     def acquire(self, tokens: int) -> tuple[Reservation, float]:
         """Wait until `tokens` fit in the window, then reserve them. Returns (reservation, seconds waited)."""
