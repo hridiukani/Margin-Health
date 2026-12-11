@@ -244,6 +244,8 @@ def main(argv: list[str] | None = None) -> None:
     parser.add_argument("--model", help="override DRAFT_MODEL / LLM_MODEL for this run")
     parser.add_argument("--reasoning-effort", choices=REASONING_EFFORTS, help="gpt-oss reasoning effort (default: low)")
     args = parser.parse_args(argv)
+    if hasattr(sys.stdout, "reconfigure"):
+        sys.stdout.reconfigure(encoding="utf-8")  # model output can contain Unicode; Windows consoles default to cp1252
 
     try:
         llm = get_provider(role="draft", model=args.model, reasoning_effort=args.reasoning_effort)
