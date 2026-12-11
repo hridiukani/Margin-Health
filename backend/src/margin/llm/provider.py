@@ -25,6 +25,10 @@ limits (LLM_TPM_LIMIT, LLM_RPM_LIMIT; Groq defaults to its free plan, 8000
 tokens and 30 requests per minute, with 10% headroom). Set either to "off" to
 disable.
 
+Rate-limit (429) errors are retried after the server's retry-after, with
+exponential backoff for transient errors. A daily limit raises DailyLimitError
+so long runs can stop cleanly and resume later.
+
 Every call's token usage is returned on the Completion and appended to a
 call log (results/llm_calls.jsonl by default, override with LLM_CALL_LOG), so
 evals can report tokens and cost per chart.
@@ -42,6 +46,7 @@ from pathlib import Path
 from typing import Any, Callable
 
 from margin.llm.ratelimit import RateLimiter, estimate_tokens
+from margin.llm.retry import RetryPolicy, classify
 
 REPO_ROOT = Path(__file__).resolve().parents[4]
 
@@ -77,6 +82,14 @@ class LLMError(RuntimeError):
     pass
 
 
+class DailyLimitError(LLMError):
+    """The provider's daily quota is used up; retrying today will not help."""
+
+    def __init__(self, message: str, retry_after_s: float | None = None):
+        super().__init__(message)
+        self.retry_after_s = retry_after_s
+
+
 @dataclass(frozen=True)
 class Usage:
     input_tokens: int = 0
@@ -97,6 +110,8 @@ class Completion:
     latency_s: float = 0.0
     reasoning_effort: str | None = None  # effort actually sent, None if not applicable
     throttled_s: float = 0.0  # time spent waiting for the rate limiter
+    retries: int = 0
+    backoff_s: float = 0.0  # time spent waiting between retries
 
     def usage_record(self) -> dict[str, Any]:
         """Compact usage summary to store next to whatever the call produced."""
@@ -108,6 +123,8 @@ class Completion:
             "latency_s": round(self.latency_s, 3),
             "reasoning_effort": self.reasoning_effort,
             "throttled_s": round(self.throttled_s, 3),
+            "retries": self.retries,
+            "backoff_s": round(self.backoff_s, 3),
         }
 
 
@@ -128,6 +145,7 @@ class BaseProvider:
         call_log: Path | None = None,
         reasoning_effort: str | None = None,
         limiter: RateLimiter | None = None,
+        retry: RetryPolicy | None = None,
         sleep: Callable[[float], None] = time.sleep,
     ):
         self.model = model
@@ -135,6 +153,7 @@ class BaseProvider:
         self.call_log = call_log
         self.reasoning_effort = reasoning_effort
         self.limiter = limiter
+        self.retry = retry or RetryPolicy()
         self.sleep = sleep
         self._expected_output: float | None = None  # running average of output tokens
 
@@ -163,15 +182,35 @@ class BaseProvider:
         estimate = self.estimate_call_tokens(system, user, max_tokens)
         reservation, throttled = self.limiter.acquire(estimate) if self.limiter else (None, 0.0)
         start = time.monotonic()
-        text, usage = self._call(system, user, json_mode=json_mode, max_tokens=max_tokens)
+        text, usage, retries, backoff = self._call_with_retry(system, user, json_mode=json_mode, max_tokens=max_tokens)
         if reservation is not None:
             reservation.settle(usage.total_tokens or estimate)
         self._observe_output(usage.output_tokens)
         result = Completion(
-            text, self.name, self.model, usage, time.monotonic() - start, self.effective_reasoning_effort, throttled
+            text, self.name, self.model, usage, time.monotonic() - start - backoff, self.effective_reasoning_effort,
+            throttled, retries, backoff,
         )
         self._log_call(result, tag)
         return result
+
+    def _call_with_retry(self, system: str, user: str, *, json_mode: bool, max_tokens: int) -> tuple[str, Usage, int, float]:
+        backoff = 0.0
+        for attempt in range(self.retry.max_retries + 1):
+            try:
+                text, usage = self._call(system, user, json_mode=json_mode, max_tokens=max_tokens)
+                return text, usage, attempt, backoff
+            except Exception as exc:  # SDK errors are classified by status code, not type
+                decision = classify(exc)
+                if not decision.retryable:
+                    raise
+                if decision.daily_limit:
+                    raise DailyLimitError(f"{self.name} daily limit reached for {self.model}: {exc}", decision.retry_after_s) from exc
+                if attempt == self.retry.max_retries:
+                    raise LLMError(f"{self.name} call failed after {attempt} retries: {exc}") from exc
+                delay = self.retry.delay(attempt, decision)
+                self.sleep(delay)
+                backoff += delay
+        raise AssertionError("unreachable")
 
     def _log_call(self, result: Completion, tag: str | None) -> None:
         if self.call_log is None:
@@ -209,7 +248,7 @@ class OpenAICompatibleProvider(BaseProvider):
         if client is None:
             from openai import OpenAI
 
-            client = OpenAI(api_key=api_key, base_url=base_url)
+            client = OpenAI(api_key=api_key, base_url=base_url, max_retries=0)  # we retry ourselves
         self._client = client
 
     def _call(self, system: str, user: str, *, json_mode: bool, max_tokens: int) -> tuple[str, Usage]:
@@ -245,7 +284,7 @@ class AnthropicProvider(BaseProvider):
         if client is None:
             from anthropic import Anthropic
 
-            client = Anthropic(api_key=api_key)
+            client = Anthropic(api_key=api_key, max_retries=0)  # we retry ourselves
         self._client = client
 
     def _call(self, system: str, user: str, *, json_mode: bool, max_tokens: int) -> tuple[str, Usage]:
