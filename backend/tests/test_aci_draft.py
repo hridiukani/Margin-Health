@@ -174,5 +174,21 @@ def test_draft_all_respects_limit_and_ids(tmp_path):
     assert [r["note_id"] for r in read_jsonl(out)] == ["D2N001", "D2N002", "D2N004"]
 
 
+def test_cli_eval_subset_limits_notes(monkeypatch):
+    seen = {}
+    monkeypatch.setattr(draft, "get_provider", lambda **kw: FakeLLM([]))
+    monkeypatch.setattr(draft, "read_jsonl", lambda _: [_note("D2N001"), _note("D2N002"), _note("D2N003")])
+    monkeypatch.setattr(draft, "load_eval_subset", lambda: ["D2N002", "D2N003"])
+
+    def fake_draft_all(llm, notes, **kw):
+        seen["notes"] = [n["note_id"] for n in notes]
+        seen["ids"] = kw["ids"]
+        return {"drafted": 0, "failed": 0, "skipped": 0, "total_with_coding": 0, "remaining": 2}
+
+    monkeypatch.setattr(draft, "draft_all", fake_draft_all)
+    draft.main(["--eval-subset", "--ids", "D2N001", "D2N003"])
+    assert seen == {"notes": ["D2N002", "D2N003"], "ids": {"D2N003"}}
+
+
 def test_prompt_contains_note_verbatim():
     assert NOTE_TEXT in draft.build_user_prompt(NOTE_TEXT)
