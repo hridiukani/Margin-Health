@@ -226,7 +226,10 @@ Provider = BaseProvider
 
 
 def load_dotenv(path: Path = REPO_ROOT / ".env") -> None:
-    """Minimal .env reader: KEY=VALUE lines; never overrides existing variables."""
+    """Minimal .env reader: KEY=VALUE lines; never overrides existing variables.
+
+    Unquoted values may carry an inline comment after whitespace (KEY=x  # note).
+    """
     if not path.exists():
         return
     for line in path.read_text(encoding="utf-8").splitlines():
@@ -234,7 +237,11 @@ def load_dotenv(path: Path = REPO_ROOT / ".env") -> None:
         if not line or line.startswith("#") or "=" not in line:
             continue
         key, value = line.split("=", 1)
-        value = value.strip().strip('"').strip("'")
+        value = value.strip()
+        if value[:1] in ("'", '"') and value[-1:] == value[:1] and len(value) >= 2:
+            value = value[1:-1]
+        else:
+            value = re.split(r"(?:^|\s)#", value, maxsplit=1)[0].strip()
         if value:
             os.environ.setdefault(key.strip(), value)
 

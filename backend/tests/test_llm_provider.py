@@ -165,6 +165,39 @@ def test_dotenv_does_not_override_existing_env(tmp_path, monkeypatch):
     assert "LLM_MODEL" not in os.environ
 
 
+def test_dotenv_strips_inline_comments_but_not_quoted_hashes(tmp_path, monkeypatch):
+    env = tmp_path / ".env"
+    env.write_text(
+        "DRAFT_MODEL=          # ACI drafting\n"
+        "AGENT_MODEL=openai/gpt-oss-20b  # agent\n"
+        "LLM_CALL_LOG='logs/#1.jsonl'\n",
+        encoding="utf-8",
+    )
+    for var in ("DRAFT_MODEL", "AGENT_MODEL", "LLM_CALL_LOG"):
+        monkeypatch.setenv(var, "placeholder")
+        monkeypatch.delenv(var)
+
+    REAL_LOAD_DOTENV(env)
+
+    assert "DRAFT_MODEL" not in os.environ  # comment only: stays unset
+    assert os.environ["AGENT_MODEL"] == "openai/gpt-oss-20b"
+    assert os.environ["LLM_CALL_LOG"] == "logs/#1.jsonl"
+
+
+def test_env_example_parses_to_no_values_except_defaults(tmp_path, monkeypatch):
+    """Copying .env.example must not set any model to comment text."""
+    from pathlib import Path
+
+    example = Path(p.REPO_ROOT / ".env.example")
+    keys = [line.split("=", 1)[0] for line in example.read_text(encoding="utf-8").splitlines() if "=" in line and not line.startswith("#")]
+    for k in keys:
+        monkeypatch.setenv(k, "placeholder")
+        monkeypatch.delenv(k)
+    REAL_LOAD_DOTENV(example)
+    set_keys = {k for k in keys if k in os.environ}
+    assert set_keys == {"LLM_PROVIDER", "NEXT_PUBLIC_API_URL"}
+
+
 @pytest.mark.parametrize(
     "text",
     [
