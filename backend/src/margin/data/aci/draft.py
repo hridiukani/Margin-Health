@@ -29,7 +29,7 @@ from margin.data.aci.source import ACI_DIR, SOURCE_NOTES
 from margin.data.jsonl import read_jsonl, write_jsonl
 from margin.data.mdm import EM_CODE_BY_LEVEL, EM_CODES, MDMLevel, mdm_level
 from margin.data.schema import ICD10_RE, MDM_ELEMENT_LEVELS
-from margin.llm.provider import REASONING_EFFORTS, LLMError, Provider, complete_json, get_provider
+from margin.llm.provider import REASONING_EFFORTS, DailyLimitError, LLMError, Provider, complete_json, get_provider
 
 REFERENCE_CODING = ACI_DIR / "reference_coding.jsonl"
 PROMPT_VERSION = "draft-v1"
@@ -192,10 +192,14 @@ def draft_all(
     redraft: bool = False,
     log=print,
 ) -> dict[str, int]:
-    """Draft codings for notes that need one, saving after each note."""
+    """Draft codings for notes that need one, saving after each note.
+
+    Stops cleanly on a provider daily limit (stats["stopped"] = "daily_limit");
+    everything finished so far is already saved, so rerunning resumes.
+    """
     existing = {r["note_id"]: r for r in read_jsonl(out_path)} if out_path.exists() else {}
     order = [n["note_id"] for n in notes]
-    stats = {"drafted": 0, "skipped": 0, "failed": 0}
+    stats: dict[str, Any] = {"drafted": 0, "skipped": 0, "failed": 0}
 
     todo = []
     for note in notes:
@@ -215,11 +219,17 @@ def draft_all(
             stats["drafted"] += 1
             log(f"drafted {note['note_id']}: {existing[note['note_id']]['em_level']} "
                 f"{[c['code'] for c in existing[note['note_id']]['codes']]}")
+        except DailyLimitError as e:
+            stats["stopped"] = "daily_limit"
+            log(f"Daily limit reached at {note['note_id']}: {e}")
+            break
         except Exception as e:  # keep going; one bad response should not stop a 200-note run
             stats["failed"] += 1
             log(f"FAILED {note['note_id']}: {e}")
             continue
         write_jsonl(out_path, [existing[i] for i in order if i in existing])
+    stats["total_with_coding"] = sum(1 for i in order if i in existing)
+    stats["remaining"] = len(order) - stats["total_with_coding"]
     return stats
 
 
@@ -240,7 +250,12 @@ def main(argv: list[str] | None = None) -> None:
     effort = f", reasoning effort {llm.effective_reasoning_effort}" if llm.effective_reasoning_effort else ""
     print(f"Drafting with {llm.name} / {llm.model}{effort}")
     stats = draft_all(llm, notes, limit=args.limit, ids=set(args.ids) if args.ids else None, redraft=args.redraft)
-    print(f"Done: {stats}")
+    print(f"Drafted {stats['drafted']} this run ({stats['failed']} failed, {stats['skipped']} already done). "
+          f"{stats['total_with_coding']}/{len(notes)} notes have a coding, {stats['remaining']} remaining.")
+    if stats.get("stopped") == "daily_limit":
+        print("Stopped: the provider's daily limit is used up. Everything finished is saved; "
+              "rerun the same command tomorrow to resume.")
+        sys.exit(2)
 
 
 if __name__ == "__main__":

@@ -73,7 +73,8 @@ def test_cli_passes_model_and_effort_to_draft_role(monkeypatch, tmp_path):
 
     monkeypatch.setattr(draft, "get_provider", fake_get_provider)
     monkeypatch.setattr(draft, "read_jsonl", lambda _: [_note()])
-    monkeypatch.setattr(draft, "draft_all", lambda llm, notes, **kw: {"drafted": 0})
+    monkeypatch.setattr(draft, "draft_all", lambda llm, notes, **kw: {
+        "drafted": 0, "failed": 0, "skipped": 0, "total_with_coding": 0, "remaining": 1})
     draft.main(["--model", "openai/gpt-oss-20b", "--reasoning-effort", "medium"])
     assert seen == {"role": "draft", "model": "openai/gpt-oss-20b", "reasoning_effort": "medium"}
 
@@ -124,7 +125,7 @@ def test_draft_all_is_resumable_and_never_overwrites_verified(tmp_path):
 
     llm = FakeLLM([GOOD, "not json at all", GOOD])
     stats = draft.draft_all(llm, notes, out, log=lambda *_: None)
-    assert stats == {"drafted": 2, "skipped": 0, "failed": 1}
+    assert stats == {"drafted": 2, "skipped": 0, "failed": 1, "total_with_coding": 2, "remaining": 1}
     assert [r["note_id"] for r in read_jsonl(out)] == ["D2N001", "D2N003"]
 
     # Mark one verified; a redraft must skip it and only fill the gap / redo the unverified one.
@@ -133,10 +134,34 @@ def test_draft_all_is_resumable_and_never_overwrites_verified(tmp_path):
     write_jsonl(out, records)
     llm = FakeLLM([GOOD, GOOD])
     stats = draft.draft_all(llm, notes, out, redraft=True, log=lambda *_: None)
-    assert stats == {"drafted": 2, "skipped": 1, "failed": 0}
+    assert stats == {"drafted": 2, "skipped": 1, "failed": 0, "total_with_coding": 3, "remaining": 0}
     after = {r["note_id"]: r for r in read_jsonl(out)}
     assert after["D2N001"]["verified"] is True
     assert list(after) == ["D2N001", "D2N002", "D2N003"]
+
+
+def test_draft_all_stops_cleanly_on_daily_limit(tmp_path):
+    from margin.llm.provider import DailyLimitError
+
+    class Quota(FakeLLM):
+        def _call(self, system, user, *, json_mode, max_tokens):
+            if self.calls == 2:
+                raise DailyLimitError("groq daily limit reached", 433.0)
+            return super()._call(system, user, json_mode=json_mode, max_tokens=max_tokens)
+
+    out = tmp_path / "rc.jsonl"
+    notes = [_note(f"D2N00{i}") for i in range(1, 6)]
+    llm = Quota([GOOD] * 5)
+    stats = draft.draft_all(llm, notes, out, log=lambda *_: None)
+    assert stats["stopped"] == "daily_limit"
+    assert stats["drafted"] == 2 and stats["failed"] == 0
+    assert stats["total_with_coding"] == 2 and stats["remaining"] == 3
+    assert llm.calls == 2  # stopped instead of hammering the API for the other notes
+    assert [r["note_id"] for r in read_jsonl(out)] == ["D2N001", "D2N002"]
+
+    # Tomorrow: the same command resumes where it stopped.
+    stats = draft.draft_all(FakeLLM([GOOD] * 3), notes, out, log=lambda *_: None)
+    assert stats["drafted"] == 3 and stats["skipped"] == 2 and stats["remaining"] == 0
 
 
 def test_draft_all_respects_limit_and_ids(tmp_path):
