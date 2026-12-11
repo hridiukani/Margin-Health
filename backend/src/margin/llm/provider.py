@@ -7,6 +7,7 @@ same provider:
     role "draft" (ACI reference drafting): --model, else DRAFT_MODEL, else LLM_MODEL
     role "agent" (review agent and evals): --model, else AGENT_MODEL, else LLM_MODEL
 
+then the role's default for the provider (agent on groq: qwen/qwen3.8-27b),
 and finally the provider's default model.
 
 Reasoning effort (low | medium | high) is resolved the same way, from
@@ -63,6 +64,10 @@ KEY_VARS: dict[str, str] = {
 ROLE_MODEL_VARS: dict[str, str] = {
     "draft": "DRAFT_MODEL",
     "agent": "AGENT_MODEL",
+}
+# Role-specific defaults, used when neither the role's env var nor LLM_MODEL is set.
+ROLE_DEFAULT_MODELS: dict[str, dict[str, str]] = {
+    "agent": {"groq": "qwen/qwen3.8-27b"},
 }
 ROLE_EFFORT_VARS: dict[str, str] = {
     "draft": "DRAFT_REASONING_EFFORT",
@@ -316,11 +321,12 @@ def _env(var: str) -> str | None:
 
 
 def resolve_model(provider: str, role: str | None = None, model: str | None = None) -> str:
-    """Explicit model, else the role's env var, else LLM_MODEL, else the provider default."""
+    """Explicit model, else the role's env var, else LLM_MODEL, else the role default, else the provider default."""
     if role is not None and role not in ROLE_MODEL_VARS:
         raise LLMError(f"unknown role {role!r}; choose from {sorted(ROLE_MODEL_VARS)}")
     role_model = _env(ROLE_MODEL_VARS[role]) if role else None
-    return model or role_model or _env("LLM_MODEL") or DEFAULT_MODELS[provider]
+    role_default = ROLE_DEFAULT_MODELS.get(role or "", {}).get(provider)
+    return model or role_model or _env("LLM_MODEL") or role_default or DEFAULT_MODELS[provider]
 
 
 def supports_reasoning_effort(model: str) -> bool:

@@ -50,6 +50,9 @@ def test_llm_model_overrides_default(monkeypatch):
     "env, role, flag, expected",
     [
         ({}, "draft", None, p.DEFAULT_MODELS["groq"]),
+        ({}, "agent", None, "qwen/qwen3.8-27b"),  # agent's groq default
+        ({"AGENT_MODEL": "openai/gpt-oss-20b"}, "agent", None, "openai/gpt-oss-20b"),
+        ({"AGENT_MODEL": "openai/gpt-oss-20b"}, "agent", "from-flag", "from-flag"),
         ({"LLM_MODEL": "shared"}, "draft", None, "shared"),
         ({"LLM_MODEL": "shared", "DRAFT_MODEL": "drafter"}, "draft", None, "drafter"),
         ({"LLM_MODEL": "shared", "DRAFT_MODEL": "drafter"}, "agent", None, "shared"),
