@@ -8,6 +8,7 @@ saved immediately; `v` marks the coding verified.
 Usage:
     uv run python -m margin.data.aci.review           # next unverified notes
     uv run python -m margin.data.aci.review --id D2N005
+    uv run python -m margin.data.aci.review --eval-subset
 """
 
 from __future__ import annotations
@@ -20,6 +21,7 @@ from typing import Any, Callable
 
 from margin.data.aci.draft import REFERENCE_CODING, normalize_code, quote_in_note
 from margin.data.aci.source import SOURCE_NOTES
+from margin.data.aci.subset import load_eval_subset
 from margin.data.jsonl import read_jsonl, write_jsonl
 from margin.data.mdm import EM_CODE_BY_LEVEL, MDMLevel, mdm_level
 
@@ -257,14 +259,15 @@ class Reviewer:
             else:
                 self.say("Unknown choice.")
 
-    def run(self, note_id: str | None = None) -> None:
+    def run(self, note_id: str | None = None, only: set[str] | None = None) -> None:
+        """Review one note, or every unverified note (optionally only IDs in `only`)."""
         if note_id:
             queue = [r for r in self.records if r["note_id"] == note_id]
             if not queue:
                 self.say(f"No draft coding for {note_id}.")
                 return
         else:
-            queue = [r for r in self.records if not r["verified"]]
+            queue = [r for r in self.records if not r["verified"] and (only is None or r["note_id"] in only)]
             if not queue:
                 self.say("Nothing to review: every drafted coding is verified.")
                 return
@@ -280,12 +283,14 @@ class Reviewer:
 def main(argv: list[str] | None = None) -> None:
     parser = argparse.ArgumentParser(description="Review and verify ACI-Bench reference codings.")
     parser.add_argument("--id", help="review one note (verified or not)")
+    parser.add_argument("--eval-subset", action="store_true", help="only the fixed 50-chart eval subset")
     args = parser.parse_args(argv)
     if not REFERENCE_CODING.exists():
         sys.exit("No drafts yet. Run: uv run python -m margin.data.aci.draft")
     if hasattr(sys.stdout, "reconfigure"):
         sys.stdout.reconfigure(encoding="utf-8")  # notes contain bullets; Windows consoles default to cp1252
-    Reviewer(read_jsonl(SOURCE_NOTES), read_jsonl(REFERENCE_CODING)).run(args.id)
+    only = set(load_eval_subset()) if args.eval_subset else None
+    Reviewer(read_jsonl(SOURCE_NOTES), read_jsonl(REFERENCE_CODING)).run(args.id, only)
 
 
 if __name__ == "__main__":

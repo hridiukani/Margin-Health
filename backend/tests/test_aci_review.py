@@ -94,6 +94,15 @@ def test_queue_skips_verified_and_next_moves_on(session):
     assert "D2N002  (split" in out and "D2N003  (split" in out
 
 
+def test_queue_can_be_limited_to_a_subset(tmp_path):
+    records = [_record("D2N001"), _record("D2N002"), _record("D2N003")]
+    notes = [{"note_id": r["note_id"], "note_text": NOTE} for r in records]
+    out: list[str] = []
+    script = iter(["v"])
+    Reviewer(notes, records, tmp_path / "rc.jsonl", ask=lambda _: next(script), say=out.append).run(only={"D2N002"})
+    assert [r["verified"] for r in records] == [False, True, False]
+
+
 def test_invalid_inputs_do_not_crash(session):
     saved, out = session(["zz", "a", "not-a-code", "d", "9", "l", "x", "v"])
     assert saved[0]["verified"] is True
