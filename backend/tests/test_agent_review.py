@@ -82,7 +82,8 @@ def test_quotes_are_grounded_with_unicode_and_whitespace_folding():
     assert r.findings[0].grounding == "grounded"
     f = {**MISSING_ELEMENT, "type": "uncoded_chronic_condition", "code": "I10",
          "quote": "Home blood\u2011pressure readings running high."}  # non-breaking hyphen, as gpt-oss writes it
-    r = agent.review_note(MockLLM(response([f])), NOTE)
+    unbilled_htn = {**NOTE, "submitted_claim": {"em_level": "99214", "icd10_codes": ["M10.9"]}}
+    r = agent.review_note(MockLLM(response([f])), unbilled_htn)
     assert r.findings[0].grounding == "grounded"
 
 
