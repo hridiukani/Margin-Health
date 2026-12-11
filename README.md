@@ -46,6 +46,24 @@ uv run python -m margin.data.aci.claims        # 4. build claims (about 40% clea
 
 `draft` can be resumed (`--limit N` drafts in batches) and never overwrites a verified coding. `claims` uses only verified codings unless you pass `--include-unverified`.
 
+**Eval subset.** `data/aci/eval_subset.json` is a fixed, seeded set of 50 charts for fast iteration. Pass `--eval-subset` to `draft` or `review` to work on only those charts. Evals load it with `load_dataset("aci", subset="eval")`.
+
+## LLM settings
+
+All LLM calls go through `margin/llm/provider.py`. Settings live in `.env` (see `.env.example`):
+
+| Setting | What it does |
+| --- | --- |
+| `LLM_PROVIDER` | `groq`, `openai`, or `anthropic` |
+| `DRAFT_MODEL` / `AGENT_MODEL` | Model for ACI drafting / the review agent and evals. Each falls back to `LLM_MODEL`, then the provider default (Groq: `openai/gpt-oss-120b`). `--model` overrides both. |
+| `DRAFT_REASONING_EFFORT` / `AGENT_REASONING_EFFORT` | `low`, `medium`, or `high`, for gpt-oss models only. Drafting defaults to `low`. Falls back to `LLM_REASONING_EFFORT`. `--reasoning-effort` overrides. |
+| `LLM_TPM_LIMIT` / `LLM_RPM_LIMIT` | Client-side throttle, applied at 90% of the limit. Groq defaults to its free plan (8,000 tokens and 30 requests per minute). |
+| `LLM_CALL_LOG` | Per-call token log, default `results/llm_calls.jsonl` |
+
+Each draft records the model, reasoning effort, and token usage that produced it. On a 429 rate limit, calls wait for the server's `retry-after` and retry with backoff. When the daily quota runs out, `draft` stops cleanly, prints how many charts are done, and exits with code 2. Rerun the same command the next day to pick up where it stopped.
+
+**Groq free plan budget:** a chart costs about 1,900 tokens with gpt-oss-120b at low effort (1,300 in, 500 to 600 out). That's about 100 charts per day under the 200K tokens/day limit, so the 50-chart subset fits in one day and all 207 charts take about three. Groq limits are per model, so drafting and the agent using different models get separate budgets.
+
 ## Stress dataset
 
 The **stress dataset** in `data/stress/` holds 60 generated outpatient SOAP notes (seed 42). About 40% are clean, and 60% have one injected billing or documentation issue.
