@@ -87,25 +87,6 @@ def test_em_level_comes_from_mdm_elements_not_stated_level():
     assert any("stated" in w for w in rec["draft"]["warnings"])
 
 
-@pytest.mark.parametrize(
-    "quote",
-    [
-        "Blood pressure is elevated today.",
-        "blood   pressure is\nelevated today.",
-        "Medical Reasoning: Blood pressure is elevated today.",
-    ],
-)
-def test_quote_matching_tolerates_whitespace_and_case(quote):
-    assert draft.quote_in_note(quote, NOTE_TEXT)
-
-
-def test_quote_matching_folds_typographic_punctuation():
-    note = "Given that his right knee x-ray was unremarkable, it's \"mild\" -- ok"
-    assert draft.quote_in_note("knee x\u2011ray was unremarkable", note)  # non-breaking hyphen, as gpt-oss writes it
-    assert draft.quote_in_note("it\u2019s \u201cmild\u201d", note)
-    assert not draft.quote_in_note("knee MRI was unremarkable", note)
-
-
 def test_fabricated_quote_is_flagged():
     raw = {**GOOD, "codes": [{"code": "I10", "description": "HTN", "chronic": True, "quote": "BP 190/110 in clinic"}]}
     rec = draft.draft_note(FakeLLM([raw]), _note())

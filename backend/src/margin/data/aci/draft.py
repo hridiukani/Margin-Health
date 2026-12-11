@@ -21,7 +21,6 @@ Usage:
 from __future__ import annotations
 
 import argparse
-import re
 import sys
 from pathlib import Path
 from typing import Any
@@ -30,7 +29,8 @@ from margin.data.aci.source import ACI_DIR, SOURCE_NOTES
 from margin.data.aci.subset import load_eval_subset
 from margin.data.jsonl import read_jsonl, write_jsonl
 from margin.data.mdm import EM_CODE_BY_LEVEL, EM_CODES, MDMLevel, mdm_level
-from margin.data.schema import ICD10_RE, MDM_ELEMENT_LEVELS
+from margin.data.schema import MDM_ELEMENT_LEVELS, normalize_code
+from margin.grounding import quote_in_note
 from margin.llm.provider import REASONING_EFFORTS, DailyLimitError, LLMError, Provider, complete_json, get_provider
 
 REFERENCE_CODING = ACI_DIR / "reference_coding.jsonl"
@@ -67,35 +67,6 @@ Return JSON only, in exactly this shape:
 
 def build_user_prompt(note_text: str) -> str:
     return f"Visit note:\n<note>\n{note_text}\n</note>"
-
-
-def normalize_code(raw: Any) -> str | None:
-    """Uppercase and insert the dot if missing (I509 -> I50.9). None if malformed."""
-    if not isinstance(raw, str):
-        return None
-    code = re.sub(r"\s+", "", raw).upper()
-    if "." not in code and len(code) > 3:
-        code = f"{code[:3]}.{code[3:]}"
-    return code if ICD10_RE.match(code) else None
-
-
-# Models often swap ASCII punctuation for typographic look-alikes when copying text
-# (gpt-oss writes "x\u2011ray" for "x-ray"). Fold them before comparing quotes.
-_PUNCT_FOLD = str.maketrans({
-    **{c: "-" for c in "\u2010\u2011\u2012\u2013\u2014\u2015\u2212"},
-    **{c: "'" for c in "\u2018\u2019\u201a\u2032"},
-    **{c: '"' for c in "\u201c\u201d\u201e\u2033"},
-    "\u00a0": " ", "\u202f": " ", "\u2009": " ", "\u2026": "...",
-})
-
-
-def _squash(text: str) -> str:
-    return re.sub(r"\s+", " ", text.translate(_PUNCT_FOLD)).strip().lower()
-
-
-def quote_in_note(quote: Any, note_text: str) -> bool:
-    """True if the quote appears in the note verbatim, ignoring whitespace, case, and typographic punctuation."""
-    return isinstance(quote, str) and bool(quote.strip()) and _squash(quote) in _squash(note_text)
 
 
 def _items(raw: Any, note_text: str, warnings: list[str], *, with_chronic: bool) -> list[dict[str, Any]]:

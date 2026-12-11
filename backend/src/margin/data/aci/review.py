@@ -19,7 +19,9 @@ import textwrap
 from pathlib import Path
 from typing import Any, Callable
 
-from margin.data.aci.draft import REFERENCE_CODING, normalize_code, quote_in_note
+from margin.data.aci.draft import REFERENCE_CODING
+from margin.data.schema import normalize_code
+from margin.grounding import quote_in_note
 from margin.data.aci.source import SOURCE_NOTES
 from margin.data.aci.subset import load_eval_subset
 from margin.data.jsonl import read_jsonl, write_jsonl

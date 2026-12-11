@@ -25,6 +25,16 @@ ICD10_RE = re.compile(r"^[A-Z][0-9][0-9A-Z](\.[0-9A-Z]{1,4})?$")
 MDM_ELEMENT_LEVELS = ("straightforward", "low", "moderate", "high")
 
 
+def normalize_code(raw: Any) -> str | None:
+    """Uppercase and insert the dot if missing (I509 -> I50.9). None if malformed."""
+    if not isinstance(raw, str):
+        return None
+    code = re.sub(r"\s+", "", raw).upper()
+    if "." not in code and len(code) > 3:
+        code = f"{code[:3]}.{code[3:]}"
+    return code if ICD10_RE.match(code) else None
+
+
 class IssueType:
     EM_LEVEL_TOO_HIGH = "em_level_too_high"  # billed level above what documentation supports
     EM_LEVEL_TOO_LOW = "em_level_too_low"  # billed level below what documentation supports
