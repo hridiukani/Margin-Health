@@ -2,6 +2,18 @@
 
 Short notes on design decisions and surprising results, newest first.
 
+## 2026-12-10: Running on Groq's free plan
+
+- **Separate models per role.** `DRAFT_MODEL` (reference drafting) and `AGENT_MODEL` (review agent and evals) both fall back to `LLM_MODEL`, and `--model` overrides either. Keeping them separate means the agent being evaluated doesn't have to be the model that drafted the gold labels. That reduces self-agreement bias, and on Groq, where limits are per model, it also doubles the daily budget.
+- **We throttle client-side and our own retries are the only ones.** A sliding 60-second window estimates each call (prompt characters ÷ 3.5, plus a running average of recent output size) and waits to stay under 90% of TPM/RPM, then corrects the reservation to actual usage. The SDKs' built-in retries are off (`max_retries=0`), so they can't silently retry around our throttle. A 429 waits for `retry-after` (or Groq's "try again in" hint). A daily limit, detected from "per day (TPD/RPD)" in the message or a reset over 2 minutes away, raises `DailyLimitError`, and the draft run stops cleanly so it can be resumed.
+- **Measured cost:** one ACI chart with gpt-oss-120b at low effort used 1,828–1,935 tokens (1,332 in, 496–603 out, of which 191–367 were reasoning tokens). That's about 100 charts/day on the free plan. Token usage is logged per call so the evals can report tokens and cost per chart.
+- **Surprises:**
+  - Groq no longer serves `llama-3.3-70b-versatile`, which was our original default.
+  - The current openai and anthropic SDKs use `httpx2`, not `httpx`, so tests build SDK errors with `httpx2`.
+  - gpt-oss copies "x-ray" as "x‑ray", with a non-breaking hyphen (U+2011). That made correct quotes look fabricated, so the quote check now folds typographic dashes, quotes, and spaces.
+  - Windows consoles default to cp1252 and crashed while printing that same character, so the CLIs now write UTF-8.
+- **Eval subset:** 50 charts drawn once with a fixed seed and frozen in `data/aci/eval_subset.json`, so the subset never shifts. It spans all five splits and all three ACI subsets. Its clean/issue mix only approximates 40/60, because issues are assigned across all 207 charts.
+
 ## 2026-12-10: Two datasets: ACI-Bench (headline) and stress (coverage)
 
 - **Decision: ACI-Bench is the headline benchmark for realism. The stress set is for coverage of error types.** Expert-written notes are long, messy, and varied in ways our templates aren't, so headline numbers come from `--dataset aci`. The template-generated stress set (`data/stress/`) has known-by-construction labels and balanced error types, so it's where we check that each error type is caught. Both datasets share one schema (`margin.data.schema`), and `margin.data.datasets.load_dataset(name)` loads either. The evals will take `--dataset aci|stress`.
