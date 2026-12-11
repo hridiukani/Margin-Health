@@ -52,11 +52,22 @@ def expected_level_issue(recommended: str, billed: str) -> str | None:
 
 
 def review_note(llm: Provider, note: dict[str, Any], *, dataset: str | None = None) -> AgentReview:
+    """Call the model once, then turn its output into a validated review."""
+    raw, result = complete_json(
+        llm, SYSTEM_PROMPT, build_user_prompt(note), max_tokens=MAX_OUTPUT_TOKENS, tag=note.get("note_id")
+    )
+    return build_review(note, raw, result.usage_record(), dataset=dataset)
+
+
+def build_review(
+    note: dict[str, Any], raw: dict[str, Any], usage: dict[str, Any], *, dataset: str | None = None
+) -> AgentReview:
+    """Validate, ground, and reconcile raw model output. Pure: no LLM call, so saved
+    model outputs can be re-processed after the post-processing rules change."""
     note_id = note.get("note_id")
     note_text = note["note_text"]
     claim = Claim.model_validate(note["submitted_claim"])
-
-    raw, result = complete_json(llm, SYSTEM_PROMPT, build_user_prompt(note), max_tokens=MAX_OUTPUT_TOKENS, tag=note_id)
+    usage = dict(usage)
     try:
         parsed = LLMReview.model_validate(raw)
     except ValidationError as e:
@@ -107,7 +118,6 @@ def review_note(llm: Provider, note: dict[str, Any], *, dataset: str | None = No
 
     ungrounded = sum(f.grounding == "ungrounded" for f in findings)
     verdict = "flag" if any(f.grounding != "ungrounded" for f in findings) else "pass"
-    usage = result.usage_record()
     return AgentReview(
         note_id=note_id,
         dataset=dataset,
@@ -125,4 +135,5 @@ def review_note(llm: Provider, note: dict[str, Any], *, dataset: str | None = No
         prompt_version=PROMPT_VERSION,
         usage=usage,
         warnings=warnings,
+        model_output=raw,
     )

@@ -137,6 +137,14 @@ def test_unexplained_code_differences_are_warned():
     assert any("billed M10.9" in w for w in r.warnings)
 
 
+def test_raw_model_output_is_kept_and_can_be_reprocessed_offline():
+    raw = response([MISSING_ELEMENT])
+    r = agent.review_note(MockLLM(raw), NOTE)
+    assert r.model_output == raw
+    again = agent.build_review(NOTE, r.model_output, {"provider": r.provider, "model": r.model, **r.usage})
+    assert again.model_dump() == r.model_dump()
+
+
 def test_invalid_model_output_raises_agent_error():
     with pytest.raises(agent.AgentOutputError):
         agent.review_note(MockLLM({"verdict": "flag"}), NOTE)

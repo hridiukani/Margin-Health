@@ -132,3 +132,4 @@ class AgentReview(BaseModel):
     prompt_version: str
     usage: dict[str, Any]
     warnings: list[str] = Field(default_factory=list)
+    model_output: dict[str, Any] = Field(default_factory=dict)  # raw JSON from the model, for offline re-processing
