@@ -27,6 +27,7 @@ from typing import Any
 
 from margin.data.aci.source import ACI_DIR, SOURCE_NOTES
 from margin.data.aci.subset import load_eval_subset
+from margin.coding_rules import ICD10_RULES, MDM_RULES
 from margin.data.jsonl import read_jsonl, write_jsonl
 from margin.data.mdm import EM_CODE_BY_LEVEL, EM_CODES, MDMLevel, mdm_level
 from margin.data.schema import MDM_ELEMENT_LEVELS, normalize_code
@@ -36,21 +37,15 @@ from margin.llm.provider import REASONING_EFFORTS, DailyLimitError, LLMError, Pr
 REFERENCE_CODING = ACI_DIR / "reference_coding.jsonl"
 PROMPT_VERSION = "draft-v1"
 
-SYSTEM_PROMPT = """You are a certified professional outpatient coder (CPC) creating a reference coding for an evaluation dataset.
+SYSTEM_PROMPT = (
+    """You are a certified professional outpatient coder (CPC) creating a reference coding for an evaluation dataset.
 
-Code the visit note as an ESTABLISHED PATIENT OFFICE VISIT (CPT 99212-99215), leveled by medical decision making (MDM) under the 2021 AMA E/M guidelines. Rate each MDM element as one of: straightforward, low, moderate, high.
-- problems: number and complexity of problems addressed at this visit.
-- data: amount and complexity of data reviewed and analyzed (tests ordered or reviewed, external notes, independent interpretation, discussion with an external physician).
-- risk: risk of complications from patient management (e.g. OTC drugs = low, prescription drug management = moderate, decision regarding hospitalization or major surgery = high).
-The visit level is the highest level met by at least two of the three elements.
-
-ICD-10-CM coding rules:
-- Code only conditions the note supports as assessed, monitored, evaluated, or treated at this visit.
-- Use the most specific code the documentation supports. Do not invent details.
-- Do not code "rule out", "possible", or "suspected" diagnoses; code the documented symptoms instead.
-- Do not code signs or symptoms that are integral to a confirmed diagnosis.
-- Do not code family history conditions as the patient's own conditions.
-- Mark chronic=true for chronic conditions (e.g. hypertension, diabetes, depression, CKD, COPD).
+"""
+    + MDM_RULES
+    + "\n\n"
+    + ICD10_RULES
+    + "\n- Mark chronic=true for chronic conditions (e.g. hypertension, diabetes, depression, CKD, COPD)."
+    + """
 
 For every code give "quote": an EXACT, verbatim, contiguous excerpt copied from the note (ideally from the assessment and plan) that supports it. Keep quotes under 200 characters. Do not paraphrase.
 
@@ -63,6 +58,7 @@ Return JSON only, in exactly this shape:
   "codes": [{"code": "X00.0", "description": "...", "chronic": true, "quote": "..."}],
   "history_only": [{"code": "X00.0", "description": "...", "quote": "..."}]
 }"""
+)
 
 
 def build_user_prompt(note_text: str) -> str:
