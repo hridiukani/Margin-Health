@@ -40,8 +40,14 @@ def compute_em_level(mdm: dict[str, str]) -> str:
 
 
 def ground(finding: LLMFinding, note_text: str) -> str:
-    if finding.type == IssueType.UNSUPPORTED_DIAGNOSIS and not finding.quote:
-        return "not_applicable"  # nothing in the note to quote: that is the finding
+    """grounded / ungrounded for quoted evidence; not_applicable when no quote is expected.
+
+    No quote is expected for an undocumented diagnosis (absence is the finding) or
+    for a level finding, which is checked against our MDM calculator instead.
+    A quote that is given must still match the note.
+    """
+    if not finding.quote and finding.type in (IssueType.UNSUPPORTED_DIAGNOSIS, *IssueType.LEVEL_ISSUES):
+        return "not_applicable"
     return "grounded" if quote_in_note(finding.quote, note_text) else "ungrounded"
 
 

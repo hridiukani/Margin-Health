@@ -114,6 +114,21 @@ def test_level_finding_consistent_with_calculator_is_kept():
     assert r.findings[0].source == "model" and r.findings[0].grounding == "grounded"
 
 
+def test_level_finding_confirmed_by_calculator_needs_no_quote():
+    f = {"type": "em_level_too_high", "code": "99215", "severity": "high", "why": "Moderate MDM only.", "quote": ""}
+    note = {**NOTE, "submitted_claim": {"em_level": "99215", "icd10_codes": ["I10"]}}
+    r = agent.review_note(MockLLM(response([f])), note)
+    assert r.findings[0].grounding == "not_applicable" and r.ungrounded_findings == 0
+    assert r.verdict == "flag"
+
+
+def test_level_finding_with_invented_quote_is_still_ungrounded():
+    f = {"type": "em_level_too_high", "code": "99215", "severity": "high", "why": "x", "quote": "Admitted to the ICU."}
+    note = {**NOTE, "submitted_claim": {"em_level": "99215", "icd10_codes": ["I10"]}}
+    r = agent.review_note(MockLLM(response([f])), note)
+    assert r.findings[0].grounding == "ungrounded"
+
+
 def test_level_finding_contradicting_calculator_is_dropped():
     f = {"type": "em_level_too_low", "code": "99214", "severity": "medium", "why": "Should be 99215.",
          "quote": "Increase lisinopril to 20 mg daily."}
