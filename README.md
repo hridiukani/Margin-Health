@@ -48,6 +48,36 @@ uv run python -m margin.data.aci.claims        # 4. build claims (about 40% clea
 
 **Eval subset.** `data/aci/eval_subset.json` is a fixed, seeded set of 50 charts for fast iteration. Pass `--eval-subset` to `draft` or `review` to work on only those charts. Evals load it with `load_dataset("aci", subset="eval")`.
 
+## Review agent
+
+The agent reviews a submitted claim against its note and returns validated JSON (`margin/agent/schema.py`) with:
+- **verdict:** `pass` or `flag`
+- **recommended level and codes:** the E/M level comes from the model's MDM ratings, run through the same calculator the labels use. The ICD-10-CM codes are the ones the model recommends.
+- **findings:** each has one of the five issue types, a severity, a short explanation, an evidence quote, and its grounding status
+- **confidence:** from 0 to 1
+
+Run these from `backend/`:
+
+```bash
+uv run python -m margin.agent --dataset stress --id syn-0001             # one chart
+uv run python -m margin.agent --dataset aci --id D2N002 --model openai/gpt-oss-20b
+uv run python -m margin.agent --dataset stress --id syn-0001 syn-0002 --show-label --out ../results/agent.jsonl
+uv run uvicorn margin.api:app --reload                                   # API on :8000
+```
+
+API endpoints:
+- `POST /review` with `{note_text, submitted_claim: {em_level, icd10_codes}}`
+- `GET /datasets/{aci|stress}/charts/{id}/review`
+
+Both accept `?model=` to override the model.
+
+**How the output is checked:**
+- **Grounding:** every evidence quote is checked against the note with the same matching used for drafts. A quote that isn't found marks the finding `ungrounded`, gets logged, and doesn't count toward a `flag` verdict. An undocumented diagnosis and a level finding the calculator confirms need no quote (`not_applicable`).
+- **Level findings:** one that contradicts the calculator is dropped, and a missing one is derived from the MDM ratings.
+- **Code findings:** one that contradicts the claim is dropped, for example `missing_required_element` for a code that isn't billed.
+
+Each review keeps the raw model output (`model_output`), so changes to these rules can be re-applied offline with `build_review()` without new API calls.
+
 ## LLM settings
 
 All LLM calls go through `margin/llm/provider.py`. Settings live in `.env` (see `.env.example`):
