@@ -79,12 +79,22 @@ def normalize_code(raw: Any) -> str | None:
     return code if ICD10_RE.match(code) else None
 
 
+# Models often swap ASCII punctuation for typographic look-alikes when copying text
+# (gpt-oss writes "x\u2011ray" for "x-ray"). Fold them before comparing quotes.
+_PUNCT_FOLD = str.maketrans({
+    **{c: "-" for c in "\u2010\u2011\u2012\u2013\u2014\u2015\u2212"},
+    **{c: "'" for c in "\u2018\u2019\u201a\u2032"},
+    **{c: '"' for c in "\u201c\u201d\u201e\u2033"},
+    "\u00a0": " ", "\u202f": " ", "\u2009": " ", "\u2026": "...",
+})
+
+
 def _squash(text: str) -> str:
-    return re.sub(r"\s+", " ", text).strip().lower()
+    return re.sub(r"\s+", " ", text.translate(_PUNCT_FOLD)).strip().lower()
 
 
 def quote_in_note(quote: Any, note_text: str) -> bool:
-    """True if the quote appears in the note verbatim, ignoring whitespace and case."""
+    """True if the quote appears in the note verbatim, ignoring whitespace, case, and typographic punctuation."""
     return isinstance(quote, str) and bool(quote.strip()) and _squash(quote) in _squash(note_text)
 
 
