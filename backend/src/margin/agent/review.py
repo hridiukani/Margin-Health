@@ -1,0 +1,128 @@
+"""Review one chart: the submitted claim against its note.
+
+The model rates MDM, lists the codes the note supports, and reports findings.
+We then:
+- compute the recommended E/M level from the MDM ratings with margin.data.mdm
+  (the same calculator used for the gold labels),
+- reconcile level findings with that level: a level finding that disagrees is
+  dropped, and a missing one is derived,
+- ground every evidence quote against the note with margin.grounding (the same
+  matching used for drafts); quotes not found are marked ungrounded and logged,
+- set the verdict to "flag" only if at least one finding is not ungrounded.
+"""
+
+from __future__ import annotations
+
+import logging
+from typing import Any
+
+from pydantic import ValidationError
+
+from margin.agent.prompt import PROMPT_VERSION, SYSTEM_PROMPT, build_user_prompt
+from margin.agent.schema import AgentReview, Claim, Finding, LLMFinding, LLMReview, MAX_EXPLANATION_CHARS
+from margin.data.mdm import EM_CODE_BY_LEVEL, EM_CODES, MDMLevel, mdm_level
+from margin.data.schema import IssueType
+from margin.grounding import quote_in_note
+from margin.llm.provider import LLMError, Provider, complete_json
+
+logger = logging.getLogger("margin.agent")
+
+MAX_OUTPUT_TOKENS = 1024
+
+
+class AgentOutputError(LLMError):
+    """The model's output could not be validated as a review."""
+
+
+def compute_em_level(mdm: dict[str, str]) -> str:
+    levels = (MDMLevel[mdm[k].upper()] for k in ("problems", "data", "risk"))
+    return EM_CODE_BY_LEVEL[mdm_level(*levels)]
+
+
+def ground(finding: LLMFinding, note_text: str) -> str:
+    if finding.type == IssueType.UNSUPPORTED_DIAGNOSIS and not finding.quote:
+        return "not_applicable"  # nothing in the note to quote: that is the finding
+    return "grounded" if quote_in_note(finding.quote, note_text) else "ungrounded"
+
+
+def expected_level_issue(recommended: str, billed: str) -> str | None:
+    if recommended == billed:
+        return None
+    return IssueType.EM_LEVEL_TOO_HIGH if EM_CODES.index(billed) > EM_CODES.index(recommended) else IssueType.EM_LEVEL_TOO_LOW
+
+
+def review_note(llm: Provider, note: dict[str, Any], *, dataset: str | None = None) -> AgentReview:
+    note_id = note.get("note_id")
+    note_text = note["note_text"]
+    claim = Claim.model_validate(note["submitted_claim"])
+
+    raw, result = complete_json(llm, SYSTEM_PROMPT, build_user_prompt(note), max_tokens=MAX_OUTPUT_TOKENS, tag=note_id)
+    try:
+        parsed = LLMReview.model_validate(raw)
+    except ValidationError as e:
+        raise AgentOutputError(f"{note_id}: model output failed validation ({e.error_count()} errors): {e}") from e
+
+    mdm = parsed.mdm.model_dump()
+    recommended = compute_em_level(mdm)
+    expected = expected_level_issue(recommended, claim.em_level)
+    warnings: list[str] = []
+    findings: list[Finding] = []
+
+    level_reported = False
+    for f in parsed.findings:
+        if f.type in IssueType.LEVEL_ISSUES:
+            if f.type != expected or level_reported:
+                warnings.append(f"dropped {f.type}: MDM gives {recommended}, billed {claim.em_level}")
+                continue
+            level_reported = True
+        grounding = ground(f, note_text)
+        if grounding == "ungrounded":
+            msg = f"ungrounded {f.type} ({f.code}): quote not found in note: {f.quote!r}"
+            warnings.append(msg)
+            logger.warning("%s: %s", note_id, msg)
+        findings.append(Finding(
+            type=f.type, severity=f.severity, code=f.code, explanation=f.why[:MAX_EXPLANATION_CHARS],
+            evidence=f.quote, grounding=grounding,
+        ))
+
+    if expected and not level_reported:
+        m = parsed.mdm
+        findings.insert(0, Finding(
+            type=expected,
+            severity="high" if expected == IssueType.EM_LEVEL_TOO_HIGH else "medium",
+            code=claim.em_level,
+            explanation=f"MDM {m.problems}/{m.data}/{m.risk} supports {recommended}; billed {claim.em_level}.",
+            evidence="",
+            grounding="not_applicable",
+            source="derived",
+        ))
+
+    flagged_codes = {f.code for f in findings if f.code}
+    for code in claim.icd10_codes:
+        if code not in parsed.icd10 and code not in flagged_codes:
+            warnings.append(f"billed {code} is not in the recommended codes but no finding explains it")
+    for code in parsed.icd10:
+        if code not in claim.icd10_codes and code not in flagged_codes:
+            warnings.append(f"recommended {code} is not billed but no finding explains it")
+
+    ungrounded = sum(f.grounding == "ungrounded" for f in findings)
+    verdict = "flag" if any(f.grounding != "ungrounded" for f in findings) else "pass"
+    usage = result.usage_record()
+    return AgentReview(
+        note_id=note_id,
+        dataset=dataset,
+        verdict=verdict,
+        model_verdict=parsed.verdict,
+        recommended_em_level=recommended,
+        recommended_icd10=parsed.icd10,
+        mdm=parsed.mdm,
+        findings=findings,
+        confidence=parsed.confidence,
+        ungrounded_findings=ungrounded,
+        submitted_claim=claim,
+        provider=usage.pop("provider"),
+        model=usage.pop("model"),
+        prompt_version=PROMPT_VERSION,
+        usage=usage,
+        warnings=warnings,
+    )
