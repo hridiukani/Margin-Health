@@ -1,6 +1,8 @@
 """Prompt versions: released text never changes, and the version is selectable and recorded."""
 
 import hashlib
+import json
+from pathlib import Path
 
 import pytest
 
@@ -8,24 +10,25 @@ from margin.agent import prompt
 from margin.agent import review as agent
 from tests.test_agent_review import NOTE, MockLLM, response
 
-# sha256 of each released system prompt. A change here means a released prompt was
-# edited: add a new version instead.
-RELEASED = {
-    "agent-v2": "3fbfdd4e59f5ac4f5ff7869f23714d25bcbf02f5469ab1aafc2d043cd684d100",
-    "agent-v3a": "0f3c05ee8833f47b0257fbeb50074b0ae71a82c76dc74d427308ab5909640b40",
-    "agent-v3b": "9269076e0e902da7572c18344e8e28e0309ecec77c625bdf151f592eb6cb9bd6",
-}
+# The real lock file (the autouse fixture in conftest.py points prompt.PROMPT_LOCK at a copy).
+REAL_LOCK = Path(prompt.__file__).with_name("prompt_lock.json")
+
+
+def test_lock_covers_every_version_used_so_far():
+    assert {"agent-v2", "agent-v3a", "agent-v3b"} <= set(json.loads(REAL_LOCK.read_text(encoding="utf-8")))
+
+
+@pytest.mark.parametrize("version, digest", sorted(json.loads(REAL_LOCK.read_text(encoding="utf-8")).items()))
+def test_prompts_used_by_a_run_are_frozen(version, digest):
+    # Fails if a version's text changed after an eval run used it: add a new version instead.
+    assert version in prompt.PROMPTS, f"{version} was used by a run but is gone from the registry"
+    assert hashlib.sha256(prompt.PROMPTS[version].encode("utf-8")).hexdigest() == digest
 
 
 def test_v3a_is_the_recovered_first_v3_wording():
     # The problem-rubric-only text used by the first agent-v3 dev run (commit 24233e7).
     assert prompt.prompt_fingerprint("agent-v3a") == "0f3c05ee"
     assert prompt.prompt_fingerprint("agent-v3b") == "9269076e"
-
-
-@pytest.mark.parametrize("version, digest", sorted(RELEASED.items()))
-def test_released_prompts_are_frozen(version, digest):
-    assert hashlib.sha256(prompt.PROMPTS[version].encode("utf-8")).hexdigest() == digest
 
 
 def test_every_prompt_keeps_the_shared_rules_and_output_format():
@@ -85,3 +88,19 @@ def test_explicit_system_prompt_overrides_the_registry_text():
     llm = MockLLM(response([], verdict="pass"))
     r = agent.review_note(llm, NOTE, prompt_version="agent-v3a", system_prompt="SAVED RUN TEXT")
     assert llm.prompts[0][0] == "SAVED RUN TEXT" and r.prompt_version == "agent-v3a"
+
+
+def test_starting_a_run_locks_its_version(isolated_prompt_lock, tmp_path, monkeypatch):
+    from margin.evals import runner
+
+    monkeypatch.setitem(prompt.PROMPTS, "agent-new", "NEW TEXT")
+    runner.RunStore(runner.RunConfig("stress", None, "mock", "m", prompt_version="agent-new"), runs_dir=tmp_path).start()
+    assert prompt.load_lock(isolated_prompt_lock)["agent-new"] == prompt.text_sha256("NEW TEXT")
+
+
+def test_a_run_refuses_a_locked_version_whose_text_changed(tmp_path, monkeypatch):
+    from margin.evals import runner
+
+    monkeypatch.setitem(prompt.PROMPTS, "agent-v3a", prompt.PROMPTS["agent-v3a"] + " edited")
+    with pytest.raises(ValueError, match="add a new version instead"):
+        runner.RunStore(runner.RunConfig("stress", None, "mock", "m", prompt_version="agent-v3a"), runs_dir=tmp_path).start()

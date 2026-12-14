@@ -7,11 +7,15 @@ for the reference labels.
 
 Every prompt version stays in PROMPTS so older versions can be rerun and
 compared. Never edit a released version's text: add a new version instead.
+prompt_lock.json records the sha256 of every version an eval run has used; a new
+run adds its version, and a test fails if a locked version's text changes.
 """
 
 from __future__ import annotations
 
 import hashlib
+import json
+from pathlib import Path
 from typing import Any
 
 from margin.coding_rules import ICD10_RULES, MDM_RULES
@@ -112,3 +116,32 @@ def build_user_prompt(note: dict[str, Any]) -> str:
         f"<note>\n{note['note_text'].strip()}\n</note>\n"
         f"Submitted claim: E/M {claim['em_level']}; ICD-10-CM {', '.join(claim['icd10_codes'])}"
     )
+
+
+# --- versions used by eval runs ----------------------------------------------
+
+PROMPT_LOCK = Path(__file__).with_name("prompt_lock.json")
+
+
+def text_sha256(text: str) -> str:
+    return hashlib.sha256(text.encode("utf-8")).hexdigest()
+
+
+def load_lock(path: Path | None = None) -> dict[str, str]:
+    path = path or PROMPT_LOCK
+    return json.loads(path.read_text(encoding="utf-8")) if path.exists() else {}
+
+
+def record_use(version: str, text: str, path: Path | None = None) -> None:
+    """Lock a version's text when a run first uses it; refuse if a locked version's text changed."""
+    path = path or PROMPT_LOCK
+    lock = load_lock(path)
+    digest = text_sha256(text)
+    if version in lock:
+        if lock[version] != digest:
+            raise ValueError(f"prompt {version!r} was used by an eval run with different text "
+                             f"(locked {lock[version][:8]}, now {digest[:8]}); add a new version instead")
+        return
+    lock[version] = digest
+    path.write_text(json.dumps(dict(sorted(lock.items())), indent=2) + "\n", encoding="utf-8", newline="\n")
+

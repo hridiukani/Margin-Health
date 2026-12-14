@@ -22,6 +22,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Callable
 
+from margin.agent import prompt as prompts
 from margin.agent.prompt import DEFAULT_PROMPT_VERSION, PROMPTS, get_prompt, text_fingerprint
 from margin.agent.review import AgentOutputError, review_note
 from margin.data.datasets import REPO_ROOT, load_dataset
@@ -149,6 +150,7 @@ class RunStore:
                     p.rename(p.with_name(f"{p.name}.archived-{stamp}"))
         if self.meta_path.exists():
             return _with_prompt_text(json.loads(self.meta_path.read_text(encoding="utf-8")), self.meta_path)
+        prompts.record_use(self.config.prompt_version, self.config.prompt_text)  # freezes the version's text
         meta = {"run_key": self.config.run_key, "run_uid": uuid.uuid4().hex[:12], "created_at": _now(),
                 **self.config.__dict__, "system_prompt": self.config.prompt_text,
                 "prompt_fingerprint": self.config.prompt_fingerprint}
