@@ -58,9 +58,24 @@ Examples:
 - "CKD stage 3, stable. Glaucoma, controlled on latanoprost." = 2 stable chronic illnesses = moderate.
 - "Acute otitis externa, uncomplicated. Start ear drops." = 1 acute uncomplicated illness = low."""
 
+DATA_RUBRIC = """How to rate "data" (count only what the note documents):
+Count each UNIQUE test ordered, each unique test result reviewed, and each external note reviewed. A test ordered and its result reviewed count once together.
+- straightforward: 0 or 1 unique items. If the note documents no tests ordered or reviewed and no external records, data is straightforward. Give no credit for data that is not written in the note.
+- low: 2 unique items.
+- moderate: 3 or more unique items; OR independent interpretation of a test performed by another physician; OR discussion of management with an external physician.
+- high: at least 2 of the three moderate categories.
+Example: "Uric acid level reviewed. Ordered renal ultrasound." = 2 unique items = low."""
+
+RISK_RUBRIC = """How to rate "risk" (risk of the patient management decided at this visit):
+- straightforward: minimal risk, e.g. rest, fluids, compresses, reassurance.
+- low: e.g. over-the-counter drugs, minor procedures without risk factors, physical therapy.
+- moderate: PRESCRIPTION DRUG MANAGEMENT, which includes starting, stopping, adjusting, or CONTINUING an existing prescription medication; also a decision on minor surgery with risk factors or elective major surgery without them, or care significantly limited by social determinants of health.
+- high: drug therapy requiring intensive monitoring for toxicity, a decision regarding hospitalization, emergency or major surgery with risk factors, or de-escalation of care.
+Examples: "Continue allopurinol 300 mg daily." = prescription drug management = moderate. "OTC antacids as needed." = low."""
+
 PROMPTS: dict[str, str] = {
     "agent-v2": _assemble(),
-    "agent-v3": _assemble(PROBLEMS_RUBRIC),
+    "agent-v3": _assemble(PROBLEMS_RUBRIC, DATA_RUBRIC, RISK_RUBRIC),
 }
 DEFAULT_PROMPT_VERSION = "agent-v2"
 
