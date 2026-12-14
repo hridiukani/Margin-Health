@@ -12,7 +12,15 @@ from tests.test_agent_review import NOTE, MockLLM, response
 # edited: add a new version instead.
 RELEASED = {
     "agent-v2": "3fbfdd4e59f5ac4f5ff7869f23714d25bcbf02f5469ab1aafc2d043cd684d100",
+    "agent-v3a": "0f3c05ee8833f47b0257fbeb50074b0ae71a82c76dc74d427308ab5909640b40",
+    "agent-v3b": "9269076e0e902da7572c18344e8e28e0309ecec77c625bdf151f592eb6cb9bd6",
 }
+
+
+def test_v3a_is_the_recovered_first_v3_wording():
+    # The problem-rubric-only text used by the first agent-v3 dev run (commit 24233e7).
+    assert prompt.prompt_fingerprint("agent-v3a") == "0f3c05ee"
+    assert prompt.prompt_fingerprint("agent-v3b") == "9269076e"
 
 
 @pytest.mark.parametrize("version, digest", sorted(RELEASED.items()))
@@ -47,8 +55,13 @@ def test_fingerprint_tracks_the_text(monkeypatch):
     assert prompt.prompt_fingerprint("agent-test") != prompt.prompt_fingerprint("agent-v2")
 
 
-def test_v3_adds_only_the_mdm_rubrics_to_v2():
-    v2, v3 = prompt.PROMPTS["agent-v2"], prompt.PROMPTS["agent-v3"]
+def test_v3a_adds_only_the_problem_rubric_to_v2():
+    v2, v3a = prompt.PROMPTS["agent-v2"], prompt.PROMPTS["agent-v3a"]
+    assert v3a.replace(prompt.PROBLEMS_RUBRIC + "\n\n", "") == v2
+
+
+def test_v3b_adds_only_the_mdm_rubrics_to_v2():
+    v2, v3 = prompt.PROMPTS["agent-v2"], prompt.PROMPTS["agent-v3b"]
     rubrics = (prompt.PROBLEMS_RUBRIC, prompt.DATA_RUBRIC, prompt.RISK_RUBRIC)
     for r in rubrics:
         assert r in v3 and r not in v2

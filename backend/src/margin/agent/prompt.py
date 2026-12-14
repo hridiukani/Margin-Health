@@ -45,8 +45,8 @@ def _assemble(*rubrics: str) -> str:
     return _HEAD + MDM_RULES + "\n\n" + "".join(r + "\n\n" for r in rubrics) + ICD10_RULES + _TAIL
 
 
-# agent-v3: explicit AMA 2021 problem complexity table. Examples deliberately use
-# conditions that are not in the stress catalog.
+# MDM rubrics (agent-v3a and later). Examples deliberately use conditions that are
+# not in the stress catalog.
 PROBLEMS_RUBRIC = """How to rate "problems" (2021 AMA table; count the problems addressed at this visit):
 - straightforward: 1 self-limited or minor problem (runs a definite, transient course).
 - low: 2 or more self-limited or minor problems; OR 1 stable chronic illness; OR 1 acute uncomplicated illness or injury; OR 1 stable acute illness.
@@ -75,7 +75,11 @@ Examples: "Continue allopurinol 300 mg daily." = prescription drug management = 
 
 PROMPTS: dict[str, str] = {
     "agent-v2": _assemble(),
-    "agent-v3": _assemble(PROBLEMS_RUBRIC, DATA_RUBRIC, RISK_RUBRIC),
+    # Problem complexity rubric only (first used as "agent-v3", fingerprint 0f3c05ee).
+    "agent-v3a": _assemble(PROBLEMS_RUBRIC),
+    # Adds the data and risk rubrics (first used as "agent-v3", fingerprint 9269076e).
+    "agent-v3b": _assemble(PROBLEMS_RUBRIC, DATA_RUBRIC, RISK_RUBRIC),
+    # The next version is agent-v3c.
 }
 DEFAULT_PROMPT_VERSION = "agent-v2"
 
