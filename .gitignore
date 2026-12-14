@@ -33,6 +33,7 @@ yarn-error.log*
 # Generated results (eval outputs, run logs)
 results/*
 !results/.gitkeep
+evals/results/
 *.log
 
 # Editors / OS
