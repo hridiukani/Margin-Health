@@ -5,6 +5,7 @@
 POST /review                                 review a note + claim sent in the body
 GET  /datasets/{dataset}/charts/{id}/review  review a chart from the aci or stress dataset
 GET  /health
+GET  /                                      demo UI (see margin.demo.api)
 
 Providers are cached per model so every request shares one rate limiter.
 """
@@ -80,3 +81,9 @@ def review_dataset_chart(dataset: str, note_id: str, llm: Annotated[Provider, De
     if note_id not in notes:
         raise HTTPException(status_code=404, detail=f"{note_id} is not in the {dataset} dataset")
     return _run(llm, notes[note_id], dataset=dataset)  # labels are never sent to the agent
+
+
+# Demo UI (page at /, endpoints under /api/demo). Imported last: it uses _cached_provider.
+from margin.demo.api import mount as _mount_demo  # noqa: E402
+
+_mount_demo(app)
