@@ -2,6 +2,40 @@
 
 Short notes on design decisions and surprising results, newest first.
 
+## 2026-12-14: Full stress baseline and dev/test split
+
+- **Split.** The 60 stress charts are split 30/30 into dev and a held-out test set (`data/stress/split.json`, seed 20261214). The split is stratified by error type, with clean charts as their own stratum: each half has 12 clean charts and 3–4 of each error type. Prompt work looks at dev only, including its error analysis. Test is only for reporting. `--split` reuses the saved full run, so reporting on either half costs no tokens.
+- **Baseline: qwen/qwen3.8-27b, agent-v2, all 60 charts scored.**
+
+  | | All 60 | Dev 30 | Test 30 |
+  | --- | --- | --- | --- |
+  | Flag precision / recall / F1 | 64.6 / 86.1 / 73.8% | 62.5 / 83.3 / 71.4% | 66.7 / 88.9 / 76.2% |
+  | False flag rate (clean) | 17/24 (70.8%) | 9/12 (75.0%) | 8/12 (66.7%) |
+  | E/M level accuracy | 26/60 (43.3%) | 13/30 (43.3%) | 13/30 (43.3%) |
+  | ICD-10 precision / recall | 68.5 / 83.5% | 67.2 / 87.2% | 70.0 / 79.5% |
+  | Grounding | 92.3% | 92.3% | 92.3% |
+  | Tokens per chart | 1,230 | 1,220 | 1,241 |
+  | Latency p50 / p95 | 0.9 / 1.6 s | 0.9 / 1.4 s | 1.0 / 1.8 s |
+  | Cost per chart | $0.0016 | $0.0015 | $0.0016 |
+
+  Per-type recall and precision on all 60:
+
+  | Error type | Recall | Precision |
+  | --- | --- | --- |
+  | em_level_too_high | 100% | 25% |
+  | em_level_too_low | 29% | 50% |
+  | unsupported_diagnosis | 86% | 33% |
+  | uncoded_chronic_condition | 71% | 24% |
+  | missing_required_element | 0% | 0% |
+
+- **What drives the errors (dev only):**
+  - **Systematic under-leveling.** 16 of the 17 level errors are too low, with the problems element underrated in 15 of them. Each one becomes a derived `em_level_too_high` finding on a correctly billed claim. That's 11 of 24 false positives, and the main reason 75% of clean charts get flagged. It also explains `em_level_too_low` recall of 29%: the agent rarely thinks a chart deserves more.
+  - **History-only conditions flagged as uncoded.** This accounts for 9 false positives: hyperlipidemia, GERD, anxiety, and diabetes on the problem or medication list with no assessment or plan. Our labeling rule (MEAT) says these must not be coded.
+  - **Code meanings misread.** S50.861A (insect bite of forearm) was read as a cut or contusion twice, and N39.0 (UTI) was "corrected" to N30.0.
+  - **`missing_required_element` is never caught (0 of 7).** The agent doesn't notice a billed condition whose note mentions it only in history.
+- **Surprise: Groq JSON mode can fail outright.** Qwen sometimes produces invalid JSON, and Groq answers with a 400 "Failed to generate JSON" (2 of about 62 calls). The SDK error used to escape and crash the run. Now it's wrapped in `LLMError`, recorded as a failed chart, and retried on the next run.
+- **Decision: no prompt changes yet.** The user wants the full baseline first. The first fixes to try, on dev, are under-leveling of problems and the MEAT rule for history-only conditions.
+
 ## 2026-12-14: Eval harness
 
 - **Matching rules.** A finding counts only if it isn't ungrounded. It matches a gold issue when the types agree and, for code issues, the codes agree. Level issues match on type alone. A finding with the right code but the wrong type counts as both a false positive and a miss, and the error analysis labels it "type confusion" so the pattern stands out.
