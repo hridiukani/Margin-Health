@@ -1,7 +1,8 @@
 """Run the review agent over a dataset, saving each chart's result as it finishes.
 
 Results for a run live in results/evals/runs/<run_key>.jsonl (gitignored). The
-run key is dataset + subset + model + prompt version, so rerunning the same
+run key is dataset + subset + model + prompt version + a hash of the prompt
+text, so any prompt wording change starts a new run, and rerunning the same
 command resumes: finished charts are skipped and failed ones are retried. A
 daily-limit stop ends the run cleanly; the next day the same command continues.
 
@@ -20,7 +21,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Callable
 
-from margin.agent.prompt import PROMPT_VERSION
+from margin.agent.prompt import DEFAULT_PROMPT_VERSION, prompt_fingerprint
 from margin.agent.review import AgentOutputError, review_note
 from margin.data.datasets import REPO_ROOT, load_dataset
 from margin.data.jsonl import read_jsonl
@@ -43,11 +44,15 @@ class RunConfig:
     subset: str | None
     provider: str
     model: str
-    prompt_version: str = PROMPT_VERSION
+    prompt_version: str = DEFAULT_PROMPT_VERSION
+
+    @property
+    def prompt_fingerprint(self) -> str:
+        return prompt_fingerprint(self.prompt_version)
 
     @property
     def run_key(self) -> str:
-        return f"{self.dataset}-{self.subset or 'all'}-{slug(self.model)}-{self.prompt_version}"
+        return f"{self.dataset}-{self.subset or 'all'}-{slug(self.model)}-{self.prompt_version}-{self.prompt_fingerprint}"
 
 
 def select_charts(dataset: str, subset: str | None = None, limit: int | None = None) -> tuple[list, dict[str, int]]:
@@ -83,7 +88,7 @@ class RunStore:
         if self.meta_path.exists():
             return json.loads(self.meta_path.read_text(encoding="utf-8"))
         meta = {"run_key": self.config.run_key, "run_uid": uuid.uuid4().hex[:12], "created_at": _now(),
-                **self.config.__dict__}
+                **self.config.__dict__, "prompt_fingerprint": self.config.prompt_fingerprint}
         self.meta_path.write_text(json.dumps(meta, indent=2) + "\n", encoding="utf-8")
         return meta
 
@@ -117,7 +122,8 @@ def run_eval(
             status["skipped"] += 1
             continue
         try:
-            review = review_fn(llm, note, dataset=store.config.dataset, tag=f"eval:{run_uid}:{note_id}")
+            review = review_fn(llm, note, dataset=store.config.dataset, tag=f"eval:{run_uid}:{note_id}",
+                               prompt_version=store.config.prompt_version)
         except DailyLimitError as e:
             status["stopped"] = "daily_limit"
             log(f"[{i}/{len(pairs)}] {note_id}: daily limit reached, stopping ({e})")

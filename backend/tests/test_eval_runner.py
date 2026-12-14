@@ -30,7 +30,8 @@ class MockAgent:
         self.fail_ids = set(fail_ids)
         self.daily_limit_after = daily_limit_after
 
-    def __call__(self, llm, note, *, dataset=None, tag=None):
+    def __call__(self, llm, note, *, dataset=None, tag=None, prompt_version=None):
+        self.prompt_versions = getattr(self, "prompt_versions", []) + [prompt_version]
         if self.daily_limit_after is not None and len(self.seen) >= self.daily_limit_after:
             raise DailyLimitError("daily limit")
         self.seen.append((note, tag))
@@ -45,8 +46,24 @@ def store(tmp_path):
     return s, s.start()
 
 
-def test_run_key_includes_dataset_subset_model_and_prompt():
-    assert CONFIG.run_key == "stress-all-qwen-qwen3.8-27b-agent-v2"
+def test_run_key_includes_dataset_subset_model_prompt_and_its_hash(monkeypatch):
+    from margin.agent import prompt
+
+    fp = prompt.prompt_fingerprint("agent-v2")
+    assert CONFIG.run_key == f"stress-all-qwen-qwen3.8-27b-agent-v2-{fp}"
+    monkeypatch.setitem(prompt.PROMPTS, "agent-v2", prompt.PROMPTS["agent-v2"] + " edited")
+    assert CONFIG.run_key != f"stress-all-qwen-qwen3.8-27b-agent-v2-{fp}"  # any wording change is a new run
+
+
+def test_runner_passes_the_configured_prompt_version(tmp_path, monkeypatch):
+    from margin.agent import prompt
+
+    monkeypatch.setitem(prompt.PROMPTS, "agent-test", "x")
+    s = runner.RunStore(runner.RunConfig("stress", None, "mock", "m", prompt_version="agent-test"), runs_dir=tmp_path)
+    agent = MockAgent()
+    runner.run_eval(None, load_dataset("stress")[:2], s, s.start()["run_uid"], review_fn=agent, log=lambda *_: None)
+    assert agent.prompt_versions == ["agent-test", "agent-test"]
+    assert s.path.name.startswith("stress-all-m-agent-test-")
 
 
 def test_select_charts_and_limit():

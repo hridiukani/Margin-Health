@@ -18,6 +18,7 @@ import os
 import sys
 from pathlib import Path
 
+from margin.agent.prompt import DEFAULT_PROMPT_VERSION, PROMPTS
 from margin.data.schema import DATASETS
 from margin.evals import report as rep
 from margin.evals.runner import RunConfig, RunStore, code_descriptions, run_eval, select_charts, usage_from_call_log
@@ -32,6 +33,8 @@ def main(argv: list[str] | None = None) -> None:
                         help="stress dev or held-out test half; shares saved results with the full stress run")
     parser.add_argument("--limit", type=int, help="only the first N selected charts")
     parser.add_argument("--model", help="override AGENT_MODEL / LLM_MODEL")
+    parser.add_argument("--prompt", choices=sorted(PROMPTS), default=DEFAULT_PROMPT_VERSION,
+                        help=f"agent prompt version (default {DEFAULT_PROMPT_VERSION})")
     parser.add_argument("--reasoning-effort", choices=REASONING_EFFORTS, help="gpt-oss reasoning effort")
     parser.add_argument("--fresh", action="store_true", help="archive saved results for this run and start over")
     parser.add_argument("--report-only", action="store_true", help="score saved results without calling the LLM")
@@ -67,7 +70,8 @@ def main(argv: list[str] | None = None) -> None:
         sys.exit(f"error: no charts to evaluate ({info})" +
                  ("; ACI charts need a verified reference coding first" if args.dataset == "aci" else ""))
 
-    store = RunStore(RunConfig(dataset=args.dataset, subset=subset, provider=provider_name, model=model))
+    store = RunStore(RunConfig(dataset=args.dataset, subset=subset, provider=provider_name, model=model,
+                               prompt_version=args.prompt))
     meta = store.start(fresh=args.fresh and not args.report_only)
     status = {"stopped": None}
     if not args.report_only:

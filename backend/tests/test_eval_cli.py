@@ -24,7 +24,7 @@ def env(tmp_path, monkeypatch):
     monkeypatch.setattr(cli, "get_provider", lambda **kw: FakeLLM(call_log))
     state = {"calls": 0, "daily_limit_after": None}
 
-    def agent(llm, note, *, dataset=None, tag=None):
+    def agent(llm, note, *, dataset=None, tag=None, prompt_version=None):
         if state["daily_limit_after"] is not None and state["calls"] >= state["daily_limit_after"]:
             raise DailyLimitError("tokens per day")
         state["calls"] += 1
@@ -91,7 +91,10 @@ def test_split_filters_charts_but_shares_the_run(env):
     from margin.data.stress.split import load_split
 
     runs = list((tmp_path / "runs").glob("*.jsonl"))
-    assert [p.name for p in runs] == ["stress-all-qwen-qwen3.8-27b-agent-v2.jsonl"]  # same key as the full run
+    from margin.agent.prompt import prompt_fingerprint
+
+    # same key as the full stress run
+    assert [p.name for p in runs] == [f"stress-all-qwen-qwen3.8-27b-agent-v2-{prompt_fingerprint('agent-v2')}.jsonl"]
     saved = [json.loads(line)["note_id"] for line in runs[0].read_text(encoding="utf-8").splitlines()]
     assert saved == load_split("dev")[:2]
     report = next((tmp_path / "reports").glob("*_dev.json"))

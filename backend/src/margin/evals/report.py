@@ -51,6 +51,7 @@ def build_report(
             "provider": meta["provider"],
             "model": meta["model"],
             "prompt_version": ", ".join(prompt_versions),
+            "prompt_fingerprint": meta.get("prompt_fingerprint"),
         },
         "charts": {
             **chart_info,
@@ -128,7 +129,8 @@ def _header_lines(report: dict[str, Any]) -> list[str]:
     r, c = report["run"], report["charts"]
     lines = [
         f"Dataset: {r['dataset']}   Subset: {r.get('split') or r['subset'] or 'all'}   Limit: {r['limit'] or 'none'}",
-        f"Model: {r['model']} ({r['provider']})   Prompt: {r['prompt_version']}",
+        f"Model: {r['model']} ({r['provider']})   Prompt: {r['prompt_version']}"
+        + (f" ({r['prompt_fingerprint']})" if r.get("prompt_fingerprint") else ""),
     ]
     if "verified" in c:
         lines.append(f"ACI verified charts: {c['verified']} of {c['in_dataset']} (results cover verified charts only)")
