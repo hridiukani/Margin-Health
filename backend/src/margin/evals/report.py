@@ -23,6 +23,7 @@ def build_report(
     per_chart_usage: dict[str, dict[str, Any]],
     *,
     limit: int | None = None,
+    split: str | None = None,
     describe: Callable[[str | None], str | None] = lambda code: None,
     cost_fn=estimate_cost,
 ) -> dict[str, Any]:
@@ -46,6 +47,7 @@ def build_report(
             "dataset": meta["dataset"],
             "subset": meta["subset"],
             "limit": limit,
+            "split": split,
             "provider": meta["provider"],
             "model": meta["model"],
             "prompt_version": ", ".join(prompt_versions),
@@ -125,7 +127,7 @@ def _type_rows(report: dict[str, Any]) -> list[list[str]]:
 def _header_lines(report: dict[str, Any]) -> list[str]:
     r, c = report["run"], report["charts"]
     lines = [
-        f"Dataset: {r['dataset']}   Subset: {r['subset'] or 'all'}   Limit: {r['limit'] or 'none'}",
+        f"Dataset: {r['dataset']}   Subset: {r.get('split') or r['subset'] or 'all'}   Limit: {r['limit'] or 'none'}",
         f"Model: {r['model']} ({r['provider']})   Prompt: {r['prompt_version']}",
     ]
     if "verified" in c:
@@ -160,7 +162,7 @@ def _cell(text: Any) -> str:
 
 def render_markdown(report: dict[str, Any]) -> str:
     r, ea = report["run"], report["error_analysis"]
-    out = [f"# Eval: {r['dataset']} / {r['subset'] or 'all'} / {r['model']} / {r['prompt_version']}", "",
+    out = [f"# Eval: {r['dataset']} / {r.get('split') or r['subset'] or 'all'} / {r['model']} / {r['prompt_version']}", "",
            f"Generated {report['generated_at']}. Run key `{r['run_key']}`.", ""]
     out += [f"- {line}" for line in _header_lines(report)]
     out += ["", "## Summary", "", *_table(["Metric", "Value", "Detail"], _summary_rows(report), markdown=True)]
@@ -207,7 +209,8 @@ def save_report(report: dict[str, Any], out_dir: Path = REPORTS_DIR) -> tuple[Pa
     """Write <timestamp>_<run_key>.json and .md; returns both paths."""
     out_dir.mkdir(parents=True, exist_ok=True)
     stamp = datetime.now().strftime("%Y%m%d-%H%M%S")
-    base = f"{stamp}_{report['run']['run_key']}"  # run keys can contain dots, so no with_suffix
+    split = report["run"].get("split")
+    base = f"{stamp}_{report['run']['run_key']}" + (f"_{split}" if split else "")  # run keys can contain dots, so no with_suffix
     json_path, md_path = out_dir / f"{base}.json", out_dir / f"{base}.md"
     json_path.write_text(json.dumps(report, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
     md_path.write_text(render_markdown(report), encoding="utf-8")

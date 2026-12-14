@@ -4,6 +4,7 @@
     uv run python -m margin.evals --dataset aci --eval-subset
     uv run python -m margin.evals --dataset stress --model openai/gpt-oss-20b
     uv run python -m margin.evals --dataset stress --limit 5 --report-only   # re-score saved results, no LLM calls
+    uv run python -m margin.evals --dataset stress --split dev               # dev half only (test is held out)
 
 Rerunning the same command resumes: finished charts are skipped. On Groq's
 daily limit the run stops (exit code 2) and the report marks it partial.
@@ -27,6 +28,8 @@ def main(argv: list[str] | None = None) -> None:
     parser = argparse.ArgumentParser(description="Evaluate the review agent against gold labels.")
     parser.add_argument("--dataset", choices=DATASETS, required=True)
     parser.add_argument("--eval-subset", action="store_true", help="the fixed 50-chart ACI eval subset")
+    parser.add_argument("--split", choices=("dev", "test"),
+                        help="stress dev or held-out test half; shares saved results with the full stress run")
     parser.add_argument("--limit", type=int, help="only the first N selected charts")
     parser.add_argument("--model", help="override AGENT_MODEL / LLM_MODEL")
     parser.add_argument("--reasoning-effort", choices=REASONING_EFFORTS, help="gpt-oss reasoning effort")
@@ -40,12 +43,15 @@ def main(argv: list[str] | None = None) -> None:
     logging.basicConfig(level=logging.WARNING, format="%(levelname)s %(name)s: %(message)s")
     if args.eval_subset and args.dataset != "aci":
         sys.exit("error: --eval-subset applies to --dataset aci only")
+    if args.split and args.dataset != "stress":
+        sys.exit("error: --split applies to --dataset stress only")
     if args.limit is not None and args.limit < 1:
         sys.exit("error: --limit must be at least 1")
 
     subset = "eval" if args.eval_subset else None
     try:
-        pairs, info = select_charts(args.dataset, subset=subset, limit=args.limit)
+        # --split filters charts but not the run key, so both halves reuse one saved run
+        pairs, info = select_charts(args.dataset, subset=subset or args.split, limit=args.limit)
         if args.report_only:
             load_dotenv()
             provider_name = (os.environ.get("LLM_PROVIDER") or "").strip().lower()
@@ -70,7 +76,7 @@ def main(argv: list[str] | None = None) -> None:
         status = run_eval(llm, pairs, store, meta["run_uid"], log=lambda msg: print(msg, file=sys.stderr))
 
     report = rep.build_report(meta, pairs, store.load(), info, usage_from_call_log(meta["run_uid"], call_log),
-                              limit=args.limit, describe=code_descriptions().get)
+                              limit=args.limit, split=args.split, describe=code_descriptions().get)
     json_path, md_path = rep.save_report(report, args.out_dir)
     print(rep.render_table(report))
     print(f"\nReports: {json_path}\n         {md_path}")
