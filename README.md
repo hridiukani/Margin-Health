@@ -88,6 +88,9 @@ uv run python -m margin.evals --dataset aci --eval-subset         # the fixed 50
 uv run python -m margin.evals --dataset stress --model openai/gpt-oss-20b
 uv run python -m margin.evals --dataset stress --report-only      # re-score saved results, no API calls
 uv run python -m margin.evals --dataset stress --split dev        # dev half (or test); reuses the full stress run
+uv run python -m margin.evals --dataset stress --split dev --prompt agent-v3b   # a specific prompt version
+uv run python -m margin.evals --dataset stress --run <run key>    # resume a saved run with its saved prompt text
+uv run python -m margin.evals.compare --split dev --base agent-v2 --new agent-v3b   # per-chart comparison
 ```
 
 **Metrics:**
@@ -101,7 +104,8 @@ uv run python -m margin.evals --dataset stress --split dev        # dev half (or
 The report also has an error analysis: every false positive, missed error, level error, and ungrounded finding, listed by chart ID.
 
 **How it runs:**
-- **Saved and resumable.** Each chart's result is saved as it finishes, in `results/evals/runs/<dataset>-<subset>-<model>-<prompt version>.jsonl`. Rerunning the same command skips finished charts, so a run stopped by Groq's daily limit (exit code 2) picks up where it left off the next day. `--fresh` starts over.
+- **Saved and resumable.** Each chart's result is saved as it finishes, in `results/evals/runs/<dataset>-<subset>-<model>-<prompt version>-<prompt hash>.jsonl`. Rerunning the same command skips finished charts, so a run stopped by Groq's daily limit (exit code 2) picks up where it left off the next day. `--fresh` starts over. A result counts only if the chart's note and claim haven't changed since it was made; otherwise it's stale and is reviewed again.
+- **Prompt versions are frozen once used.** Prompts live side by side in `backend/src/margin/agent/prompt.py` (agent-v2, agent-v3a, agent-v3b; the next is agent-v3c). Each run saves its exact prompt text in its metadata and resumes with that text. `prompt_lock.json` records the hash of every version a run has used. A new run adds its version, and a test fails if a locked version's text changes. To change wording, add a new version.
 - **Usage comes from the call log.** Tokens and latency are read from `results/llm_calls.jsonl`, using the tag each eval call carries. Prices per 1M tokens are in `backend/src/margin/evals/pricing.toml`.
 - **ACI uses verified charts only.** The report shows how many charts were verified out of the total.
 - **Reports.** Each run writes a timestamped JSON and markdown report to `evals/results/` (not committed). These include the model, prompt version, dataset, and subset, and a summary table is printed to the terminal.
