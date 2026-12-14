@@ -6,6 +6,7 @@ notes.jsonl (note text + submitted claim) and labels.jsonl (gold answer).
     load_dataset("aci")     # headline benchmark: ACI-Bench expert-written notes
     load_dataset("stress")  # template-generated notes covering every error type
     load_dataset("aci", subset="eval")  # the fixed 50-chart ACI subset for fast iteration
+    load_dataset("stress", subset="dev")  # stress dev half ("test" is the held-out half)
 """
 
 from __future__ import annotations
@@ -26,15 +27,16 @@ def dataset_dir(name: str) -> Path:
     return DATA_DIR / name
 
 
-SUBSETS = ("eval",)
+SUBSETS = {"aci": ("eval",), "stress": ("dev", "test")}
 
 
 def load_dataset(name: str, subset: str | None = None) -> list[tuple[dict[str, Any], dict[str, Any]]]:
     """Return (note, label) pairs for a dataset, joined on note_id, in file order.
 
-    subset="eval" (aci only) keeps just the fixed 50-chart eval subset.
+    subset="eval" (aci) keeps the fixed 50-chart eval subset; "dev"/"test" (stress)
+    keep one half of the frozen stratified split.
     """
-    if subset is not None and (subset not in SUBSETS or name != "aci"):
+    if subset is not None and subset not in SUBSETS.get(name, ()):
         raise ValueError(f"subset {subset!r} is not available for dataset {name!r}")
     d = dataset_dir(name)
     notes_path, labels_path = d / "notes.jsonl", d / "labels.jsonl"
@@ -50,5 +52,10 @@ def load_dataset(name: str, subset: str | None = None) -> list[tuple[dict[str, A
         from margin.data.aci.subset import load_eval_subset  # local import: aci modules import this one
 
         keep = set(load_eval_subset())
+        pairs = [(n, l) for n, l in pairs if n["note_id"] in keep]
+    elif subset in ("dev", "test"):
+        from margin.data.stress.split import load_split
+
+        keep = set(load_split(subset))
         pairs = [(n, l) for n, l in pairs if n["note_id"] in keep]
     return pairs
