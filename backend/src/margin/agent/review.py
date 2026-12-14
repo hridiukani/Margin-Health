@@ -20,7 +20,7 @@ from typing import Any
 
 from pydantic import ValidationError
 
-from margin.agent.prompt import PROMPT_VERSION, SYSTEM_PROMPT, build_user_prompt
+from margin.agent.prompt import DEFAULT_PROMPT_VERSION, build_user_prompt, get_prompt
 from margin.agent.schema import AgentReview, Claim, Finding, LLMFinding, LLMReview, MAX_EXPLANATION_CHARS
 from margin.data.mdm import EM_CODE_BY_LEVEL, EM_CODES, MDMLevel, mdm_level
 from margin.data.schema import IssueType
@@ -76,21 +76,33 @@ def expected_level_issue(recommended: str, billed: str) -> str | None:
 
 
 def review_note(
-    llm: Provider, note: dict[str, Any], *, dataset: str | None = None, tag: str | None = None
+    llm: Provider,
+    note: dict[str, Any],
+    *,
+    dataset: str | None = None,
+    tag: str | None = None,
+    prompt_version: str | None = None,
 ) -> AgentReview:
     """Call the model once, then turn its output into a validated review.
 
     `tag` labels the call in the call log (default: the note ID); evals use it
-    to attribute tokens and latency to one run.
+    to attribute tokens and latency to one run. `prompt_version` picks the
+    system prompt (default: DEFAULT_PROMPT_VERSION).
     """
+    version = prompt_version or DEFAULT_PROMPT_VERSION
     raw, result = complete_json(
-        llm, SYSTEM_PROMPT, build_user_prompt(note), max_tokens=MAX_OUTPUT_TOKENS, tag=tag or note.get("note_id")
+        llm, get_prompt(version), build_user_prompt(note), max_tokens=MAX_OUTPUT_TOKENS, tag=tag or note.get("note_id")
     )
-    return build_review(note, raw, result.usage_record(), dataset=dataset)
+    return build_review(note, raw, result.usage_record(), dataset=dataset, prompt_version=version)
 
 
 def build_review(
-    note: dict[str, Any], raw: dict[str, Any], usage: dict[str, Any], *, dataset: str | None = None
+    note: dict[str, Any],
+    raw: dict[str, Any],
+    usage: dict[str, Any],
+    *,
+    dataset: str | None = None,
+    prompt_version: str = DEFAULT_PROMPT_VERSION,
 ) -> AgentReview:
     """Validate, ground, and reconcile raw model output. Pure: no LLM call, so saved
     model outputs can be re-processed after the post-processing rules change."""
@@ -166,7 +178,7 @@ def build_review(
         submitted_claim=claim,
         provider=usage.pop("provider"),
         model=usage.pop("model"),
-        prompt_version=PROMPT_VERSION,
+        prompt_version=prompt_version,
         usage=usage,
         warnings=warnings,
         model_output=raw,
