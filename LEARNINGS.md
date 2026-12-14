@@ -2,6 +2,23 @@
 
 Short notes on design decisions and surprising results, newest first.
 
+## 2026-12-14: agent-v3, MDM rubrics (dev only)
+
+- **Prompt versions live side by side.** They're in `margin.agent.prompt.PROMPTS`, and a test pins the sha256 of each released prompt. The eval run key includes an 8-character hash of the prompt text, so rewording a version starts a new run instead of resuming the old one, and older runs stay addressable by run key. `python -m margin.evals.compare` compares two runs chart by chart and lists the charts that got worse. The default prompt is still agent-v2 until v3 proves itself.
+- **Commit 1: problem complexity rubric** (agent-v3 `0f3c05ee`, all 30 dev charts, compared with agent-v2):
+
+  | Metric | agent-v2 | agent-v3 |
+  | --- | --- | --- |
+  | E/M level accuracy | 43.3% | 63.3% |
+  | Leveled too low / too high | 16 / 1 | 7 / 4 |
+  | Clean charts flagged | 9 of 12 | 7 of 12 |
+  | Flag precision / recall | 62.5 / 83.3% | 68.2 / 83.3% |
+
+  The rubric fixed 9 under-leveled charts. 12 charts got worse in some way, mostly new `uncoded_chronic_condition` false positives on history-only conditions (13 vs 9). The rubric's emphasis on stable chronic illnesses seems to make the model treat past history as addressed problems. The history rule (next) targets this.
+- **Possible gold label issue: allergic rhinitis.** The stress catalog classes J30.2 (seasonal allergic rhinitis) as a minor problem, so its gold problems rating is straightforward. The AMA definition of an acute uncomplicated illness gives allergic rhinitis as an example, which would make it low. Two of v3's three new too-high levels are these charts (syn-0023 and syn-0053, both dev; they're the only J30.2 charts). Raised with the user. Labels are unchanged.
+- **Commit 2: data and risk rubrics** (agent-v3 `9269076e`). Only **9 of 30** dev charts finished, so there's no result yet. On those 9: level accuracy was 66.7% (v2 22.2%, v3 commit 1 77.8%), and clean charts flagged were 1 of 3. Too few charts to read anything into. The run resumes with the same command.
+- **Surprise: the binding Groq limit is requests per day, not tokens.** qwen3.8-27b on the free tier allows **100 requests per day**, and we hit it at about 138K of the 200K daily tokens. Each dev run is 30 requests, so at most 3 runs a day, fewer if anything else runs. Our daily-limit detection caught the 429 on requests per day and stopped cleanly. Retries and invalid-JSON failures also count against the 100.
+
 ## 2026-12-14: Full stress baseline and dev/test split
 
 - **Split.** The 60 stress charts are split 30/30 into dev and a held-out test set (`data/stress/split.json`, seed 20261214). The split is stratified by error type, with clean charts as their own stratum: each half has 12 clean charts and 3–4 of each error type. Prompt work looks at dev only, including its error analysis. Test is only for reporting. `--split` reuses the saved full run, so reporting on either half costs no tokens.
