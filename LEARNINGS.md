@@ -2,6 +2,15 @@
 
 Short notes on design decisions and surprising results, newest first.
 
+## 2026-12-14: Demo UI
+
+- **Static page served by FastAPI**, not Next.js: `web/` was still empty, and a static page needs no Node and starts with one command (`uv run python -m margin.demo`). It uses the same app and endpoints as the API (`/api/demo/*`).
+- **Reviews come from a saved eval run** (`DEMO_RUN`, else the run with the most up-to-date dev reviews, currently agent-v3a). Browsing makes no model calls. The live button uses the run's own saved prompt text, so a live review matches the saved ones.
+- **The answer key is a separate endpoint**, and the page never fetches it until "Reveal answer key" is pressed. The live endpoint sends only the note and claim to the model.
+- **The agent gives MDM ratings but no reasons.** The page shows what each rating means under the AMA table, labelled as such. Real per-element reasons would need a prompt change (a new version, agent-v3c or later).
+- **Stale saved reviews are hidden, not shown wrong.** syn-0023, syn-0034 and syn-0053 have no current review in v2 or v3a since their claims changed with the label fixes. The page says so and offers the live button.
+- **Eval tab reports were regenerated with `--report-only`** (no model calls) so they use the corrected labels: v2 dev flag F1 68%, level accuracy 37% (10/27); v3a dev flag F1 78%, level accuracy 67% (18/27). v3b is left out until its dev run is complete. The held-out test column stays pending until a prompt is final.
+
 ## 2026-12-14: ACI eval-subset drafts
 
 - **All 50 eval-subset charts drafted in one pass** with gpt-oss-120b (reasoning effort low, prompt draft-v1). There were no failures and no daily limit. That's 79,949 tokens, about 1,600 per chart, in 50 requests. All drafts are `verified: false` and committed, so the review shows up as a diff.
