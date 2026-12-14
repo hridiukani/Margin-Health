@@ -42,3 +42,12 @@ def test_note_text_never_contains_codes():
         text = " ".join([*p.hpi, *p.assessment, *(o.text for o in p.plans), p.chief_complaint])
         for code in all_codes:
             assert code not in text, (p.code, code)
+
+
+def test_ama_named_examples_are_acute_uncomplicated():
+    # 2021 AMA E/M: acute, uncomplicated illness "may include cystitis, allergic rhinitis, or a simple sprain"
+    from margin.data.stress import catalog
+
+    kinds = {p.code: p.kind for p in catalog.ALL_PROBLEMS}
+    for code in ("J30.2", "N39.0", "S93.401A"):
+        assert kinds[code] == ProblemKind.ACUTE_UNCOMPLICATED, code

@@ -95,7 +95,8 @@ PULM_DISCUSS = DataItem(D.EXTERNAL_DISCUSSION, "pulmonology_call", "Discussed ma
 
 
 # ---------------------------------------------------------------------------
-# Minor / self-limited problems
+# Minor-complaint visits: self-limited or minor problems, plus seasonal allergic
+# rhinitis (an acute uncomplicated illness under AMA rules; see its entry)
 # ---------------------------------------------------------------------------
 
 MINOR = (
@@ -149,10 +150,15 @@ MINOR = (
             PlanOption("Cool compresses and OTC cetirizine 10 mg daily as needed for itching. Return for spreading redness or fever.", R.LOW),
         ),
     ),
+    # Acute, uncomplicated illness, not a minor problem: the 2021 AMA E/M definition
+    # ("a recent or new short-term problem with low risk of morbidity for which
+    # treatment is considered ... Examples may include cystitis, allergic rhinitis,
+    # or a simple sprain") names allergic rhinitis. It stays in this pool (the
+    # minor-complaint visit) so the seeded sampling order doesn't change.
     ProblemDef(
         code="J30.2",
         description="Other seasonal allergic rhinitis",
-        kind=K.MINOR,
+        kind=K.ACUTE_UNCOMPLICATED,
         family="allergic_rhinitis",
         chief_complaint="sneezing and runny nose",
         hpi=(
