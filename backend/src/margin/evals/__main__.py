@@ -38,6 +38,8 @@ def main(argv: list[str] | None = None) -> None:
     parser.add_argument("--reasoning-effort", choices=REASONING_EFFORTS, help="gpt-oss reasoning effort")
     parser.add_argument("--fresh", action="store_true", help="archive saved results for this run and start over")
     parser.add_argument("--report-only", action="store_true", help="score saved results without calling the LLM")
+    parser.add_argument("--run", metavar="RUN_KEY",
+                        help="with --report-only: score this saved run (a file stem in results/evals/runs/)")
     parser.add_argument("--out-dir", type=Path, default=rep.REPORTS_DIR, help="where to write the reports")
     args = parser.parse_args(argv)
 
@@ -51,6 +53,8 @@ def main(argv: list[str] | None = None) -> None:
     if args.limit is not None and args.limit < 1:
         sys.exit("error: --limit must be at least 1")
 
+    if args.run and not args.report_only:
+        sys.exit("error: --run needs --report-only (new results always go to the current prompt's run)")
     subset = "eval" if args.eval_subset else None
     try:
         # --split filters charts but not the run key, so both halves reuse one saved run
@@ -70,8 +74,18 @@ def main(argv: list[str] | None = None) -> None:
         sys.exit(f"error: no charts to evaluate ({info})" +
                  ("; ACI charts need a verified reference coding first" if args.dataset == "aci" else ""))
 
-    store = RunStore(RunConfig(dataset=args.dataset, subset=subset, provider=provider_name, model=model,
-                               prompt_version=args.prompt))
+    try:
+        if args.run:
+            store = RunStore.open_existing(args.run)
+            if (store.config.dataset, store.config.subset) != (args.dataset, subset):
+                raise ValueError(f"run {args.run!r} is for {store.config.dataset}/{store.config.subset or 'all'}")
+        else:
+            store = RunStore(RunConfig(dataset=args.dataset, subset=subset, provider=provider_name, model=model,
+                                       prompt_version=args.prompt))
+        if args.report_only and not store.exists():
+            raise FileNotFoundError(f"no saved run {store.config.run_key!r} to report on")
+    except (FileNotFoundError, ValueError) as e:
+        sys.exit(f"error: {e}")
     meta = store.start(fresh=args.fresh and not args.report_only)
     status = {"stopped": None}
     if not args.report_only:

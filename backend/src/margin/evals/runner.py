@@ -96,6 +96,22 @@ class RunStore:
         self.path = runs_dir / f"{config.run_key}.jsonl"
         self.meta_path = runs_dir / f"{config.run_key}.meta.json"
 
+    @classmethod
+    def open_existing(cls, run_key: str, runs_dir: Path | None = None) -> "RunStore":
+        """Open a saved run by key, e.g. one made with an older wording of a prompt version."""
+        runs_dir = runs_dir or RUNS_DIR
+        meta_path = runs_dir / f"{run_key}.meta.json"
+        if not meta_path.exists():
+            raise FileNotFoundError(f"no saved run {run_key!r} in {runs_dir}")
+        meta = json.loads(meta_path.read_text(encoding="utf-8"))
+        store = cls.__new__(cls)
+        store.config = RunConfig(**{k: meta[k] for k in ("dataset", "subset", "provider", "model", "prompt_version")})
+        store.path, store.meta_path = runs_dir / f"{run_key}.jsonl", meta_path
+        return store
+
+    def exists(self) -> bool:
+        return self.meta_path.exists()
+
     def start(self, fresh: bool = False) -> dict[str, Any]:
         """Load or create run metadata. fresh=True archives any previous results first."""
         self.path.parent.mkdir(parents=True, exist_ok=True)

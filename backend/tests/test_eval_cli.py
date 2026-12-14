@@ -104,3 +104,25 @@ def test_split_filters_charts_but_shares_the_run(env):
 def test_split_requires_stress():
     with pytest.raises(SystemExit, match="stress only"):
         cli.main(["--dataset", "aci", "--split", "dev"])
+
+
+def test_report_only_can_open_an_older_run_by_key(env, monkeypatch, capsys):
+    tmp_path, state = env
+    run(tmp_path)  # makes a run under the current agent-v2 text
+    key = next((tmp_path / "runs").glob("*.meta.json")).name.removesuffix(".meta.json")
+    from margin.agent import prompt
+
+    monkeypatch.setitem(prompt.PROMPTS, "agent-v2", prompt.PROMPTS["agent-v2"] + " reworded")
+    monkeypatch.setenv("LLM_PROVIDER", "groq")
+    monkeypatch.setattr(cli, "get_provider", lambda **kw: pytest.fail("report-only must not build a provider"))
+    with pytest.raises(SystemExit, match="no saved run"):  # current wording has no run, and none is created
+        run(tmp_path, "--report-only")
+    assert len(list((tmp_path / "runs").glob("*.meta.json"))) == 1
+    capsys.readouterr()
+    run(tmp_path, "--report-only", "--run", key)
+    assert "Charts scored: 3 of 3" in capsys.readouterr().out and state["calls"] == 3
+
+
+def test_run_key_requires_report_only(env):
+    with pytest.raises(SystemExit, match="needs --report-only"):
+        run(env[0], "--run", "x")
