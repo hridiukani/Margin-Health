@@ -1,1 +1,95 @@
-<!doctype html><title>Margin</title>
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Margin: AI chart review demo</title>
+  <link rel="stylesheet" href="/static/app.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="logo" aria-hidden="true">M</span>
+      <div>
+        <div class="name">Margin</div>
+        <div class="tagline">AI chart review: checks the billed claim against the visit note</div>
+      </div>
+    </div>
+    <nav class="tabs" role="tablist">
+      <button class="tab active" role="tab" data-tab="review" aria-selected="true">Chart review</button>
+      <button class="tab" role="tab" data-tab="evals" aria-selected="false">Eval results</button>
+    </nav>
+    <div class="run-badge" id="run-badge"></div>
+  </header>
+
+  <div class="disclaimer" id="disclaimer">Synthetic charts only. Margin is a demo, not for clinical or billing use.</div>
+
+  <main>
+    <section id="tab-review" class="tab-panel">
+      <div class="toolbar">
+        <label class="picker">
+          <span class="label">Chart</span>
+          <select id="chart-select" aria-label="Chart"></select>
+        </label>
+        <div class="segmented" id="filter" role="group" aria-label="Filter charts">
+          <button data-filter="all" class="active">All</button>
+          <button data-filter="clean">Clean</button>
+          <button data-filter="errors">With errors</button>
+        </div>
+        <div class="nav-buttons">
+          <button id="prev" class="ghost" title="Previous chart (←)">←</button>
+          <button id="next" class="ghost" title="Next chart (→)">→</button>
+        </div>
+        <span class="split-note">Stress dataset, dev split</span>
+        <button id="live" class="primary">Run review live</button>
+      </div>
+
+      <div class="columns">
+        <article class="card note-card">
+          <div class="card-head">
+            <h2>Encounter note</h2>
+            <span class="muted" id="patient"></span>
+          </div>
+          <div class="note" id="note"></div>
+        </article>
+
+        <div class="right">
+          <article class="card">
+            <div class="card-head"><h2>Claim as billed</h2></div>
+            <div id="claim"></div>
+          </article>
+
+          <article class="card" id="review-card">
+            <div class="card-head">
+              <h2>Agent review</h2>
+              <span class="source-tag" id="source-tag"></span>
+            </div>
+            <div id="alert" class="alert hidden" role="alert"></div>
+            <div id="review"></div>
+          </article>
+
+          <div class="answer-row">
+            <button id="reveal" class="outline">Reveal answer key</button>
+          </div>
+          <article class="card answer hidden" id="answer-card">
+            <div class="card-head"><h2>Answer key</h2><span class="muted">gold label; never sent to the agent</span></div>
+            <div id="answer"></div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section id="tab-evals" class="tab-panel hidden">
+      <article class="card evals-card">
+        <div class="card-head">
+          <h2>Eval results</h2>
+          <span class="muted">from the latest saved eval reports</span>
+        </div>
+        <div id="evals"></div>
+      </article>
+    </section>
+  </main>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>
