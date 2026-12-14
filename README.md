@@ -78,6 +78,33 @@ Both accept `?model=` to override the model.
 
 Each review keeps the raw model output (`model_output`), so changes to these rules can be re-applied offline with `build_review()` without new API calls.
 
+## Evals
+
+The eval harness (`margin/evals/`) runs the review agent over a dataset and scores it against the gold labels. The agent only sees the note and the submitted claim, never the label. Run from `backend/`:
+
+```bash
+uv run python -m margin.evals --dataset stress --limit 5          # quick check
+uv run python -m margin.evals --dataset aci --eval-subset         # the fixed 50 ACI charts
+uv run python -m margin.evals --dataset stress --model openai/gpt-oss-20b
+uv run python -m margin.evals --dataset stress --report-only      # re-score saved results, no API calls
+```
+
+**Metrics:**
+- chart-level flag precision, recall, F1, and the false flag rate on clean charts
+- recall and precision for each of the five error types
+- E/M level accuracy
+- ICD-10-CM code precision and recall (full code and 3-character category)
+- grounding rate: the share of quoted findings whose quote is found in the note
+- tokens, p50/p95 latency, and estimated cost per chart
+
+The report also has an error analysis: every false positive, missed error, level error, and ungrounded finding, listed by chart ID.
+
+**How it runs:**
+- **Saved and resumable.** Each chart's result is saved as it finishes, in `results/evals/runs/<dataset>-<subset>-<model>-<prompt version>.jsonl`. Rerunning the same command skips finished charts, so a run stopped by Groq's daily limit (exit code 2) picks up where it left off the next day. `--fresh` starts over.
+- **Usage comes from the call log.** Tokens and latency are read from `results/llm_calls.jsonl`, using the tag each eval call carries. Prices per 1M tokens are in `backend/src/margin/evals/pricing.toml`.
+- **ACI uses verified charts only.** The report shows how many charts were verified out of the total.
+- **Reports.** Each run writes a timestamped JSON and markdown report to `evals/results/` (not committed). These include the model, prompt version, dataset, and subset, and a summary table is printed to the terminal.
+
 ## LLM settings
 
 All LLM calls go through `margin/llm/provider.py`. Settings live in `.env` (see `.env.example`):
@@ -119,7 +146,7 @@ uv run pytest
 | `web/` | Next.js frontend |
 | `data/stress/` | Stress dataset: generated notes with injected errors |
 | `data/aci/` | ACI-Bench dataset: public notes, reference coding, claims |
-| `evals/` | Evals for chart review quality |
+| `evals/` | Eval reports (`evals/results/`, not committed); the harness code is in `backend/src/margin/evals/` |
 | `results/` | Eval outputs (not committed) |
 
 See [CLAUDE.md](CLAUDE.md) for project rules and [LEARNINGS.md](LEARNINGS.md) for design notes.
