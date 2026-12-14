@@ -66,8 +66,9 @@ def select_charts(dataset: str, subset: str | None = None, limit: int | None = N
 class RunStore:
     """Append-only per-chart results plus run metadata (the run_uid used to tag calls)."""
 
-    def __init__(self, config: RunConfig, runs_dir: Path = RUNS_DIR):
+    def __init__(self, config: RunConfig, runs_dir: Path | None = None):
         self.config = config
+        runs_dir = runs_dir or RUNS_DIR
         self.path = runs_dir / f"{config.run_key}.jsonl"
         self.meta_path = runs_dir / f"{config.run_key}.meta.json"
 
@@ -103,10 +104,11 @@ def run_eval(
     store: RunStore,
     run_uid: str,
     *,
-    review_fn: Callable[..., Any] = review_note,
+    review_fn: Callable[..., Any] | None = None,
     log: Callable[[str], None] = print,
 ) -> dict[str, Any]:
     """Review every chart not yet done. Returns progress counts and why it stopped."""
+    review_fn = review_fn or review_note
     done = store.load()
     status: dict[str, Any] = {"reviewed": 0, "failed": 0, "skipped": 0, "stopped": None}
     for i, (note, _label) in enumerate(pairs, 1):  # the label is never passed to the agent
