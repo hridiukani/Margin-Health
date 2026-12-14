@@ -6,11 +6,11 @@ import pytest
 
 from margin.evals import compare as cmp
 from margin.evals import runner
-from tests.test_eval_metrics import MISSING, finding, label, review
+from tests.test_eval_metrics import CLAIM, MISSING, finding, label, review
 
 CLEAN = label(level="99213")
 ERROR = label([MISSING], level="99213")
-PAIRS = [({"note_id": "a"}, CLEAN), ({"note_id": "b"}, ERROR), ({"note_id": "c"}, CLEAN), ({"note_id": "d"}, CLEAN)]
+PAIRS = [({"note_id": i, "submitted_claim": CLAIM}, lab) for i, lab in (("a", CLEAN), ("b", ERROR), ("c", CLEAN), ("d", CLEAN))]
 DERIVED_HIGH = finding("em_level_too_high", "99213", "not_applicable", "derived")
 
 
@@ -75,9 +75,18 @@ def test_cli_compares_saved_runs(tmp_path, monkeypatch, capsys):
     pairs = load_dataset("stress", subset="dev")[:2]
     for name in ("base", "new"):
         rows = [{"note_id": n["note_id"], "status": "ok", "review": {**review(n["note_id"], "pass"),
-                 "recommended_em_level": l["correct_em_level"]}} for n, l in pairs]
+                 "recommended_em_level": l["correct_em_level"], "submitted_claim": n["submitted_claim"]}}
+                for n, l in pairs]
         (tmp_path / f"{name}.jsonl").write_text("".join(json.dumps(r) + "\n" for r in rows), encoding="utf-8")
     cmp.main(["--split", "dev", "--base", "base", "--new", "new", "--out-dir", str(tmp_path / "out")])
     out = capsys.readouterr().out
-    assert "base  vs  new" in out and "Charts that got worse (0)" in out
+    assert "base  vs  new" in out and "(2 charts compared, 28 skipped)" in out and "Charts that got worse (0)" in out
     assert len(list((tmp_path / "out").glob("*_compare_dev_base_vs_new.md"))) == 1
+
+
+def test_reviews_of_a_changed_claim_are_not_compared():
+    changed = [({**n, "submitted_claim": {"em_level": "99214", "icd10_codes": ["I10"]}} if n["note_id"] == "a" else n, l)
+               for n, l in PAIRS]
+    r = cmp.compare(BASE, NEW, changed)
+    assert (r["compared"], r["skipped"]) == (2, 2)  # a is stale, d failed
+    assert "a" not in r["better"]

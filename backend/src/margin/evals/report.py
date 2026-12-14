@@ -28,10 +28,15 @@ def build_report(
     cost_fn=estimate_cost,
 ) -> dict[str, Any]:
     """Score finished charts. pairs are the selected (note, label) pairs; records the saved per-chart results."""
-    scored, failed, pending = [], [], []
+    from margin.evals.runner import is_current
+
+    scored, failed, pending, stale = [], [], [], []
     for note, label in pairs:
         rec = records.get(note["note_id"])
-        if rec is None:
+        if rec is not None and rec["status"] == "ok" and not is_current(rec, note):
+            stale.append(note["note_id"])  # reviewed an older version of this note or claim
+            pending.append(note["note_id"])
+        elif rec is None:
             pending.append(note["note_id"])
         elif rec["status"] == "ok":
             scored.append((rec["review"], label))
@@ -58,6 +63,7 @@ def build_report(
             "scored": len(scored),
             "failed": len(failed),
             "pending": len(pending),
+            "stale": len(stale),
             "complete": not pending and not failed,
             "with_issues": sum(1 for _, l in scored if l["issues"]),
             "clean": sum(1 for _, l in scored if not l["issues"]),
@@ -72,6 +78,7 @@ def build_report(
         },
         "failed_charts": failed,
         "pending_charts": pending,
+        "stale_charts": stale,
         "error_analysis": metrics.error_analysis(scored, describe),
     }
 
@@ -135,7 +142,8 @@ def _header_lines(report: dict[str, Any]) -> list[str]:
     if "verified" in c:
         lines.append(f"ACI verified charts: {c['verified']} of {c['in_dataset']} (results cover verified charts only)")
     lines.append(f"Charts scored: {c['scored']} of {c['selected']} selected "
-                 f"({c['with_issues']} with an issue, {c['clean']} clean); failed {c['failed']}, pending {c['pending']}")
+                 f"({c['with_issues']} with an issue, {c['clean']} clean); failed {c['failed']}, pending {c['pending']}"
+                 + (f" (incl. {c['stale']} stale: note or claim changed since review)" if c.get("stale") else ""))
     if not c["complete"]:
         lines.append("PARTIAL RUN: rerun the same command to finish the remaining charts.")
     return lines

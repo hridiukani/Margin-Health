@@ -8,8 +8,11 @@ def finding(type_, code=None, grounding="grounded", source="model", explanation=
             "grounding": grounding, "source": source}
 
 
+CLAIM = {"em_level": "99213", "icd10_codes": ["I10"]}  # the claim every hand-built note was "reviewed" with
+
+
 def review(note_id, verdict, findings=(), level="99213", icd10=("I10",), mdm=None):
-    return {"note_id": note_id, "verdict": verdict, "findings": list(findings), "recommended_em_level": level,
+    return {"note_id": note_id, "submitted_claim": CLAIM, "verdict": verdict, "findings": list(findings), "recommended_em_level": level,
             "recommended_icd10": list(icd10), "mdm": mdm or {"problems": "low", "data": "low", "risk": "low"}}
 
 

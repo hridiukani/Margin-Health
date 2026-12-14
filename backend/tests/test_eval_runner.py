@@ -141,3 +141,23 @@ def test_usage_is_read_from_call_log_for_this_run_only(tmp_path):
     usage = runner.usage_from_call_log("abc", log)
     assert usage["syn-0001"] == {"model": "m", "input_tokens": 2000, "output_tokens": 300, "latency_s": 1.5, "calls": 2}
     assert set(usage) == {"syn-0001", "syn-0002"}
+
+
+def test_changed_note_or_claim_is_reviewed_again(store):
+    s, meta = store
+    pairs = load_dataset("stress")[:2]
+    runner.run_eval(None, pairs, s, meta["run_uid"], review_fn=MockAgent(), log=lambda *_: None)
+    assert all("note_digest" in r for r in s.load().values())
+    note, label = pairs[0]
+    changed = [({**note, "submitted_claim": {**note["submitted_claim"], "em_level": "99215"}}, label), pairs[1]]
+    agent = MockAgent()
+    status = runner.run_eval(None, changed, s, meta["run_uid"], review_fn=agent, log=lambda *_: None)
+    assert [n["note_id"] for n, _ in agent.seen] == [note["note_id"]] and status["skipped"] == 1
+
+
+def test_records_without_digest_fall_back_to_the_saved_claim():
+    note = load_dataset("stress")[0][0]
+    old = {"status": "ok", "review": {"submitted_claim": note["submitted_claim"]}}
+    assert runner.is_current(old, note)
+    assert not runner.is_current(old, {**note, "submitted_claim": {"em_level": "99215", "icd10_codes": []}})
+    assert not runner.is_current({"status": "failed"}, note) and not runner.is_current(None, note)

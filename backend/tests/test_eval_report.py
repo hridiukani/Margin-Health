@@ -2,7 +2,7 @@
 
 import json
 
-from tests.test_eval_metrics import MISSING, finding, label, review
+from tests.test_eval_metrics import CLAIM, MISSING, finding, label, review
 
 from margin.evals import report as rep
 
@@ -14,7 +14,7 @@ def rev(note_id, *args, **kw):
     return {**review(note_id, *args, **kw), "prompt_version": "agent-v2"}
 
 
-PAIRS = [({"note_id": f"c{i}"}, lab) for i, lab in enumerate([label([MISSING]), label(), label(), label([MISSING])], 1)]
+PAIRS = [({"note_id": f"c{i}", "submitted_claim": CLAIM}, lab) for i, lab in enumerate([label([MISSING]), label(), label(), label([MISSING])], 1)]
 RECORDS = {
     "c1": {"note_id": "c1", "status": "ok", "review": rev("c1", "flag", [finding("missing_required_element", "K21.9")])},
     "c2": {"note_id": "c2", "status": "ok", "review": rev("c2", "flag", [finding("unsupported_diagnosis", "E55.9", evidence="a | b")])},
@@ -68,3 +68,11 @@ def test_save_report_writes_timestamped_json_and_markdown(tmp_path):
     assert json_path.name.endswith("_stress-all-qwen-qwen3.8-27b-agent-v2.json")
     assert md_path.name.endswith("_stress-all-qwen-qwen3.8-27b-agent-v2.md")
     assert json.loads(json_path.read_text(encoding="utf-8"))["run"]["run_uid"] == "abc123"
+
+
+def test_reviews_of_a_changed_claim_count_as_stale_and_pending():
+    pairs = [({**n, "submitted_claim": {"em_level": "99214", "icd10_codes": []}} if n["note_id"] == "c1" else n, l)
+             for n, l in PAIRS]
+    r = rep.build_report(META, pairs, RECORDS, {"in_dataset": 60, "selected": 4}, USAGE)
+    assert r["stale_charts"] == ["c1"] and r["charts"]["scored"] == 1 and r["charts"]["pending"] == 2
+    assert "incl. 1 stale" in rep.render_table(r)

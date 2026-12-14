@@ -13,6 +13,7 @@ The agent only ever receives the note; gold labels stay in the runner.
 
 from __future__ import annotations
 
+import hashlib
 import json
 import re
 import uuid
@@ -68,6 +69,24 @@ def select_charts(dataset: str, subset: str | None = None, limit: int | None = N
     return pairs, info
 
 
+def note_digest(note: dict[str, Any]) -> str:
+    """Hash of what the agent sees (note text and submitted claim)."""
+    seen = json.dumps({"text": note["note_text"], "claim": note["submitted_claim"]}, sort_keys=True)
+    return hashlib.sha256(seen.encode("utf-8")).hexdigest()[:12]
+
+
+def is_current(record: dict[str, Any] | None, note: dict[str, Any]) -> bool:
+    """True if a successful saved result was made from this exact note and claim.
+
+    Older records have no digest; for those the review's saved claim must match.
+    """
+    if not record or record.get("status") != "ok":
+        return False
+    if "note_digest" in record:
+        return record["note_digest"] == note_digest(note)
+    return record["review"].get("submitted_claim") == note["submitted_claim"]
+
+
 class RunStore:
     """Append-only per-chart results plus run metadata (the run_uid used to tag calls)."""
 
@@ -118,7 +137,7 @@ def run_eval(
     status: dict[str, Any] = {"reviewed": 0, "failed": 0, "skipped": 0, "stopped": None}
     for i, (note, _label) in enumerate(pairs, 1):  # the label is never passed to the agent
         note_id = note["note_id"]
-        if done.get(note_id, {}).get("status") == "ok":
+        if is_current(done.get(note_id), note):  # a changed note or claim is reviewed again
             status["skipped"] += 1
             continue
         try:
@@ -133,7 +152,8 @@ def run_eval(
             status["failed"] += 1
             log(f"[{i}/{len(pairs)}] {note_id}: FAILED {e}")
             continue
-        store.append({"note_id": note_id, "status": "ok", "review": review.model_dump(mode="json"), "finished_at": _now()})
+        store.append({"note_id": note_id, "status": "ok", "note_digest": note_digest(note),
+                      "review": review.model_dump(mode="json"), "finished_at": _now()})
         status["reviewed"] += 1
         log(f"[{i}/{len(pairs)}] {note_id}: {review.verdict} {review.recommended_em_level} "
             f"({len(review.findings)} findings, {review.usage.get('total_tokens', '?')} tokens)")

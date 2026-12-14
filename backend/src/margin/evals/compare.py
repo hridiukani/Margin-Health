@@ -20,7 +20,7 @@ from margin.data.jsonl import read_jsonl
 from margin.data.mdm import EM_CODES
 from margin.evals import metrics
 from margin.evals.report import REPORTS_DIR, _table, pct
-from margin.evals.runner import RunConfig
+from margin.evals.runner import RunConfig, is_current
 
 LEVEL_WORSE, FLAG_WORSE, NEW_FP, NEW_MISS = "level", "flag", "new false positive", "new miss"
 
@@ -78,9 +78,10 @@ def chart_change(base: dict[str, Any], new: dict[str, Any], label: dict[str, Any
 
 
 def compare(base_records: dict, new_records: dict, pairs: list) -> dict[str, Any]:
-    """pairs are (note, label); only charts both runs reviewed successfully are compared."""
-    ok = lambda recs, i: recs.get(i, {}).get("status") == "ok"
-    common = [(n, l) for n, l in pairs if ok(base_records, n["note_id"]) and ok(new_records, n["note_id"])]
+    """pairs are (note, label); only charts both runs reviewed successfully, from the current note
+    and claim, are compared."""
+    ok = lambda recs, n: is_current(recs.get(n["note_id"]), n)
+    common = [(n, l) for n, l in pairs if ok(base_records, n) and ok(new_records, n)]
     base_pairs = [(base_records[n["note_id"]]["review"], l) for n, l in common]
     new_pairs = [(new_records[n["note_id"]]["review"], l) for n, l in common]
     changes = {}
