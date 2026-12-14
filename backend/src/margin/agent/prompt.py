@@ -45,8 +45,22 @@ def _assemble(*rubrics: str) -> str:
     return _HEAD + MDM_RULES + "\n\n" + "".join(r + "\n\n" for r in rubrics) + ICD10_RULES + _TAIL
 
 
+# agent-v3: explicit AMA 2021 problem complexity table. Examples deliberately use
+# conditions that are not in the stress catalog.
+PROBLEMS_RUBRIC = """How to rate "problems" (2021 AMA table; count the problems addressed at this visit):
+- straightforward: 1 self-limited or minor problem (runs a definite, transient course).
+- low: 2 or more self-limited or minor problems; OR 1 stable chronic illness; OR 1 acute uncomplicated illness or injury; OR 1 stable acute illness.
+- moderate: 1 or more chronic illnesses with exacerbation, progression, or treatment side effects; OR 2 or more stable chronic illnesses; OR 1 undiagnosed new problem with uncertain prognosis; OR 1 acute illness with systemic symptoms; OR 1 acute complicated injury.
+- high: 1 or more chronic illnesses with severe exacerbation, progression, or treatment side effects; OR 1 acute or chronic illness or injury that threatens life or bodily function.
+A chronic illness is expected to last at least a year. "Controlled", "at goal", or "stable" means a STABLE CHRONIC ILLNESS, never a minor problem. An acute uncomplicated illness is a recent short-term problem with low risk of morbidity for which treatment is considered; it is low, not straightforward.
+Examples:
+- "Gout, no flares this year. Continue allopurinol." = 1 stable chronic illness = low.
+- "CKD stage 3, stable. Glaucoma, controlled on latanoprost." = 2 stable chronic illnesses = moderate.
+- "Acute otitis externa, uncomplicated. Start ear drops." = 1 acute uncomplicated illness = low."""
+
 PROMPTS: dict[str, str] = {
     "agent-v2": _assemble(),
+    "agent-v3": _assemble(PROBLEMS_RUBRIC),
 }
 DEFAULT_PROMPT_VERSION = "agent-v2"
 
