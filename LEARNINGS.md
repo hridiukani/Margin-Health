@@ -2,6 +2,33 @@
 
 Short notes on design decisions and surprising results, newest first.
 
+## 2026-12-14: Eval harness
+
+- **Matching rules.** A finding counts only if it isn't ungrounded. It matches a gold issue when the types agree and, for code issues, the codes agree. Level issues match on type alone. A finding with the right code but the wrong type counts as both a false positive and a miss, and the error analysis labels it "type confusion" so the pattern stands out.
+- **Usage comes from the call log, not the review.** Every eval call is tagged `eval:<run_uid>:<note_id>`, and tokens and latency are summed per chart from `results/llm_calls.jsonl`. Retries are counted too, so the cost reflects what was actually billed.
+- **Resumable by run key** (dataset, subset, model, prompt version). The limit isn't part of the key, so `--limit 5` followed by `--limit 20` only reviews the 15 new charts. A prompt version bump starts a new run automatically.
+- **Eval reports are gitignored** (`evals/results/`), per the rule that eval outputs stay out of git. Baselines are recorded here instead.
+- **Baseline, stress set, first 5 charts only (qwen/qwen3.8-27b, agent-v2, 2026-12-14).** These checked the harness, so they're far too few to trust.
+
+  | Metric | Value |
+  | --- | --- |
+  | Flag precision / recall / F1 | 33% / 50% / 40% |
+  | False flag rate | 2 of 3 clean charts |
+  | E/M accuracy | 4/5 |
+  | ICD-10 precision / recall | 62.5% / 83.3% |
+  | Grounding | 1/1 quoted findings |
+  | Tokens per chart | about 1,190 (1,009 in, 184 out) |
+  | Latency p50 / p95 | 1.2 s / 2.7 s |
+  | Cost | about $0.0015 per chart ($1.54 per 1,000) |
+
+  The errors already show patterns:
+  - **Unspecified code read as unsupported.** On syn-0004 the agent flagged J45.901 as unsupported because the note says "mild-moderate", treating a specificity nitpick as an unsupported diagnosis.
+  - **Under-leveling.** On syn-0005 the agent rated problems straightforward (gold: moderate), so it leveled the chart 99212 and then called the correctly billed 99214 too high.
+  - **Code from a negative finding.** Also on syn-0005, it suggested Z91.19 from "No known drug allergies".
+  - **Missed missing element.** syn-0001's missing-element issue (GERD, K21.9) was missed.
+
+  The next step is a larger stress run before any prompt changes. The ACI subset waits for drafting, verification, and the user's go-ahead.
+
 ## 2026-12-10: Review agent
 
 - **One leveling rule everywhere.** The agent rates MDM elements and `margin.data.mdm` computes the level, just as for the gold labels. The MDM and ICD-10 rule text lives in `margin/coding_rules.py` and is shared by the drafting and agent prompts (the draft prompt text didn't change; I verified it byte for byte). Level findings are reconciled with the calculator: one that contradicts it is dropped, and a missing one is derived.
