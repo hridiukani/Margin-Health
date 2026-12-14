@@ -2,6 +2,17 @@
 
 Short notes on design decisions and surprising results, newest first.
 
+## 2026-12-14: Prompt versions frozen once used
+
+- **The v3 versions are renamed.** Both v3 dev runs had used the name `agent-v3` with different text. The first wording (problem rubric only) was recovered from git (`24233e7`) as **agent-v3a**, hash `0f3c05ee`, which a test checks. The later text with the data and risk rubrics is **agent-v3b** (`9269076e`). The next prompt will be **agent-v3c**. No wording changed.
+- **Runs save their prompt text.** Each run's metadata stores its exact system prompt, checked against the run's fingerprint, and a resumed run sends that saved text. A run therefore keeps its wording even if the registry changes, and `--run <run key>` can resume any saved run with its own model. The three local runs were migrated (renamed to v3a/v3b, text saved), and their dev re-scores are unchanged.
+- **Prompt lock.** `backend/src/margin/agent/prompt_lock.json` holds the sha256 of every version an eval run has used. A new run locks its version and refuses one whose locked text has changed, and a test fails if any locked version's text differs from the registry. A one-character edit to a shared rubric made both v3 versions fail, as intended. Tests use a temporary copy of the lock. **Rule: a used version is never edited; add a new one.**
+- **Next session's commands** (stress dev only, about 58 Qwen requests):
+  - `--split dev --prompt agent-v2`: 3 stale charts.
+  - `--split dev --prompt agent-v3a`: 3 stale charts.
+  - `--split dev --prompt agent-v3b`: 21 pending plus 1 stale.
+  - agent-v3c with the history rule: 30 charts.
+
 ## 2026-12-14: Labels frozen; influenza and viral URI reclassified
 
 - **Decision: the stress labels are now frozen.** Any further label change needs an external citation (AMA, CMS, CDC, ICD-10-CM guidelines or similar) recorded in the catalog next to the definition, and goes in its own commit with a diff showing which charts changed. Agent results alone are never a reason to change a label.
