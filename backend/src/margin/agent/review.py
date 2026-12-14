@@ -75,10 +75,16 @@ def expected_level_issue(recommended: str, billed: str) -> str | None:
     return IssueType.EM_LEVEL_TOO_HIGH if EM_CODES.index(billed) > EM_CODES.index(recommended) else IssueType.EM_LEVEL_TOO_LOW
 
 
-def review_note(llm: Provider, note: dict[str, Any], *, dataset: str | None = None) -> AgentReview:
-    """Call the model once, then turn its output into a validated review."""
+def review_note(
+    llm: Provider, note: dict[str, Any], *, dataset: str | None = None, tag: str | None = None
+) -> AgentReview:
+    """Call the model once, then turn its output into a validated review.
+
+    `tag` labels the call in the call log (default: the note ID); evals use it
+    to attribute tokens and latency to one run.
+    """
     raw, result = complete_json(
-        llm, SYSTEM_PROMPT, build_user_prompt(note), max_tokens=MAX_OUTPUT_TOKENS, tag=note.get("note_id")
+        llm, SYSTEM_PROMPT, build_user_prompt(note), max_tokens=MAX_OUTPUT_TOKENS, tag=tag or note.get("note_id")
     )
     return build_review(note, raw, result.usage_record(), dataset=dataset)
 

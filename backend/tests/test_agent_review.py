@@ -178,6 +178,16 @@ def test_raw_model_output_is_kept_and_can_be_reprocessed_offline():
     assert again.model_dump() == r.model_dump()
 
 
+def test_call_is_tagged_for_the_call_log(tmp_path):
+    log = tmp_path / "calls.jsonl"
+    llm = MockLLM(response([MISSING_ELEMENT]))
+    llm.call_log = log
+    agent.review_note(llm, NOTE)
+    agent.review_note(llm, NOTE, tag="eval:run1:syn-0001")
+    tags = [json.loads(line)["tag"] for line in log.read_text(encoding="utf-8").splitlines()]
+    assert tags == ["syn-0001", "eval:run1:syn-0001"]
+
+
 def test_invalid_model_output_raises_agent_error():
     with pytest.raises(agent.AgentOutputError):
         agent.review_note(MockLLM({"verdict": "flag"}), NOTE)
