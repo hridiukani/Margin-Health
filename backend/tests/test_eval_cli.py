@@ -1,0 +1,85 @@
+"""End-to-end eval CLI with a mocked agent and provider (no LLM calls)."""
+
+import json
+
+import pytest
+
+from margin.evals import __main__ as cli
+from margin.evals import runner
+from margin.llm.provider import DailyLimitError
+from tests.test_eval_runner import fake_review
+
+
+class FakeLLM:
+    name, model = "groq", "qwen/qwen3.8-27b"
+
+    def __init__(self, call_log):
+        self.call_log = call_log
+
+
+@pytest.fixture
+def env(tmp_path, monkeypatch):
+    call_log = tmp_path / "llm_calls.jsonl"
+    monkeypatch.setattr(runner, "RUNS_DIR", tmp_path / "runs")
+    monkeypatch.setattr(cli, "get_provider", lambda **kw: FakeLLM(call_log))
+    state = {"calls": 0, "daily_limit_after": None}
+
+    def agent(llm, note, *, dataset=None, tag=None):
+        if state["daily_limit_after"] is not None and state["calls"] >= state["daily_limit_after"]:
+            raise DailyLimitError("tokens per day")
+        state["calls"] += 1
+        with call_log.open("a", encoding="utf-8") as f:  # what the real provider would log
+            f.write(json.dumps({"tag": tag, "model": llm.model, "input_tokens": 1000, "output_tokens": 250, "latency_s": 2.0}) + "\n")
+        return fake_review(note, verdict="flag" if note["submitted_claim"]["em_level"] == "99215" else "pass")
+
+    monkeypatch.setattr(runner, "review_note", agent)
+    return tmp_path, state
+
+
+def run(tmp_path, *extra):
+    cli.main(["--dataset", "stress", "--limit", "3", "--out-dir", str(tmp_path / "reports"), *extra])
+
+
+def test_cli_runs_scores_and_writes_reports(env, capsys):
+    tmp_path, state = env
+    run(tmp_path)
+    out = capsys.readouterr().out
+    assert state["calls"] == 3
+    assert "Chart flag precision" in out and "Tokens per chart" in out and "1,250" in out
+    reports = sorted(p.suffix for p in (tmp_path / "reports").iterdir())
+    assert reports == [".json", ".md"]
+    data = json.loads(next((tmp_path / "reports").glob("*.json")).read_text(encoding="utf-8"))
+    assert data["run"]["prompt_version"] == "agent-v2" and data["run"]["dataset"] == "stress"
+    assert data["charts"]["scored"] == 3 and data["metrics"]["usage"]["charts_with_usage"] == 3
+
+
+def test_cli_daily_limit_exits_2_and_resumes(env, capsys):
+    tmp_path, state = env
+    state["daily_limit_after"] = 1
+    with pytest.raises(SystemExit) as e:
+        run(tmp_path)
+    assert e.value.code == 2
+    captured = capsys.readouterr()
+    assert "PARTIAL RUN" in captured.out and "1/3 charts done, 2 remaining" in captured.err
+
+    state["daily_limit_after"] = None
+    run(tmp_path)
+    assert state["calls"] == 3  # 1 before the stop + 2 resumed, none repeated
+    assert "PARTIAL RUN" not in capsys.readouterr().out
+
+
+def test_report_only_makes_no_calls(env, monkeypatch, capsys):
+    tmp_path, state = env
+    run(tmp_path)
+    monkeypatch.setenv("LLM_PROVIDER", "groq")
+    monkeypatch.setenv("AGENT_MODEL", "qwen/qwen3.8-27b")
+    monkeypatch.setenv("LLM_CALL_LOG", str(tmp_path / "llm_calls.jsonl"))
+    monkeypatch.setattr(cli, "get_provider", lambda **kw: pytest.fail("report-only must not build a provider"))
+    run(tmp_path, "--report-only")
+    assert state["calls"] == 3
+    assert "Charts scored: 3 of 3" in capsys.readouterr().out
+
+
+def test_eval_subset_requires_aci():
+    with pytest.raises(SystemExit, match="aci only"):
+        cli.main(["--dataset", "stress", "--eval-subset"])
