@@ -43,3 +43,11 @@ def test_eval_subset_filters_aci(monkeypatch, tmp_path):
 def test_unknown_dataset_is_rejected():
     with pytest.raises(ValueError):
         dataset_dir("nope")
+
+
+def test_stress_dev_and_test_halves():
+    dev, test = load_dataset("stress", subset="dev"), load_dataset("stress", subset="test")
+    assert len(dev) == len(test) == 30
+    assert not {n["note_id"] for n, _ in dev} & {n["note_id"] for n, _ in test}
+    with pytest.raises(ValueError):
+        load_dataset("aci", subset="dev")
