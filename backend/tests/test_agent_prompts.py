@@ -45,3 +45,12 @@ def test_fingerprint_tracks_the_text(monkeypatch):
     assert len(prompt.prompt_fingerprint("agent-v2")) == 8
     monkeypatch.setitem(prompt.PROMPTS, "agent-test", prompt.PROMPTS["agent-v2"] + " ")
     assert prompt.prompt_fingerprint("agent-test") != prompt.prompt_fingerprint("agent-v2")
+
+
+def test_v3_adds_the_problem_complexity_rubric_to_v2():
+    v2, v3 = prompt.PROMPTS["agent-v2"], prompt.PROMPTS["agent-v3"]
+    assert prompt.PROBLEMS_RUBRIC in v3 and prompt.PROBLEMS_RUBRIC not in v2
+    assert v3.replace(prompt.PROBLEMS_RUBRIC + "\n\n", "") == v2  # nothing else changed
+    for rule in ("1 stable chronic illness = low", "2 stable chronic illnesses = moderate",
+                 "1 acute uncomplicated illness = low"):
+        assert rule in prompt.PROBLEMS_RUBRIC
