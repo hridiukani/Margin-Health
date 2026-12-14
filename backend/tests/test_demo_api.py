@@ -38,6 +38,9 @@ def test_page_and_assets_are_served(demo):
     r = client.get("/")
     assert r.status_code == 200 and "text/html" in r.headers["content-type"]
     assert client.get("/static/index.html").status_code == 200
+    for asset in ("/static/app.js", "/static/app.css"):
+        assert asset in r.text and client.get(asset).status_code == 200
+    assert "not for clinical or billing use" in r.text  # disclaimer shows before any script runs
 
 
 def test_info_names_the_demo_run_without_its_prompt_text(demo):
