@@ -2,6 +2,44 @@
 
 Short notes on design decisions and surprising results, newest first.
 
+## 2026-12-14: Labels frozen; influenza and viral URI reclassified
+
+- **Decision: the stress labels are now frozen.** Any further label change needs an external citation (AMA, CMS, CDC, ICD-10-CM guidelines or similar) recorded in the catalog next to the definition, and goes in its own commit with a diff showing which charts changed. Agent results alone are never a reason to change a label.
+- **Influenza (J11.1) now depends on the patient.** It's acute uncomplicated by default. It counts as acute illness with systemic symptoms when the patient is in a CDC higher-risk group for flu complications: age 65 or older, or diabetes, asthma or COPD in the note.
+  - The AMA reserves "systemic symptoms" for illness with a high risk of morbidity without treatment. It sends fever and body aches in an illness treated to shorten its course to minor or acute uncomplicated.
+  - All three flu charts are high-risk by age: syn-0013 (70, test), syn-0015 (69, dev) and syn-0046 (82, dev). So **none changed**.
+- **Viral URI (J06.9) is now self-limited or minor.** In the AMA definition, a normally self-limited problem counts as acute uncomplicated only when it isn't resolving on its expected course.
+  - Two charts changed: syn-0016 (test) and syn-0034 (dev), gold 99213 to 99212.
+  - syn-0021 (URI plus stable anxiety) keeps problems = low.
+  - Claims moved with the gold level, so the injected errors still hold: syn-0016 is still billed one level too high (now 99213), and syn-0034 still bills the unsupported N39.0 at its gold level (now 99212).
+  - Note text and the other 58 charts are unchanged. The generator still reproduces the files, and the split strata are unchanged.
+- **Label versions so far:** the original labels (to `e0a68f1`); after the J30.2 fix (`970e253`, which changed syn-0023 and syn-0053); and current (which also changed syn-0016 and syn-0034). Gold levels now: 8 × 99212, 21 × 99213, 27 × 99214, 4 × 99215.
+- **All saved runs re-scored with `--report-only`, no model calls.** Charts whose claim changed after the run are stale and excluded, so n varies. v3 has no test results, because no model calls were made on test.
+
+  | Split | Run | Labels | Scored | Level acc. | Too low / high | Clean flagged | Flag P / R / F1 |
+  | --- | --- | --- | --- | --- | --- | --- | --- |
+  | dev | v2 | original | 30 | 43.3% | 16 / 1 | 9 of 12 | 62.5 / 83.3 / 71.4 |
+  | dev | v2 | after J30.2 | 28 | 39.3% | 16 / 1 | 9 of 11 | 60.9 / 82.4 / 70.0 |
+  | dev | v2 | current | 27 | 37.0% | 16 / 1 | 9 of 11 | 59.1 / 81.2 / 68.4 |
+  | dev | v3 problems (`0f3c05ee`) | original | 30 | 63.3% | 7 / 4 | 7 of 12 | 68.2 / 83.3 / 75.0 |
+  | dev | v3 problems | after J30.2 | 28 | 67.9% | 7 / 2 | 6 of 11 | 71.4 / 88.2 / 78.9 |
+  | dev | v3 problems | current | 27 | 66.7% | 7 / 2 | 6 of 11 | 70.0 / 87.5 / 77.8 |
+  | dev | v3 + data/risk (`9269076e`, partial) | original | 9 | 66.7% | 1 / 2 | 1 of 3 | 80.0 / 66.7 / 72.7 |
+  | dev | v3 + data/risk | current | 8 | 75.0% | 1 / 1 | 1 of 3 | 80.0 / 80.0 / 80.0 |
+  | test | v2 | original | 30 | 43.3% | 16 / 1 | 8 of 12 | 66.7 / 88.9 / 76.2 |
+  | test | v2 | current | 29 | 44.8% | 15 / 1 | 8 of 12 | 65.2 / 88.2 / 75.0 |
+
+  Stale, waiting for a rerun:
+  - dev: syn-0023, syn-0034 and syn-0053 for v2 and for v3 problems; syn-0023 for v3 + data/risk.
+  - test: syn-0016 for v2. This one stays stale until a test run is approved.
+- **`--report-only --run <run key>`** scores any saved run, including one made with an older wording of a prompt version. Report-only no longer creates an empty run when none exists.
+- **Next session, in order:**
+  1. Rerun the stale dev charts for v2 (3 requests) and v3 commit 1 (3 requests).
+  2. Finish commit 2's dev run (21 pending plus syn-0023, 22 requests).
+  3. Add the history rule and run it on dev (30 requests).
+
+  That's about 58 of the 100 daily requests. **Blocker for step 1:** the runner can only send a version's current text, and v3 commit 1's wording (`0f3c05ee`) now exists only in git history. It has to be made runnable first, for example by saving each run's system prompt in its metadata so a saved run can be resumed with the exact text it started with.
+
 ## 2026-12-14: Stress catalog audit and allergic rhinitis fix
 
 - **Audit.** I checked every catalog problem definition against the 2021 AMA "number and complexity of problems addressed" definitions, using only the catalog text (complaint, HPI, assessment, plan) and each chart's encounter. No model output was used. Counts below are charts where the condition is a problem addressed at the visit.
