@@ -206,8 +206,11 @@ class BaseProvider:
                 return text, usage, attempt, backoff
             except Exception as exc:  # SDK errors are classified by status code, not type
                 decision = classify(exc)
-                if not decision.retryable:
-                    raise
+                if not decision.retryable:  # wrapped so callers never handle vendor SDK exceptions
+                    if isinstance(exc, LLMError):
+                        raise
+                    status = getattr(exc, "status_code", None)
+                    raise LLMError(f"{self.name} call failed ({status or type(exc).__name__}): {exc}") from exc
                 if decision.daily_limit:
                     raise DailyLimitError(f"{self.name} daily limit reached for {self.model}: {exc}", decision.retry_after_s) from exc
                 if attempt == self.retry.max_retries:

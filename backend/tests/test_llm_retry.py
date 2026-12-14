@@ -154,11 +154,13 @@ def test_daily_limit_stops_immediately_without_retrying(make_llm):
     assert info.value.retry_after_s == 433.0
 
 
-def test_non_retryable_error_is_raised_as_is(make_llm):
-    err = openai.BadRequestError("bad", response=_response(400), body=None)
+def test_non_retryable_error_is_wrapped_without_retrying(make_llm):
+    # e.g. Groq's 400 "Failed to generate JSON" when the model emits invalid JSON in JSON mode
+    err = openai.BadRequestError("Failed to generate JSON", response=_response(400), body=None)
     llm, client, sleeps = make_llm([err])
-    with pytest.raises(openai.BadRequestError):
+    with pytest.raises(p.LLMError, match="400.*Failed to generate JSON") as info:
         llm.complete("s", "u")
+    assert info.value.__cause__ is err
     assert client.calls == 1 and sleeps == []
 
 
