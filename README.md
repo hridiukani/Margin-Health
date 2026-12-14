@@ -4,9 +4,35 @@ A small AI chart review tool. Margin reads clinical notes and flags documentatio
 
 > **Synthetic data only.** Margin is developed and tested only on synthetic notes and public sample notes. Do not put real patient data in it.
 
+## Demo
+
+![Margin demo: a synthetic visit note on the left with the agent's evidence quote highlighted; the billed claim and the agent's review on the right](docs/demo.png)
+
+**Run it** (needs [uv](https://docs.astral.sh/uv/)):
+
+```bash
+cd backend && uv run python -m margin.demo
+```
+
+This starts the app on http://127.0.0.1:8000 and opens it in your browser. Options: `--port N` and `--no-browser`. Browsing the saved reviews needs no API key and makes no model calls. **Run review live** sends the chart to the model, so it needs a key in `.env` (see Getting started).
+
+Reviews come from a saved eval run. Set `DEMO_RUN` to a file stem in `results/evals/runs/` to choose one. If it's unset, the demo uses the stress run with the most up-to-date dev-split reviews. Links like `/#chart=syn-0030&finding=0&answer` open a given chart, finding and answer key, and `/#evals` opens the eval tab.
+
+**What this shows**
+
+- **Review against the note.** Each chart shows a synthetic visit note next to the claim as billed (E/M level and ICD-10 codes). The agent's review gives its verdict, the E/M level it supports next to the billed level, its three MDM ratings (problems, data, risk), and its findings.
+- **Evidence you can check.** Click a finding to highlight its quote in the note. A quote that isn't in the note word for word gets a visible warning and doesn't count toward the verdict.
+- **Honest scoring.** **Reveal answer key** shows the injected error and the gold level, and marks each finding as matching the key or a false positive.
+- **Cost of a review.** A footer gives the model, prompt version, tokens, latency and cost of each review.
+- **Measured progress.** The **Eval results** tab compares the baseline prompt with the current best on the dev split. The held-out test column stays pending until a prompt is final.
+
+All charts come from the stress dataset's dev split: they're synthetic, and their errors were injected on purpose. Margin is a demo, not for clinical or billing use.
+
+![Eval results tab: baseline and current best prompt on the dev split](docs/demo-evals.png)
+
 ## Status
 
-Early setup. Nothing runs yet.
+The review agent, eval harness and demo UI work. Prompt iteration on the stress dev split is ongoing. The ACI-Bench reference coding is in review.
 
 ## Stack
 
@@ -20,7 +46,7 @@ Early setup. Nothing runs yet.
 cp .env.example .env   # then add an API key
 ```
 
-Backend and frontend run instructions will be added once they exist.
+The backend runs from `backend/` (see Demo and Review agent). The demo is a static page served by FastAPI, so it needs no Node; `web/` is reserved for a later Next.js frontend.
 
 ## Datasets
 
