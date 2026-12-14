@@ -2,6 +2,17 @@
 
 Short notes on design decisions and surprising results, newest first.
 
+## 2026-12-14: ACI eval-subset drafts
+
+- **All 50 eval-subset charts drafted in one pass** with gpt-oss-120b (reasoning effort low, prompt draft-v1). There were no failures and no daily limit. That's 79,949 tokens, about 1,600 per chart, in 50 requests. All drafts are `verified: false` and committed, so the review shows up as a diff.
+- **Levels skew high:** 35 × 99214, 13 × 99213, 2 × 99212. ACI encounters are long and often multi-problem, so this may be right, but check it during review.
+- **The model's own stated level disagrees with the calculator in 8 charts.** In 6 of them it stated 99212 while its MDM ratings give 99213. Those are D2N017, D2N034, D2N064, D2N072, D2N099, D2N104, D2N140 and D2N194. The gold level is the calculator's.
+- **Surprise: 30 quotes in 15 charts aren't verbatim.**
+  - 21 are excerpts spliced with "...", where every fragment is verbatim.
+  - 9 add a label ("Assessment:", "Hypothyroidism.") or merge two nearby sentences. One (D2N100) contains a "�" character.
+  - None looks invented. The matching was left strict, and the review CLI shows each warning.
+  - Possible later change: accept "..."-joined fragments when every fragment matches, in order.
+
 ## 2026-12-14: Prompt versions frozen once used
 
 - **The v3 versions are renamed.** Both v3 dev runs had used the name `agent-v3` with different text. The first wording (problem rubric only) was recovered from git (`24233e7`) as **agent-v3a**, hash `0f3c05ee`, which a test checks. The later text with the data and risk rubrics is **agent-v3b** (`9269076e`). The next prompt will be **agent-v3c**. No wording changed.
