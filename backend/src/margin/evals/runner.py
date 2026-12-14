@@ -1,0 +1,166 @@
+"""Run the review agent over a dataset, saving each chart's result as it finishes.
+
+Results for a run live in results/evals/runs/<run_key>.jsonl (gitignored). The
+run key is dataset + subset + model + prompt version, so rerunning the same
+command resumes: finished charts are skipped and failed ones are retried. A
+daily-limit stop ends the run cleanly; the next day the same command continues.
+
+Each agent call is tagged "eval:<run_uid>:<note_id>" in the LLM call log
+(results/llm_calls.jsonl), which is where tokens and latency are read from.
+The agent only ever receives the note; gold labels stay in the runner.
+"""
+
+from __future__ import annotations
+
+import json
+import re
+import uuid
+from dataclasses import dataclass
+from datetime import datetime, timezone
+from pathlib import Path
+from typing import Any, Callable
+
+from margin.agent.prompt import PROMPT_VERSION
+from margin.agent.review import AgentOutputError, review_note
+from margin.data.datasets import REPO_ROOT, load_dataset
+from margin.data.jsonl import read_jsonl
+from margin.llm.provider import DEFAULT_CALL_LOG, DailyLimitError, LLMError, Provider
+
+RUNS_DIR = REPO_ROOT / "results" / "evals" / "runs"
+
+
+def _now() -> str:
+    return datetime.now(timezone.utc).isoformat(timespec="seconds")
+
+
+def slug(text: str) -> str:
+    return re.sub(r"[^A-Za-z0-9.]+", "-", text).strip("-").lower()
+
+
+@dataclass(frozen=True)
+class RunConfig:
+    dataset: str
+    subset: str | None
+    provider: str
+    model: str
+    prompt_version: str = PROMPT_VERSION
+
+    @property
+    def run_key(self) -> str:
+        return f"{self.dataset}-{self.subset or 'all'}-{slug(self.model)}-{self.prompt_version}"
+
+
+def select_charts(dataset: str, subset: str | None = None, limit: int | None = None) -> tuple[list, dict[str, int]]:
+    """(note, label) pairs to evaluate. ACI keeps only charts with a verified reference coding."""
+    pairs = load_dataset(dataset, subset=subset)
+    info = {"in_dataset": len(pairs)}
+    if dataset == "aci":
+        pairs = [(n, l) for n, l in pairs if (l.get("reference") or {}).get("verified")]
+        info["verified"] = len(pairs)
+    if limit is not None:
+        pairs = pairs[:limit]
+    info["selected"] = len(pairs)
+    return pairs, info
+
+
+class RunStore:
+    """Append-only per-chart results plus run metadata (the run_uid used to tag calls)."""
+
+    def __init__(self, config: RunConfig, runs_dir: Path = RUNS_DIR):
+        self.config = config
+        self.path = runs_dir / f"{config.run_key}.jsonl"
+        self.meta_path = runs_dir / f"{config.run_key}.meta.json"
+
+    def start(self, fresh: bool = False) -> dict[str, Any]:
+        """Load or create run metadata. fresh=True archives any previous results first."""
+        self.path.parent.mkdir(parents=True, exist_ok=True)
+        if fresh and (self.path.exists() or self.meta_path.exists()):
+            stamp = datetime.now().strftime("%Y%m%d-%H%M%S")
+            for p in (self.path, self.meta_path):
+                if p.exists():
+                    p.rename(p.with_name(f"{p.name}.archived-{stamp}"))
+        if self.meta_path.exists():
+            return json.loads(self.meta_path.read_text(encoding="utf-8"))
+        meta = {"run_key": self.config.run_key, "run_uid": uuid.uuid4().hex[:12], "created_at": _now(),
+                **self.config.__dict__}
+        self.meta_path.write_text(json.dumps(meta, indent=2) + "\n", encoding="utf-8")
+        return meta
+
+    def load(self) -> dict[str, dict[str, Any]]:
+        """Latest record per chart."""
+        if not self.path.exists():
+            return {}
+        return {r["note_id"]: r for r in read_jsonl(self.path)}
+
+    def append(self, record: dict[str, Any]) -> None:
+        with self.path.open("a", encoding="utf-8") as f:
+            f.write(json.dumps(record, ensure_ascii=False) + "\n")
+
+
+def run_eval(
+    llm: Provider,
+    pairs: list,
+    store: RunStore,
+    run_uid: str,
+    *,
+    review_fn: Callable[..., Any] = review_note,
+    log: Callable[[str], None] = print,
+) -> dict[str, Any]:
+    """Review every chart not yet done. Returns progress counts and why it stopped."""
+    done = store.load()
+    status: dict[str, Any] = {"reviewed": 0, "failed": 0, "skipped": 0, "stopped": None}
+    for i, (note, _label) in enumerate(pairs, 1):  # the label is never passed to the agent
+        note_id = note["note_id"]
+        if done.get(note_id, {}).get("status") == "ok":
+            status["skipped"] += 1
+            continue
+        try:
+            review = review_fn(llm, note, dataset=store.config.dataset, tag=f"eval:{run_uid}:{note_id}")
+        except DailyLimitError as e:
+            status["stopped"] = "daily_limit"
+            log(f"[{i}/{len(pairs)}] {note_id}: daily limit reached, stopping ({e})")
+            break
+        except (AgentOutputError, LLMError) as e:
+            store.append({"note_id": note_id, "status": "failed", "error": str(e), "finished_at": _now()})
+            status["failed"] += 1
+            log(f"[{i}/{len(pairs)}] {note_id}: FAILED {e}")
+            continue
+        store.append({"note_id": note_id, "status": "ok", "review": review.model_dump(mode="json"), "finished_at": _now()})
+        status["reviewed"] += 1
+        log(f"[{i}/{len(pairs)}] {note_id}: {review.verdict} {review.recommended_em_level} "
+            f"({len(review.findings)} findings, {review.usage.get('total_tokens', '?')} tokens)")
+    return status
+
+
+def usage_from_call_log(run_uid: str, path: Path = DEFAULT_CALL_LOG) -> dict[str, dict[str, Any]]:
+    """Per-chart token, latency, and call totals for one run, from the LLM call log."""
+    prefix = f"eval:{run_uid}:"
+    per_chart: dict[str, dict[str, Any]] = {}
+    if not path.exists():
+        return per_chart
+    for row in read_jsonl(path):
+        tag = row.get("tag") or ""
+        if not tag.startswith(prefix):
+            continue
+        agg = per_chart.setdefault(tag[len(prefix):], {"model": row["model"], "input_tokens": 0, "output_tokens": 0,
+                                                        "latency_s": 0.0, "calls": 0})
+        agg["input_tokens"] += row.get("input_tokens", 0)
+        agg["output_tokens"] += row.get("output_tokens", 0)
+        agg["latency_s"] += row.get("latency_s", 0.0)
+        agg["calls"] += 1
+    return per_chart
+
+
+def code_descriptions() -> dict[str, str]:
+    """Known ICD-10-CM descriptions, for the error analysis."""
+    from margin.data.aci.claims import UNSUPPORTED_POOL
+    from margin.data.aci.draft import REFERENCE_CODING
+    from margin.data.stress.catalog import DESCRIPTIONS
+
+    out = dict(DESCRIPTIONS)
+    out.update({code: desc for code, desc, _ in UNSUPPORTED_POOL})
+    if REFERENCE_CODING.exists():
+        for rec in read_jsonl(REFERENCE_CODING):
+            for item in rec["codes"] + rec["history_only"]:
+                out.setdefault(item["code"], item["description"])
+    return out
