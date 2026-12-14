@@ -37,3 +37,26 @@ def test_normalize_text():
 @pytest.mark.parametrize("raw, code", [("i10", "I10"), ("E119", "E11.9"), (" m10.9 ", "M10.9"), ("hypertension", None), (None, None)])
 def test_normalize_code(raw, code):
     assert normalize_code(raw) == code
+
+
+def test_quote_span_points_at_the_original_text():
+    from margin.grounding import quote_span
+
+    note = "PLAN\n  Continue   lisinopril 10 mg\ndaily. Chest x-ray “clear”."
+    start, end = quote_span("continue lisinopril 10 mg daily", note)
+    assert note[start:end] == "Continue   lisinopril 10 mg\ndaily"
+    start, end = quote_span('chest x‑ray "clear"', note)  # typographic folding both ways
+    assert note[start:end] == "Chest x-ray “clear”"
+    assert quote_span("not in the note", note) is None and quote_span("  ", note) is None
+
+
+def test_quote_span_agrees_with_quote_in_note_on_every_stress_note():
+    from margin.data.datasets import load_dataset
+    from margin.grounding import _normalized_with_offsets, normalize_text, quote_span
+
+    for note, _ in load_dataset("stress"):
+        text = note["note_text"]
+        assert _normalized_with_offsets(text)[0] == normalize_text(text)
+        sentence = text.strip().splitlines()[-1]
+        span = quote_span(sentence, text)
+        assert span is not None and normalize_text(text[span[0]:span[1]]) == normalize_text(sentence)
