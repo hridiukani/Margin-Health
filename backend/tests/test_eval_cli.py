@@ -83,3 +83,21 @@ def test_report_only_makes_no_calls(env, monkeypatch, capsys):
 def test_eval_subset_requires_aci():
     with pytest.raises(SystemExit, match="aci only"):
         cli.main(["--dataset", "stress", "--eval-subset"])
+
+
+def test_split_filters_charts_but_shares_the_run(env):
+    tmp_path, state = env
+    cli.main(["--dataset", "stress", "--split", "dev", "--limit", "2", "--out-dir", str(tmp_path / "reports")])
+    from margin.data.stress.split import load_split
+
+    runs = list((tmp_path / "runs").glob("*.jsonl"))
+    assert [p.name for p in runs] == ["stress-all-qwen-qwen3.8-27b-agent-v2.jsonl"]  # same key as the full run
+    saved = [json.loads(line)["note_id"] for line in runs[0].read_text(encoding="utf-8").splitlines()]
+    assert saved == load_split("dev")[:2]
+    report = next((tmp_path / "reports").glob("*_dev.json"))
+    assert json.loads(report.read_text(encoding="utf-8"))["run"]["split"] == "dev"
+
+
+def test_split_requires_stress():
+    with pytest.raises(SystemExit, match="stress only"):
+        cli.main(["--dataset", "aci", "--split", "dev"])
