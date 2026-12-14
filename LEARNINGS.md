@@ -2,6 +2,43 @@
 
 Short notes on design decisions and surprising results, newest first.
 
+## 2026-12-14: Stress catalog audit and allergic rhinitis fix
+
+- **Audit.** I checked every catalog problem definition against the 2021 AMA "number and complexity of problems addressed" definitions, using only the catalog text (complaint, HPI, assessment, plan) and each chart's encounter. No model output was used. Counts below are charts where the condition is a problem addressed at the visit.
+
+  | Code | Catalog kind | AMA reading | Charts (dev / test) | Gold levels that would change |
+  | --- | --- | --- | --- | --- |
+  | J30.2 seasonal allergic rhinitis | minor | **Misclassified.** The AMA lists allergic rhinitis as an example of an acute uncomplicated illness. | 2 / 0 | 2 (99212 to 99213) |
+  | J11.1 influenza (fever, myalgias, oseltamivir) | acute with systemic symptoms | **Likely misclassified.** The AMA says general systemic symptoms (fever, body aches) in an illness treated to relieve symptoms or shorten its course belong under minor or acute uncomplicated. "Acute illness with systemic symptoms" needs a high risk of morbidity without treatment. | 2 / 1 | 3 (99214 to 99213) |
+  | J06.9 viral URI, supportive care | acute uncomplicated | **Debatable, leans minor.** The AMA definition says a normally self-limited problem counts as acute uncomplicated only when it isn't resolving on its expected course, and the common cold is the usual example of a minor problem. | 1 / 2 | 2 (99213 to 99212) |
+  | N10 pyelonephritis | threat to life or bodily function | **Keep, borderline.** The AMA's example for acute illness with systemic symptoms is pyelonephritis, but this one has vomiting, tachycardia, low-normal BP, concern for sepsis and an ED referral, and the AMA allows the threat category when workup and treatment match that severity. | 1 / 3 | none if kept |
+
+  All other definitions hold up:
+  - Insect bite, irritant dermatitis and cerumen are minor.
+  - Pharyngitis, UTI, sinusitis beyond 10 days, sprain, low back pain and bronchitis are acute uncomplicated.
+  - Cellulitis with fever and tachycardia is acute with systemic symptoms.
+  - Chest pain concerning for ACS, with ED transfer, is a threat to life.
+  - The 8 stable chronic conditions are at goal.
+  - The 4 chronic exacerbations are worsening.
+  - The COPD exacerbation with hypoxemia is severe.
+
+  Only J30.2 is fixed so far. J11.1 and J06.9 are waiting on the user's decision.
+- **J30.2 fix (`970e253`).** J30.2 is now `acute_uncomplicated`, and its catalog entry quotes the AMA definition. It stays in the minor-complaint pool, so seeded sampling is unchanged. Regenerating with seed 42 changes only syn-0023 and syn-0053 (both dev): gold 99212 becomes 99213 (problems straightforward to low). Their claims move with the gold level, so each keeps its injected issue. syn-0023 is still billed one level too high (now 99214), and syn-0053 is still clean (now 99213). Note text and the other 58 charts are byte-identical, and the generator still reproduces the committed files. Gold levels are now 6 × 99212, 23 × 99213, 27 × 99214, 4 × 99215.
+- **Stale results are now detected.** Saved eval results were matched to charts by note ID only, so a changed claim would have been scored with the old review and skipped on resume. Each result now stores a digest of the note text and claim, and a mismatch counts as stale: excluded from scoring and rerun on the next run.
+- **Re-scored dev runs, old vs corrected labels.** New-label numbers cover the 28 charts whose claims didn't change. The 2 relabeled charts were reviewed against their old claims, so they're excluded. Level accuracy on all 30 is shown separately as an approximation; the note text is unchanged, but the agent saw the old claim.
+
+  | Run | Labels | Charts | Level accuracy | Too low / high | Clean flagged | Flag P / R / F1 |
+  | --- | --- | --- | --- | --- | --- | --- |
+  | agent-v2 | old | 30 | 43.3% | 16 / 1 | 9 of 12 | 62.5 / 83.3 / 71.4% |
+  | agent-v2 | new | 28 | 39.3% | 16 / 1 | 9 of 11 | 60.9 / 82.4 / 70.0% |
+  | agent-v3 problems (`0f3c05ee`) | old | 30 | 63.3% | 7 / 4 | 7 of 12 | 68.2 / 83.3 / 75.0% |
+  | agent-v3 problems (`0f3c05ee`) | new | 28 | 67.9% | 7 / 2 | 6 of 11 | 71.4 / 88.2 / 78.9% |
+  | agent-v3 + data/risk (`9269076e`, partial) | old | 9 | 66.7% | 1 / 2 | 1 of 3 | 80.0 / 66.7 / 72.7% |
+  | agent-v3 + data/risk (`9269076e`, partial) | new | 8 | 75.0% | 1 / 1 | 1 of 3 | 80.0 / 80.0 / 80.0% |
+
+  Level accuracy on all 30 against the corrected gold: v2 36.7% (it rated both J30.2 charts 99212), v3 problems 70.0% (it rated both 99213). The label fix widens v3's lead, and 2 of v3's 4 "too high" levels were label errors.
+- **Plan for the ICD-10 lookup (decided with the user).** The lookup runs in code before the model call. It fetches descriptions for the billed codes and puts them in the prompt, so each chart stays at one request under Groq's 100 requests per day.
+
 ## 2026-12-14: agent-v3, MDM rubrics (dev only)
 
 - **Prompt versions live side by side.** They're in `margin.agent.prompt.PROMPTS`, and a test pins the sha256 of each released prompt. The eval run key includes an 8-character hash of the prompt text, so rewording a version starts a new run instead of resuming the old one, and older runs stay addressable by run key. `python -m margin.evals.compare` compares two runs chart by chart and lists the charts that got worse. The default prompt is still agent-v2 until v3 proves itself.
