@@ -24,7 +24,8 @@ def env(tmp_path, monkeypatch):
     monkeypatch.setattr(cli, "get_provider", lambda **kw: FakeLLM(call_log))
     state = {"calls": 0, "daily_limit_after": None}
 
-    def agent(llm, note, *, dataset=None, tag=None, prompt_version=None):
+    def agent(llm, note, *, dataset=None, tag=None, prompt_version=None, system_prompt=None):
+        state.setdefault("system_prompts", []).append(system_prompt)
         if state["daily_limit_after"] is not None and state["calls"] >= state["daily_limit_after"]:
             raise DailyLimitError("tokens per day")
         state["calls"] += 1
@@ -123,6 +124,22 @@ def test_report_only_can_open_an_older_run_by_key(env, monkeypatch, capsys):
     assert "Charts scored: 3 of 3" in capsys.readouterr().out and state["calls"] == 3
 
 
-def test_run_key_requires_report_only(env):
-    with pytest.raises(SystemExit, match="needs --report-only"):
-        run(env[0], "--run", "x")
+def test_run_resumes_a_saved_run_with_its_own_wording_and_model(env, monkeypatch):
+    tmp_path, state = env
+    run(tmp_path)  # 3 charts under the current agent-v2 text
+    key = next((tmp_path / "runs").glob("*.meta.json")).name.removesuffix(".meta.json")
+    original = state["system_prompts"][0]
+    from margin.agent import prompt
+
+    monkeypatch.setitem(prompt.PROMPTS, "agent-v2", original + " reworded")
+    models = []
+    monkeypatch.setattr(cli, "get_provider", lambda **kw: models.append(kw["model"]) or FakeLLM(tmp_path / "llm_calls.jsonl"))
+    cli.main(["--dataset", "stress", "--limit", "4", "--run", key, "--model", "some-other-model",
+              "--out-dir", str(tmp_path / "reports")])
+    assert state["calls"] == 4 and state["system_prompts"][-1] == original  # only chart 4, with the saved text
+    assert models == ["qwen/qwen3.8-27b"]  # the run's model, not --model
+
+
+def test_run_cannot_be_combined_with_fresh(env):
+    with pytest.raises(SystemExit, match="can't be combined"):
+        run(env[0], "--run", "x", "--fresh")

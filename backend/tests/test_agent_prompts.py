@@ -79,3 +79,9 @@ def test_v3_risk_and_data_rules():
     assert "prescription drug management = moderate" in prompt.RISK_RUBRIC
     assert "Give no credit for data that is not written in the note." in prompt.DATA_RUBRIC
     assert "count once together" in prompt.DATA_RUBRIC
+
+
+def test_explicit_system_prompt_overrides_the_registry_text():
+    llm = MockLLM(response([], verdict="pass"))
+    r = agent.review_note(llm, NOTE, prompt_version="agent-v3a", system_prompt="SAVED RUN TEXT")
+    assert llm.prompts[0][0] == "SAVED RUN TEXT" and r.prompt_version == "agent-v3a"

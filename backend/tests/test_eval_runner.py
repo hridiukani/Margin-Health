@@ -30,8 +30,9 @@ class MockAgent:
         self.fail_ids = set(fail_ids)
         self.daily_limit_after = daily_limit_after
 
-    def __call__(self, llm, note, *, dataset=None, tag=None, prompt_version=None):
+    def __call__(self, llm, note, *, dataset=None, tag=None, prompt_version=None, system_prompt=None):
         self.prompt_versions = getattr(self, "prompt_versions", []) + [prompt_version]
+        self.system_prompts = getattr(self, "system_prompts", []) + [system_prompt]
         if self.daily_limit_after is not None and len(self.seen) >= self.daily_limit_after:
             raise DailyLimitError("daily limit")
         self.seen.append((note, tag))
@@ -161,3 +162,48 @@ def test_records_without_digest_fall_back_to_the_saved_claim():
     assert runner.is_current(old, note)
     assert not runner.is_current(old, {**note, "submitted_claim": {"em_level": "99215", "icd10_codes": []}})
     assert not runner.is_current({"status": "failed"}, note) and not runner.is_current(None, note)
+
+
+def test_new_run_saves_its_exact_prompt_text(store):
+    from margin.agent import prompt
+
+    s, meta = store
+    assert meta["system_prompt"] == prompt.PROMPTS["agent-v2"]
+    assert meta["prompt_fingerprint"] == prompt.text_fingerprint(meta["system_prompt"])
+    assert json.loads(s.meta_path.read_text(encoding="utf-8"))["system_prompt"] == meta["system_prompt"]
+
+
+def test_resume_uses_the_saved_text_even_if_the_registry_changed(store, monkeypatch):
+    from margin.agent import prompt
+
+    s, meta = store
+    original = meta["system_prompt"]
+    monkeypatch.setitem(prompt.PROMPTS, "agent-v2", original + " (edited later)")
+    reopened = runner.RunStore.open_existing(s.path.stem, runs_dir=s.path.parent)
+    assert reopened.config.prompt_text == original and reopened.config.run_key == s.path.stem
+    agent = MockAgent()
+    runner.run_eval(None, load_dataset("stress")[:1], reopened, meta["run_uid"], review_fn=agent, log=lambda *_: None)
+    assert agent.system_prompts == [original]
+
+
+def test_old_metadata_is_backfilled_only_when_the_registry_text_matches(tmp_path, monkeypatch):
+    from margin.agent import prompt
+
+    s = runner.RunStore(CONFIG, runs_dir=tmp_path)
+    meta = s.start()
+    del meta["system_prompt"]
+    s.meta_path.write_text(json.dumps(meta), encoding="utf-8")
+    assert s.start()["system_prompt"] == prompt.PROMPTS["agent-v2"]  # registry still matches the fingerprint
+    assert "system_prompt" in json.loads(s.meta_path.read_text(encoding="utf-8"))
+
+    s.meta_path.write_text(json.dumps(meta), encoding="utf-8")
+    monkeypatch.setitem(prompt.PROMPTS, "agent-v2", "different text")
+    with pytest.raises(ValueError, match="no saved prompt text"):
+        s.start()
+
+
+def test_tampered_saved_text_is_rejected(store):
+    s, meta = store
+    s.meta_path.write_text(json.dumps({**meta, "system_prompt": meta["system_prompt"] + "x"}), encoding="utf-8")
+    with pytest.raises(ValueError, match="does not match its fingerprint"):
+        s.start()

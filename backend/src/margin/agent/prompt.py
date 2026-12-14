@@ -95,9 +95,14 @@ def get_prompt(version: str | None = None) -> str:
     return PROMPTS[version]
 
 
+def text_fingerprint(text: str) -> str:
+    """Short hash of a system prompt's exact text."""
+    return hashlib.sha256(text.encode("utf-8")).hexdigest()[:8]
+
+
 def prompt_fingerprint(version: str | None = None) -> str:
     """Short hash of a version's system prompt, so results always name the exact text used."""
-    return hashlib.sha256(get_prompt(version).encode("utf-8")).hexdigest()[:8]
+    return text_fingerprint(get_prompt(version))
 
 
 def build_user_prompt(note: dict[str, Any]) -> str:

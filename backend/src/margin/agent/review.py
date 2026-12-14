@@ -82,16 +82,19 @@ def review_note(
     dataset: str | None = None,
     tag: str | None = None,
     prompt_version: str | None = None,
+    system_prompt: str | None = None,
 ) -> AgentReview:
     """Call the model once, then turn its output into a validated review.
 
     `tag` labels the call in the call log (default: the note ID); evals use it
     to attribute tokens and latency to one run. `prompt_version` picks the
-    system prompt (default: DEFAULT_PROMPT_VERSION).
+    system prompt (default: DEFAULT_PROMPT_VERSION). `system_prompt` overrides the
+    registry text, so a saved run can be resumed with the exact wording it started with.
     """
     version = prompt_version or DEFAULT_PROMPT_VERSION
+    system = system_prompt if system_prompt is not None else get_prompt(version)
     raw, result = complete_json(
-        llm, get_prompt(version), build_user_prompt(note), max_tokens=MAX_OUTPUT_TOKENS, tag=tag or note.get("note_id")
+        llm, system, build_user_prompt(note), max_tokens=MAX_OUTPUT_TOKENS, tag=tag or note.get("note_id")
     )
     return build_review(note, raw, result.usage_record(), dataset=dataset, prompt_version=version)
 

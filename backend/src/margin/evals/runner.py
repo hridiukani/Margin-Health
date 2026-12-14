@@ -22,7 +22,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Callable
 
-from margin.agent.prompt import DEFAULT_PROMPT_VERSION, prompt_fingerprint
+from margin.agent.prompt import DEFAULT_PROMPT_VERSION, PROMPTS, get_prompt, text_fingerprint
 from margin.agent.review import AgentOutputError, review_note
 from margin.data.datasets import REPO_ROOT, load_dataset
 from margin.data.jsonl import read_jsonl
@@ -46,10 +46,16 @@ class RunConfig:
     provider: str
     model: str
     prompt_version: str = DEFAULT_PROMPT_VERSION
+    # Exact system prompt text; None means the registry's current text for prompt_version.
+    system_prompt: str | None = None
+
+    @property
+    def prompt_text(self) -> str:
+        return self.system_prompt if self.system_prompt is not None else get_prompt(self.prompt_version)
 
     @property
     def prompt_fingerprint(self) -> str:
-        return prompt_fingerprint(self.prompt_version)
+        return text_fingerprint(self.prompt_text)
 
     @property
     def run_key(self) -> str:
@@ -87,6 +93,26 @@ def is_current(record: dict[str, Any] | None, note: dict[str, Any]) -> bool:
     return record["review"].get("submitted_claim") == note["submitted_claim"]
 
 
+def _with_prompt_text(meta: dict[str, Any], meta_path: Path) -> dict[str, Any]:
+    """Check a run's saved prompt text against its fingerprint.
+
+    Runs made before the text was saved get it from the registry, but only if the
+    registry text still hashes to the run's recorded fingerprint.
+    """
+    text = meta.get("system_prompt")
+    if text is None:
+        version = meta["prompt_version"]
+        registry = PROMPTS.get(version)
+        if registry is None or text_fingerprint(registry) != meta.get("prompt_fingerprint"):
+            raise ValueError(f"run {meta['run_key']!r} has no saved prompt text, and the registry has no "
+                             f"{version!r} text with fingerprint {meta.get('prompt_fingerprint')!r}")
+        meta["system_prompt"] = registry
+        meta_path.write_text(json.dumps(meta, indent=2) + "\n", encoding="utf-8")
+    elif text_fingerprint(text) != meta.get("prompt_fingerprint"):
+        raise ValueError(f"run {meta['run_key']!r}: saved prompt text does not match its fingerprint")
+    return meta
+
+
 class RunStore:
     """Append-only per-chart results plus run metadata (the run_uid used to tag calls)."""
 
@@ -103,9 +129,10 @@ class RunStore:
         meta_path = runs_dir / f"{run_key}.meta.json"
         if not meta_path.exists():
             raise FileNotFoundError(f"no saved run {run_key!r} in {runs_dir}")
-        meta = json.loads(meta_path.read_text(encoding="utf-8"))
+        meta = _with_prompt_text(json.loads(meta_path.read_text(encoding="utf-8")), meta_path)
         store = cls.__new__(cls)
-        store.config = RunConfig(**{k: meta[k] for k in ("dataset", "subset", "provider", "model", "prompt_version")})
+        store.config = RunConfig(**{k: meta[k] for k in ("dataset", "subset", "provider", "model", "prompt_version",
+                                                          "system_prompt")})
         store.path, store.meta_path = runs_dir / f"{run_key}.jsonl", meta_path
         return store
 
@@ -121,9 +148,10 @@ class RunStore:
                 if p.exists():
                     p.rename(p.with_name(f"{p.name}.archived-{stamp}"))
         if self.meta_path.exists():
-            return json.loads(self.meta_path.read_text(encoding="utf-8"))
+            return _with_prompt_text(json.loads(self.meta_path.read_text(encoding="utf-8")), self.meta_path)
         meta = {"run_key": self.config.run_key, "run_uid": uuid.uuid4().hex[:12], "created_at": _now(),
-                **self.config.__dict__, "prompt_fingerprint": self.config.prompt_fingerprint}
+                **self.config.__dict__, "system_prompt": self.config.prompt_text,
+                "prompt_fingerprint": self.config.prompt_fingerprint}
         self.meta_path.write_text(json.dumps(meta, indent=2) + "\n", encoding="utf-8")
         return meta
 
@@ -146,9 +174,14 @@ def run_eval(
     *,
     review_fn: Callable[..., Any] | None = None,
     log: Callable[[str], None] = print,
+    system_prompt: str | None = None,
 ) -> dict[str, Any]:
-    """Review every chart not yet done. Returns progress counts and why it stopped."""
+    """Review every chart not yet done. Returns progress counts and why it stopped.
+
+    system_prompt: the run's saved prompt text (default: the store config's text).
+    """
     review_fn = review_fn or review_note
+    system_prompt = system_prompt if system_prompt is not None else store.config.prompt_text
     done = store.load()
     status: dict[str, Any] = {"reviewed": 0, "failed": 0, "skipped": 0, "stopped": None}
     for i, (note, _label) in enumerate(pairs, 1):  # the label is never passed to the agent
@@ -158,7 +191,7 @@ def run_eval(
             continue
         try:
             review = review_fn(llm, note, dataset=store.config.dataset, tag=f"eval:{run_uid}:{note_id}",
-                               prompt_version=store.config.prompt_version)
+                               prompt_version=store.config.prompt_version, system_prompt=system_prompt)
         except DailyLimitError as e:
             status["stopped"] = "daily_limit"
             log(f"[{i}/{len(pairs)}] {note_id}: daily limit reached, stopping ({e})")

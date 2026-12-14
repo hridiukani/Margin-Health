@@ -39,7 +39,8 @@ def main(argv: list[str] | None = None) -> None:
     parser.add_argument("--fresh", action="store_true", help="archive saved results for this run and start over")
     parser.add_argument("--report-only", action="store_true", help="score saved results without calling the LLM")
     parser.add_argument("--run", metavar="RUN_KEY",
-                        help="with --report-only: score this saved run (a file stem in results/evals/runs/)")
+                        help="resume or report on this saved run (a file stem in results/evals/runs/), "
+                             "using the prompt text saved with it")
     parser.add_argument("--out-dir", type=Path, default=rep.REPORTS_DIR, help="where to write the reports")
     args = parser.parse_args(argv)
 
@@ -53,12 +54,15 @@ def main(argv: list[str] | None = None) -> None:
     if args.limit is not None and args.limit < 1:
         sys.exit("error: --limit must be at least 1")
 
-    if args.run and not args.report_only:
-        sys.exit("error: --run needs --report-only (new results always go to the current prompt's run)")
+    if args.run and args.fresh:
+        sys.exit("error: --fresh starts a new run; it can't be combined with --run")
     subset = "eval" if args.eval_subset else None
     try:
         # --split filters charts but not the run key, so both halves reuse one saved run
         pairs, info = select_charts(args.dataset, subset=subset or args.split, limit=args.limit)
+        saved = RunStore.open_existing(args.run) if args.run else None
+        if saved and (saved.config.dataset, saved.config.subset) != (args.dataset, subset):
+            raise ValueError(f"run {args.run!r} is for {saved.config.dataset}/{saved.config.subset or 'all'}")
         if args.report_only:
             load_dotenv()
             provider_name = (os.environ.get("LLM_PROVIDER") or "").strip().lower()
@@ -66,32 +70,28 @@ def main(argv: list[str] | None = None) -> None:
                 raise LLMError(f"LLM_PROVIDER must be one of {sorted(DEFAULT_MODELS)}, got {provider_name!r}")
             llm, model, call_log = None, resolve_model(provider_name, "agent", args.model), _call_log_path()
         else:
-            llm = get_provider(role="agent", model=args.model, reasoning_effort=args.reasoning_effort)
+            # a resumed run keeps its own model
+            llm = get_provider(role="agent", model=saved.config.model if saved else args.model,
+                               reasoning_effort=args.reasoning_effort)
             provider_name, model, call_log = llm.name, llm.model, llm.call_log or DEFAULT_CALL_LOG
+        store = saved or RunStore(RunConfig(dataset=args.dataset, subset=subset, provider=provider_name, model=model,
+                                            prompt_version=args.prompt))
+        if args.report_only and not store.exists():
+            raise FileNotFoundError(f"no saved run {store.config.run_key!r} to report on")
+        meta = store.start(fresh=args.fresh and not args.report_only)
     except (FileNotFoundError, ValueError, LLMError) as e:
         sys.exit(f"error: {e}")
     if not pairs:
         sys.exit(f"error: no charts to evaluate ({info})" +
                  ("; ACI charts need a verified reference coding first" if args.dataset == "aci" else ""))
 
-    try:
-        if args.run:
-            store = RunStore.open_existing(args.run)
-            if (store.config.dataset, store.config.subset) != (args.dataset, subset):
-                raise ValueError(f"run {args.run!r} is for {store.config.dataset}/{store.config.subset or 'all'}")
-        else:
-            store = RunStore(RunConfig(dataset=args.dataset, subset=subset, provider=provider_name, model=model,
-                                       prompt_version=args.prompt))
-        if args.report_only and not store.exists():
-            raise FileNotFoundError(f"no saved run {store.config.run_key!r} to report on")
-    except (FileNotFoundError, ValueError) as e:
-        sys.exit(f"error: {e}")
-    meta = store.start(fresh=args.fresh and not args.report_only)
     status = {"stopped": None}
     if not args.report_only:
-        print(f"Evaluating {len(pairs)} {args.dataset} chart(s) with {provider_name} / {model} "
-              f"(run {meta['run_key']}, results in {store.path})", file=sys.stderr)
-        status = run_eval(llm, pairs, store, meta["run_uid"], log=lambda msg: print(msg, file=sys.stderr))
+        print(f"Evaluating {len(pairs)} {args.dataset} chart(s) with {provider_name} / {model}, prompt "
+              f"{meta['prompt_version']} ({meta['prompt_fingerprint']}) (run {meta['run_key']}, results in {store.path})",
+              file=sys.stderr)
+        status = run_eval(llm, pairs, store, meta["run_uid"], log=lambda msg: print(msg, file=sys.stderr),
+                          system_prompt=meta["system_prompt"])
 
     report = rep.build_report(meta, pairs, store.load(), info, usage_from_call_log(meta["run_uid"], call_log),
                               limit=args.limit, split=args.split, describe=code_descriptions().get)
