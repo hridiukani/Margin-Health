@@ -87,6 +87,7 @@ uv run python -m margin.evals --dataset stress --limit 5          # quick check
 uv run python -m margin.evals --dataset aci --eval-subset         # the fixed 50 ACI charts
 uv run python -m margin.evals --dataset stress --model openai/gpt-oss-20b
 uv run python -m margin.evals --dataset stress --report-only      # re-score saved results, no API calls
+uv run python -m margin.evals --dataset stress --split dev        # dev half (or test); reuses the full stress run
 ```
 
 **Metrics:**
@@ -127,6 +128,7 @@ The **stress dataset** in `data/stress/` holds 60 generated outpatient SOAP note
 
 - `notes.jsonl`: note text and the submitted claim (E/M level + ICD-10-CM codes). This is what the reviewer sees.
 - `labels.jsonl`: the gold answer: correct E/M level, supported codes, MDM breakdown, and the issue list.
+- `split.json`: a frozen 30/30 dev and held-out test split, stratified by error type (clean charts are their own stratum), seed 20261214. Tune prompts on dev only; use test for reporting. To regenerate it: `uv run python -m margin.data.stress.split`.
 
 Issue types: `em_level_too_high`, `em_level_too_low`, `unsupported_diagnosis`, `uncoded_chronic_condition`, `missing_required_element`.
 
