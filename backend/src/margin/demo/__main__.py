@@ -13,11 +13,14 @@ import webbrowser
 def main() -> None:
     import uvicorn
 
+    from margin.llm.provider import load_dotenv
+
     parser = argparse.ArgumentParser(prog="python -m margin.demo", description="Run the Margin demo UI.")
     parser.add_argument("--host", default="127.0.0.1")
     parser.add_argument("--port", type=int, default=8000)
     parser.add_argument("--no-browser", action="store_true", help="don't open a browser tab")
     args = parser.parse_args()
+    load_dotenv()  # DEMO_RUN and, for live reviews, the provider key
 
     url = f"http://{args.host}:{args.port}/"
     print(f"Margin demo at {url}  (Ctrl+C to stop)")
