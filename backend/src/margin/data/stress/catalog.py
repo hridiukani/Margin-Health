@@ -49,10 +49,17 @@ class ProblemDef:
     vitals: dict[str, tuple[float, float]] = field(default_factory=dict)
     pmh: str = ""  # past medical history phrase (chronic only)
     medication: str = ""  # home medication line (chronic only)
+    # Kind to use instead when the patient is at high risk of complications from this
+    # problem (see Encounter.problem_kind). None: the kind never depends on the patient.
+    high_risk_kind: str | None = None
 
     @property
     def is_chronic(self) -> bool:
         return self.kind in K.CHRONIC
+
+    @property
+    def most_severe_kind(self) -> str:
+        return self.high_risk_kind or self.kind
 
 
 @dataclass(frozen=True)
@@ -179,10 +186,16 @@ MINOR = (
 # ---------------------------------------------------------------------------
 
 ACUTE = (
+    # Self-limited or minor, not acute uncomplicated. 2021 AMA E/M: a self-limited or
+    # minor problem "runs a definite and prescribed course, is transient in nature, and
+    # is not likely to permanently alter health status"; a normally self-limited problem
+    # is acute uncomplicated only when it "is not resolving consistent with a definite
+    # and prescribed course". This URI is resolving as expected with supportive care.
+    # It stays in the acute-visit pool so the seeded sampling order doesn't change.
     ProblemDef(
         code="J06.9",
         description="Acute upper respiratory infection, unspecified",
-        kind=K.ACUTE_UNCOMPLICATED,
+        kind=K.MINOR,
         family="uri",
         chief_complaint="cold symptoms",
         hpi=(
@@ -302,10 +315,18 @@ ACUTE = (
 # ---------------------------------------------------------------------------
 
 ACUTE_SYSTEMIC = (
+    # Acute uncomplicated by default; acute with systemic symptoms for a high-risk patient.
+    # 2021 AMA E/M: an acute illness with systemic symptoms "has a high risk of morbidity
+    # without treatment"; for "systemic general symptoms, such as fever, body aches, or
+    # fatigue in a minor illness that may be treated to alleviate symptoms, shorten the
+    # course of illness, or to prevent complications", use self-limited/minor or acute
+    # uncomplicated. High risk follows the CDC's groups at higher risk of flu
+    # complications (FLU_HIGH_RISK_AGE, FLU_HIGH_RISK_CODES).
     ProblemDef(
         code="J11.1",
         description="Influenza due to unidentified influenza virus with other respiratory manifestations",
-        kind=K.ACUTE_SYSTEMIC,
+        kind=K.ACUTE_UNCOMPLICATED,
+        high_risk_kind=K.ACUTE_SYSTEMIC,
         family="influenza",
         chief_complaint="fever and body aches",
         hpi=(
@@ -669,6 +690,13 @@ HISTORY_ONLY = tuple(
     HistoryOnlyDef("E55.9", "Vitamin D deficiency, unspecified", "vitamin_d", "Vitamin D deficiency", "Vitamin D3 2000 IU daily"),
     HistoryOnlyDef("K58.9", "Irritable bowel syndrome without diarrhea", "ibs", "Irritable bowel syndrome", "Dicyclomine 10 mg as needed"),
 )
+
+# CDC, "People at Higher Risk of Flu Complications": adults 65 and older, and people
+# with conditions such as asthma, chronic lung disease (COPD), or diabetes. Only the
+# catalog conditions on that list are included (hypertension alone, hyperlipidemia,
+# hypothyroidism, GERD, OSA, etc. are not).
+FLU_HIGH_RISK_AGE = 65
+FLU_HIGH_RISK_CODES = frozenset({"E11.9", "E11.65", "J45.909", "J45.901", "J44.1"})
 
 ALL_PROBLEMS: tuple[ProblemDef, ...] = MINOR + ACUTE + ACUTE_SYSTEMIC + CHRONIC_STABLE + CHRONIC_EXACERBATION + HIGH
 

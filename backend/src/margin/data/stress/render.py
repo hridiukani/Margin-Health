@@ -24,14 +24,14 @@ OBJECTIVE_DATA = (DataKind.TEST_REVIEWED, DataKind.EXTERNAL_NOTES, DataKind.INDE
 
 
 def _chief_complaint(enc: Encounter) -> str:
-    kinds = [p.defn.kind for p in enc.problems]
+    kinds = [enc.problem_kind(p.defn) for p in enc.problems]
     if len(kinds) > 1 and all(k == ProblemKind.CHRONIC_STABLE for k in kinds):
         return "follow-up of chronic conditions"
     return enc.problems[0].defn.chief_complaint
 
 
 def _follow_up(enc: Encounter) -> str:
-    kinds = {p.defn.kind for p in enc.problems}
+    kinds = {enc.problem_kind(p.defn) for p in enc.problems}
     if kinds & {ProblemKind.CHRONIC_SEVERE, ProblemKind.ACUTE_THREAT}:
         return "Follow up in clinic within 2 days of emergency department or hospital discharge, or sooner as directed."
     if kinds & {ProblemKind.CHRONIC_EXACERBATION, ProblemKind.ACUTE_SYSTEMIC}:

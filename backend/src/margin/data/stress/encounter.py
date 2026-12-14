@@ -44,8 +44,19 @@ class Encounter:
     def supported_codes(self) -> list[str]:
         return [p.defn.code for p in self.problems]
 
+    def flu_high_risk(self) -> bool:
+        """CDC higher-risk group for flu complications: age, or a listed condition in the note."""
+        codes = {p.defn.code for p in self.problems} | {h.code for h in self.history_only}
+        return self.age >= catalog.FLU_HIGH_RISK_AGE or bool(codes & catalog.FLU_HIGH_RISK_CODES)
+
+    def problem_kind(self, defn: ProblemDef) -> str:
+        """The MDM kind of a problem for this patient (only influenza depends on the patient)."""
+        if defn.high_risk_kind is not None and self.flu_high_risk():
+            return defn.high_risk_kind
+        return defn.kind
+
     def mdm(self) -> MDMResult:
-        kinds = [p.defn.kind for p in self.problems]
+        kinds = [self.problem_kind(p.defn) for p in self.problems]
         data = [(d.kind, d.name) for p in self.problems for d in p.plan.data]
         risk = max(p.plan.risk for p in self.problems)
         return score(kinds, data, risk)
@@ -94,7 +105,8 @@ ALLERGIES = ("No known drug allergies", "No known drug allergies", "Sulfa drugs 
 def _vitals(rng: random.Random, defs: list[ProblemDef]) -> dict[str, str]:
     ranges = dict(DEFAULT_VITALS)
     # ProblemKind.ALL is ordered by severity; apply the most severe problem's vitals last.
-    for d in sorted(defs, key=lambda d: ProblemKind.ALL.index(d.kind)):
+    # Sorting by the most severe kind a problem can take keeps the order independent of the patient.
+    for d in sorted(defs, key=lambda d: ProblemKind.ALL.index(d.most_severe_kind)):
         ranges.update(d.vitals)
     v = {k: rng.uniform(lo, hi) for k, (lo, hi) in ranges.items()}
     return {
