@@ -2,6 +2,13 @@
 
 Short notes on design decisions and surprising results, newest first.
 
+## 2026-12-14: Landing page
+
+- **A landing page at `/`, with the demo moved to `/demo`** (review) and `/demo/evaluation`. A `/demo` layout route holds the app header, so the landing page has its own nav. The old `/evaluation` link redirects.
+- **Result numbers are placeholders (`XX%`) on purpose.** The held-out test set hasn't been run yet, so the landing page can't honestly show test numbers. All placeholders are in one block at the top of `routes/index.tsx` and show with a dashed underline until they're filled in. The line "held-out test set, run once" only becomes true after that run.
+- **The scroll reveal starts only once JavaScript runs.** Without JS, or with reduced motion, everything is visible straight away. The page uses no images; the hero is a static HTML picture of the review screen.
+- **Surprise:** TanStack's exact `activeOptions` also compares search params, so the Review tab lost its active state whenever `?chart=` was set. Fixed with `includeSearch: false`.
+
 ## 2026-12-14: Lovable frontend wired to real data
 
 - **The Lovable design is copied into `frontend/` unchanged and then wired up**, so its markup, classes, colors and fonts stay as designed. Only placeholder values were replaced with real ones. The app is React with TanStack Start, not the Next.js `web/` app the original plan named. `web/` is still empty.
