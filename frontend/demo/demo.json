@@ -1,0 +1,3967 @@
+{
+ "schema": 1,
+ "dataset": "stress",
+ "split": "dev",
+ "disclaimer": "Synthetic charts only. Margin is a demo, not for clinical or billing use.",
+ "run": {
+  "run_key": "stress-all-qwen-qwen3.8-27b-agent-v3a-0f3c05ee",
+  "model": "qwen/qwen3.8-27b",
+  "provider": "groq",
+  "prompt_version": "agent-v3a",
+  "prompt_fingerprint": "0f3c05ee"
+ },
+ "charts": [
+  {
+   "note_id": "syn-0006",
+   "chief_complaint": "Blood pressure follow-up",
+   "age": 65,
+   "sex": "male",
+   "chart": {
+    "note_id": "syn-0006",
+    "patient": {
+     "id": "SYN-0006",
+     "age": 65,
+     "sex": "male"
+    },
+    "note_text": "SYNTHETIC NOTE - NOT REAL PATIENT DATA\nPatient ID: SYN-0006    Age/Sex: 65 / male\nVisit: Established patient, office visit\n\nSUBJECTIVE\nChief complaint: Blood pressure follow-up.\nHPI: 65-year-old male presents for blood pressure follow-up. Blood pressure well controlled per home log. No headaches, chest pain, or dizziness on lisinopril.\nPast medical history: Hypertension.\nMedications: Lisinopril 10 mg daily.\nAllergies: No known drug allergies.\nROS: Negative except as noted in the HPI.\n\nOBJECTIVE\nVitals: BP 123/81 | HR 87 | Temp 97.9 F | RR 16 | SpO2 97% on room air\nExam:\n  General: Well-appearing, in no acute distress.\n  Cardiovascular: Regular rate and rhythm, no murmurs.\n  Respiratory: Clear to auscultation bilaterally, normal work of breathing.\n\nASSESSMENT AND PLAN\n1. Hypertension, at goal.\n   Plan: Continue lisinopril 10 mg daily. Continue low-sodium diet.\n\nFollow-up: Return in 3 months for routine follow-up.\n",
+    "claim": {
+     "em_level": "99213",
+     "icd10": [
+      {
+       "code": "I10",
+       "description": "Essential (primary) hypertension"
+      }
+     ]
+    }
+   },
+   "review": {
+    "available": true,
+    "review": {
+     "source": "saved",
+     "verdict": "pass",
+     "verdict_text": "Looks correct",
+     "em": {
+      "billed": "99213",
+      "agent": "99213",
+      "direction": "same"
+     },
+     "mdm": [
+      {
+       "element": "problems",
+       "rating": "low",
+       "meaning": "1 stable chronic illness, 1 acute uncomplicated illness, or 2+ minor problems"
+      },
+      {
+       "element": "data",
+       "rating": "low",
+       "meaning": "limited: 2 unique tests ordered or reviewed"
+      },
+      {
+       "element": "risk",
+       "rating": "low",
+       "meaning": "low risk, e.g. over-the-counter drugs"
+      }
+     ],
+     "recommended_icd10": [
+      {
+       "code": "I10",
+       "description": "Essential (primary) hypertension"
+      }
+     ],
+     "findings": [],
+     "confidence": 0.95,
+     "footer": {
+      "model": "qwen/qwen3.8-27b",
+      "prompt_version": "agent-v3a",
+      "tokens_in": 1276,
+      "tokens_out": 134,
+      "latency_s": 1.453,
+      "cost_usd": 0.0015568000000000001
+     }
+    }
+   },
+   "answer_key": {
+    "gold_em_level": "99213",
+    "gold_mdm": {
+     "problems": "low",
+     "data": "straightforward",
+     "risk": "moderate"
+    },
+    "supported_icd10": [
+     {
+      "code": "I10",
+      "description": "Essential (primary) hypertension"
+     }
+    ],
+    "issues": [],
+    "clean": true,
+    "scoring": {
+     "level_correct": true,
+     "verdict_correct": true,
+     "findings": [],
+     "missed": []
+    }
+   }
+  },
+  {
+   "note_id": "syn-0008",
+   "chief_complaint": "Right knee pain follow-up",
+   "age": 48,
+   "sex": "male",
+   "chart": {
+    "note_id": "syn-0008",
+    "patient": {
+     "id": "SYN-0008",
+     "age": 48,
+     "sex": "male"
+    },
+    "note_text": "SYNTHETIC NOTE - NOT REAL PATIENT DATA\nPatient ID: SYN-0008    Age/Sex: 48 / male\nVisit: Established patient, office visit\n\nSUBJECTIVE\nChief complaint: Right knee pain follow-up.\nHPI: 48-year-old male presents for right knee pain follow-up. Right knee osteoarthritis: stiffness in the morning, manageable with acetaminophen and walking.\nPast medical history: Osteoarthritis, right knee; Type 2 diabetes mellitus.\nMedications: Acetaminophen 650 mg as needed; Metformin 1000 mg twice daily.\nAllergies: Sulfa drugs (rash).\nROS: Negative except as noted in the HPI.\n\nOBJECTIVE\nVitals: BP 121/75 | HR 81 | Temp 98.5 F | RR 18 | SpO2 97% on room air\nExam:\n  General: Well-appearing, in no acute distress.\n  Cardiovascular: Regular rate and rhythm, no murmurs.\n  Respiratory: Clear to auscultation bilaterally, normal work of breathing.\n  Musculoskeletal: Right knee with mild crepitus, no effusion. Full range of motion.\n\nASSESSMENT AND PLAN\n1. Primary osteoarthritis of right knee, stable.\n   Plan: Continue OTC acetaminophen 650 mg up to three times daily as needed and quadriceps strengthening.\n\nFollow-up: Return in 3 months for routine follow-up.\n",
+    "claim": {
+     "em_level": "99213",
+     "icd10": [
+      {
+       "code": "M17.11",
+       "description": "Unilateral primary osteoarthritis, right knee"
+      },
+      {
+       "code": "E11.9",
+       "description": "Type 2 diabetes mellitus without complications"
+      }
+     ]
+    }
+   },
+   "review": {
+    "available": true,
+    "review": {
+     "source": "saved",
+     "verdict": "pass",
+     "verdict_text": "Looks correct",
+     "em": {
+      "billed": "99213",
+      "agent": "99213",
+      "direction": "same"
+     },
+     "mdm": [
+      {
+       "element": "problems",
+       "rating": "low",
+       "meaning": "1 stable chronic illness, 1 acute uncomplicated illness, or 2+ minor problems"
+      },
+      {
+       "element": "data",
+       "rating": "low",
+       "meaning": "limited: 2 unique tests ordered or reviewed"
+      },
+      {
+       "element": "risk",
+       "rating": "low",
+       "meaning": "low risk, e.g. over-the-counter drugs"
+      }
+     ],
+     "recommended_icd10": [
+      {
+       "code": "M17.11",
+       "description": "Unilateral primary osteoarthritis, right knee"
+      }
+     ],
+     "findings": [],
+     "confidence": 0.95,
+     "footer": {
+      "model": "qwen/qwen3.8-27b",
+      "prompt_version": "agent-v3a",
+      "tokens_in": 1343,
+      "tokens_out": 213,
+      "latency_s": 0.89,
+      "cost_usd": 0.0019264
+     }
+    }
+   },
+   "answer_key": {
+    "gold_em_level": "99213",
+    "gold_mdm": {
+     "problems": "low",
+     "data": "straightforward",
+     "risk": "low"
+    },
+    "supported_icd10": [
+     {
+      "code": "M17.11",
+      "description": "Unilateral primary osteoarthritis, right knee"
+     }
+    ],
+    "issues": [
+     {
+      "type": "missing_required_element",
+      "type_label": "Billed condition has no assessment or plan",
+      "code": "E11.9",
+      "code_description": "Type 2 diabetes mellitus without complications",
+      "billed": null,
+      "expected": null,
+      "description": "E11.9 (Type 2 diabetes mellitus without complications) is billed but appears only in the history and medication list; the note has no assessment or plan for it."
+     }
+    ],
+    "clean": false,
+    "scoring": {
+     "level_correct": true,
+     "verdict_correct": false,
+     "findings": [],
+     "missed": [
+      "Billed condition has no assessment or plan (E11.9)"
+     ]
+    }
+   }
+  },
+  {
+   "note_id": "syn-0010",
+   "chief_complaint": "Follow-up of chronic conditions",
+   "age": 66,
+   "sex": "male",
+   "chart": {
+    "note_id": "syn-0010",
+    "patient": {
+     "id": "SYN-0010",
+     "age": 66,
+     "sex": "male"
+    },
+    "note_text": "SYNTHETIC NOTE - NOT REAL PATIENT DATA\nPatient ID: SYN-0010    Age/Sex: 66 / male\nVisit: Established patient, office visit\n\nSUBJECTIVE\nChief complaint: Follow-up of chronic conditions.\nHPI: 66-year-old male presents for follow-up of chronic conditions. Cholesterol managed with atorvastatin. Tolerating well without myalgias. Reflux symptoms rare on daily omeprazole. Denies trouble swallowing.\nPast medical history: Gastroesophageal reflux disease; Hyperlipidemia; Hypertension.\nMedications: Atorvastatin 20 mg nightly; Lisinopril 10 mg daily; Omeprazole 20 mg daily.\nAllergies: Codeine (nausea).\nROS: Negative except as noted in the HPI.\n\nOBJECTIVE\nVitals: BP 118/79 | HR 81 | Temp 98.7 F | RR 17 | SpO2 98% on room air\nExam:\n  General: Well-appearing, in no acute distress.\n  Cardiovascular: Regular rate and rhythm, no murmurs.\n  Respiratory: Clear to auscultation bilaterally, normal work of breathing.\nData reviewed:\n  - Lipid panel reviewed: LDL 94 mg/dL, HDL 48 mg/dL, triglycerides 140 mg/dL.\n\nASSESSMENT AND PLAN\n1. Hyperlipidemia, at goal on statin.\n   Plan: Continue atorvastatin 20 mg nightly.\n2. Gastroesophageal reflux disease, controlled.\n   Plan: Continue omeprazole 20 mg daily before breakfast. Avoid late meals.\n\nFollow-up: Return in 3 months for routine follow-up.\n",
+    "claim": {
+     "em_level": "99214",
+     "icd10": [
+      {
+       "code": "E78.5",
+       "description": "Hyperlipidemia, unspecified"
+      },
+      {
+       "code": "K21.9",
+       "description": "Gastro-esophageal reflux disease without esophagitis"
+      }
+     ]
+    }
+   },
+   "review": {
+    "available": true,
+    "review": {
+     "source": "saved",
+     "verdict": "flag",
+     "verdict_text": "Flag for review, 1 finding",
+     "em": {
+      "billed": "99214",
+      "agent": "99214",
+      "direction": "same"
+     },
+     "mdm": [
+      {
+       "element": "problems",
+       "rating": "moderate",
+       "meaning": "2+ stable chronic illnesses, a worsening chronic illness, or an acute illness with systemic symptoms"
+      },
+      {
+       "element": "data",
+       "rating": "low",
+       "meaning": "limited: 2 unique tests ordered or reviewed"
+      },
+      {
+       "element": "risk",
+       "rating": "moderate",
+       "meaning": "moderate risk, e.g. prescription drug management"
+      }
+     ],
+     "recommended_icd10": [
+      {
+       "code": "E78.5",
+       "description": "Hyperlipidemia, unspecified"
+      },
+      {
+       "code": "I10",
+       "description": "Essential (primary) hypertension"
+      },
+      {
+       "code": "K21.9",
+       "description": "Gastro-esophageal reflux disease without esophagitis"
+      }
+     ],
+     "findings": [
+      {
+       "index": 0,
+       "type": "uncoded_chronic_condition",
+       "type_label": "Chronic condition managed but not billed",
+       "code": "I10",
+       "code_description": "Essential (primary) hypertension",
+       "severity": "low",
+       "explanation": "Hypertension managed but not billed.",
+       "evidence": "Lisinopril 10 mg daily",
+       "grounding": "grounded",
+       "source": "model",
+       "span": [
+        521,
+        543
+       ],
+       "counted": true
+      }
+     ],
+     "confidence": 0.95,
+     "footer": {
+      "model": "qwen/qwen3.8-27b",
+      "prompt_version": "agent-v3a",
+      "tokens_in": 1400,
+      "tokens_out": 205,
+      "latency_s": 1.188,
+      "cost_usd": 0.00194
+     }
+    }
+   },
+   "answer_key": {
+    "gold_em_level": "99214",
+    "gold_mdm": {
+     "problems": "moderate",
+     "data": "straightforward",
+     "risk": "moderate"
+    },
+    "supported_icd10": [
+     {
+      "code": "E78.5",
+      "description": "Hyperlipidemia, unspecified"
+     },
+     {
+      "code": "K21.9",
+      "description": "Gastro-esophageal reflux disease without esophagitis"
+     }
+    ],
+    "issues": [],
+    "clean": true,
+    "scoring": {
+     "level_correct": true,
+     "verdict_correct": false,
+     "findings": [
+      "false_positive"
+     ],
+     "missed": []
+    }
+   }
+  },
+  {
+   "note_id": "syn-0012",
+   "chief_complaint": "Asthma flare",
+   "age": 75,
+   "sex": "male",
+   "chart": {
+    "note_id": "syn-0012",
+    "patient": {
+     "id": "SYN-0012",
+     "age": 75,
+     "sex": "male"
+    },
+    "note_text": "SYNTHETIC NOTE - NOT REAL PATIENT DATA\nPatient ID: SYN-0012    Age/Sex: 75 / male\nVisit: Established patient, office visit\n\nSUBJECTIVE\nChief complaint: Asthma flare.\nHPI: 75-year-old male presents for asthma flare. Asthma: 4 days of increased wheezing and chest tightness after a cold. Using albuterol 4-5 times daily. Waking at night.\nPast medical history: Asthma; Irritable bowel syndrome; Vitamin D deficiency.\nMedications: Albuterol HFA as needed; Dicyclomine 10 mg as needed; Vitamin D3 2000 IU daily.\nAllergies: Sulfa drugs (rash).\nROS: Negative except as noted in the HPI.\n\nOBJECTIVE\nVitals: BP 116/79 | HR 91 | Temp 98.2 F | RR 17 | SpO2 96% on room air\nExam:\n  General: Well-appearing, in no acute distress.\n  Cardiovascular: Regular rate and rhythm, no murmurs.\n  Respiratory: Scattered expiratory wheezes bilaterally. Mildly prolonged expiration. Speaking full sentences.\n\nASSESSMENT AND PLAN\n1. Asthma with acute exacerbation, mild to moderate.\n   Plan: Prednisone 40 mg daily for 5 days. Start budesonide-formoterol 160/4.5 two puffs twice daily. Albuterol as needed.\n\nFollow-up: Return in 2 to 4 weeks, sooner if worsening.\n",
+    "claim": {
+     "em_level": "99214",
+     "icd10": [
+      {
+       "code": "J45.901",
+       "description": "Unspecified asthma with (acute) exacerbation"
+      },
+      {
+       "code": "J02.9",
+       "description": "Acute pharyngitis, unspecified"
+      }
+     ]
+    }
+   },
+   "review": {
+    "available": true,
+    "review": {
+     "source": "saved",
+     "verdict": "flag",
+     "verdict_text": "Flag for review, 1 finding",
+     "em": {
+      "billed": "99214",
+      "agent": "99214",
+      "direction": "same"
+     },
+     "mdm": [
+      {
+       "element": "problems",
+       "rating": "moderate",
+       "meaning": "2+ stable chronic illnesses, a worsening chronic illness, or an acute illness with systemic symptoms"
+      },
+      {
+       "element": "data",
+       "rating": "low",
+       "meaning": "limited: 2 unique tests ordered or reviewed"
+      },
+      {
+       "element": "risk",
+       "rating": "moderate",
+       "meaning": "moderate risk, e.g. prescription drug management"
+      }
+     ],
+     "recommended_icd10": [
+      {
+       "code": "J45.901",
+       "description": "Unspecified asthma with (acute) exacerbation"
+      }
+     ],
+     "findings": [
+      {
+       "index": 0,
+       "type": "unsupported_diagnosis",
+       "type_label": "Diagnosis not supported by the note",
+       "code": "J02.9",
+       "code_description": "Acute pharyngitis, unspecified",
+       "severity": "medium",
+       "explanation": "Acute pharyngitis not documented; only history of cold.",
+       "evidence": "",
+       "grounding": "not_applicable",
+       "source": "model",
+       "span": null,
+       "counted": true
+      }
+     ],
+     "confidence": 0.95,
+     "footer": {
+      "model": "qwen/qwen3.8-27b",
+      "prompt_version": "agent-v3a",
+      "tokens_in": 1366,
+      "tokens_out": 133,
+      "latency_s": 1.093,
+      "cost_usd": 0.0016248
+     }
+    }
+   },
+   "answer_key": {
+    "gold_em_level": "99214",
+    "gold_mdm": {
+     "problems": "moderate",
+     "data": "straightforward",
+     "risk": "moderate"
+    },
+    "supported_icd10": [
+     {
+      "code": "J45.901",
+      "description": "Unspecified asthma with (acute) exacerbation"
+     }
+    ],
+    "issues": [
+     {
+      "type": "unsupported_diagnosis",
+      "type_label": "Diagnosis not supported by the note",
+      "code": "J02.9",
+      "code_description": "Acute pharyngitis, unspecified",
+      "billed": null,
+      "expected": null,
+      "description": "J02.9 (Acute pharyngitis, unspecified) is billed but the condition is not documented anywhere in the note."
+     }
+    ],
+    "clean": false,
+    "scoring": {
+     "level_correct": true,
+     "verdict_correct": true,
+     "findings": [
+      "correct"
+     ],
+     "missed": []
+    }
+   }
+  },
+  {
+   "note_id": "syn-0014",
+   "chief_complaint": "Right ankle injury",
+   "age": 44,
+   "sex": "female",
+   "chart": {
+    "note_id": "syn-0014",
+    "patient": {
+     "id": "SYN-0014",
+     "age": 44,
+     "sex": "female"
+    },
+    "note_text": "SYNTHETIC NOTE - NOT REAL PATIENT DATA\nPatient ID: SYN-0014    Age/Sex: 44 / female\nVisit: Established patient, office visit\n\nSUBJECTIVE\nChief complaint: Right ankle injury.\nHPI: 44-year-old female presents for right ankle injury. Rolled the right ankle stepping off a curb yesterday. Able to bear weight with pain. No numbness. Anxiety symptoms stable on sertraline. Using breathing exercises. GAD-7 today is 5.\nPast medical history: Gastroesophageal reflux disease; Generalized anxiety disorder; Osteoarthritis, right knee.\nMedications: Acetaminophen 650 mg as needed; Omeprazole 20 mg daily; Sertraline 50 mg daily.\nAllergies: Sulfa drugs (rash).\nROS: Negative except as noted in the HPI.\n\nOBJECTIVE\nVitals: BP 129/78 | HR 69 | Temp 98.6 F | RR 16 | SpO2 98% on room air\nExam:\n  General: Well-appearing, in no acute distress.\n  Cardiovascular: Regular rate and rhythm, no murmurs.\n  Respiratory: Clear to auscultation bilaterally, normal work of breathing.\n  Musculoskeletal: Mild swelling and tenderness over right lateral ankle ligaments. No bony tenderness at malleoli. Neurovascularly intact.\n  Psychiatric: Calm, linear thought process, appropriate affect.\n\nASSESSMENT AND PLAN\n1. Lateral ankle sprain, right.\n   Plan: Rest, ice, compression, elevation. OTC ibuprofen as needed. Weight bearing as tolerated. Ordered right ankle X-ray, 3 views.\n2. Generalized anxiety disorder, stable.\n   Plan: Continue sertraline 50 mg daily. Continue therapy as scheduled.\n\nFollow-up: Return in 3 months for routine follow-up.\n",
+    "claim": {
+     "em_level": "99212",
+     "icd10": [
+      {
+       "code": "S93.401A",
+       "description": "Sprain of unspecified ligament of right ankle, initial encounter"
+      },
+      {
+       "code": "F41.1",
+       "description": "Generalized anxiety disorder"
+      }
+     ]
+    }
+   },
+   "review": {
+    "available": true,
+    "review": {
+     "source": "saved",
+     "verdict": "flag",
+     "verdict_text": "Flag for review, 1 finding",
+     "em": {
+      "billed": "99212",
+      "agent": "99213",
+      "direction": "billed lower"
+     },
+     "mdm": [
+      {
+       "element": "problems",
+       "rating": "moderate",
+       "meaning": "2+ stable chronic illnesses, a worsening chronic illness, or an acute illness with systemic symptoms"
+      },
+      {
+       "element": "data",
+       "rating": "low",
+       "meaning": "limited: 2 unique tests ordered or reviewed"
+      },
+      {
+       "element": "risk",
+       "rating": "low",
+       "meaning": "low risk, e.g. over-the-counter drugs"
+      }
+     ],
+     "recommended_icd10": [
+      {
+       "code": "S93.401A",
+       "description": "Sprain of unspecified ligament of right ankle, initial encounter"
+      },
+      {
+       "code": "F41.1",
+       "description": "Generalized anxiety disorder"
+      }
+     ],
+     "findings": [
+      {
+       "index": 0,
+       "type": "em_level_too_low",
+       "type_label": "E/M level billed too low",
+       "code": "99212",
+       "code_description": null,
+       "severity": "high",
+       "explanation": "MDM supports 99214 based on moderate problems and two elements met.",
+       "evidence": "",
+       "grounding": "not_applicable",
+       "source": "model",
+       "span": null,
+       "counted": true
+      }
+     ],
+     "confidence": 0.95,
+     "footer": {
+      "model": "qwen/qwen3.8-27b",
+      "prompt_version": "agent-v3a",
+      "tokens_in": 1434,
+      "tokens_out": 161,
+      "latency_s": 1.328,
+      "cost_usd": 0.0017912
+     }
+    }
+   },
+   "answer_key": {
+    "gold_em_level": "99213",
+    "gold_mdm": {
+     "problems": "low",
+     "data": "straightforward",
+     "risk": "moderate"
+    },
+    "supported_icd10": [
+     {
+      "code": "S93.401A",
+      "description": "Sprain of unspecified ligament of right ankle, initial encounter"
+     },
+     {
+      "code": "F41.1",
+      "description": "Generalized anxiety disorder"
+     }
+    ],
+    "issues": [
+     {
+      "type": "em_level_too_low",
+      "type_label": "E/M level billed too low",
+      "code": null,
+      "code_description": null,
+      "billed": "99212",
+      "expected": "99213",
+      "description": "Billed 99212 but the documentation supports 99213 (MDM: problems low, data straightforward, risk moderate); missed revenue."
+     }
+    ],
+    "clean": false,
+    "scoring": {
+     "level_correct": true,
+     "verdict_correct": true,
+     "findings": [
+      "correct"
+     ],
+     "missed": []
+    }
+   }
+  },
+  {
+   "note_id": "syn-0015",
+   "chief_complaint": "Fever and body aches",
+   "age": 69,
+   "sex": "female",
+   "chart": {
+    "note_id": "syn-0015",
+    "patient": {
+     "id": "SYN-0015",
+     "age": 69,
+     "sex": "female"
+    },
+    "note_text": "SYNTHETIC NOTE - NOT REAL PATIENT DATA\nPatient ID: SYN-0015    Age/Sex: 69 / female\nVisit: Established patient, office visit\n\nSUBJECTIVE\nChief complaint: Fever and body aches.\nHPI: 69-year-old female presents for fever and body aches. Abrupt onset yesterday of fever to 102.4 F, chills, myalgias, headache, and dry cough. Fatigued and missing work.\nPast medical history: Hyperlipidemia; Obstructive sleep apnea.\nMedications: Atorvastatin 20 mg nightly; CPAP nightly.\nAllergies: No known drug allergies.\nROS: Negative except as noted in the HPI.\n\nOBJECTIVE\nVitals: BP 119/82 | HR 106 | Temp 102.0 F | RR 18 | SpO2 97% on room air\nExam:\n  General: Appears fatigued, mildly ill.\n  HEENT: Mild pharyngeal erythema. No exudate.\n  Cardiovascular: Regular rate and rhythm, no murmurs.\n  Respiratory: Clear to auscultation bilaterally, normal work of breathing.\n\nASSESSMENT AND PLAN\n1. Influenza with systemic symptoms.\n   Plan: Start oseltamivir 75 mg twice daily for 5 days. Fluids, rest, acetaminophen for fever. Rapid influenza A/B test ordered in clinic: positive for influenza A.\n\nFollow-up: Return in 2 to 4 weeks, sooner if worsening.\n",
+    "claim": {
+     "em_level": "99213",
+     "icd10": [
+      {
+       "code": "J11.1",
+       "description": "Influenza due to unidentified influenza virus with other respiratory manifestations"
+      }
+     ]
+    }
+   },
+   "review": {
+    "available": true,
+    "review": {
+     "source": "saved",
+     "verdict": "flag",
+     "verdict_text": "Flag for review, 1 finding",
+     "em": {
+      "billed": "99213",
+      "agent": "99214",
+      "direction": "billed lower"
+     },
+     "mdm": [
+      {
+       "element": "problems",
+       "rating": "moderate",
+       "meaning": "2+ stable chronic illnesses, a worsening chronic illness, or an acute illness with systemic symptoms"
+      },
+      {
+       "element": "data",
+       "rating": "low",
+       "meaning": "limited: 2 unique tests ordered or reviewed"
+      },
+      {
+       "element": "risk",
+       "rating": "moderate",
+       "meaning": "moderate risk, e.g. prescription drug management"
+      }
+     ],
+     "recommended_icd10": [
+      {
+       "code": "J11.1",
+       "description": "Influenza due to unidentified influenza virus with other respiratory manifestations"
+      }
+     ],
+     "findings": [
+      {
+       "index": 0,
+       "type": "em_level_too_low",
+       "type_label": "E/M level billed too low",
+       "code": "99213",
+       "code_description": null,
+       "severity": "medium",
+       "explanation": "MDM moderate/low/moderate supports 99214; billed 99213.",
+       "evidence": "",
+       "grounding": "not_applicable",
+       "source": "derived",
+       "span": null,
+       "counted": true
+      }
+     ],
+     "confidence": 0.95,
+     "footer": {
+      "model": "qwen/qwen3.8-27b",
+      "prompt_version": "agent-v3a",
+      "tokens_in": 1352,
+      "tokens_out": 156,
+      "latency_s": 0.953,
+      "cost_usd": 0.0017056
+     }
+    }
+   },
+   "answer_key": {
+    "gold_em_level": "99214",
+    "gold_mdm": {
+     "problems": "moderate",
+     "data": "straightforward",
+     "risk": "moderate"
+    },
+    "supported_icd10": [
+     {
+      "code": "J11.1",
+      "description": "Influenza due to unidentified influenza virus with other respiratory manifestations"
+     }
+    ],
+    "issues": [
+     {
+      "type": "em_level_too_low",
+      "type_label": "E/M level billed too low",
+      "code": null,
+      "code_description": null,
+      "billed": "99213",
+      "expected": "99214",
+      "description": "Billed 99213 but the documentation supports 99214 (MDM: problems moderate, data straightforward, risk moderate); missed revenue."
+     }
+    ],
+    "clean": false,
+    "scoring": {
+     "level_correct": true,
+     "verdict_correct": true,
+     "findings": [
+      "correct"
+     ],
+     "missed": []
+    }
+   }
+  },
+  {
+   "note_id": "syn-0017",
+   "chief_complaint": "Bug bite on the right forearm",
+   "age": 49,
+   "sex": "female",
+   "chart": {
+    "note_id": "syn-0017",
+    "patient": {
+     "id": "SYN-0017",
+     "age": 49,
+     "sex": "female"
+    },
+    "note_text": "SYNTHETIC NOTE - NOT REAL PATIENT DATA\nPatient ID: SYN-0017    Age/Sex: 49 / female\nVisit: Established patient, office visit\n\nSUBJECTIVE\nChief complaint: Bug bite on the right forearm.\nHPI: 49-year-old female presents for bug bite on the right forearm. Noticed an itchy bump on the right forearm two days ago after being outdoors. No fever, streaking, or spreading redness.\nPast medical history: None reported.\nMedications: None.\nAllergies: No known drug allergies.\nROS: Negative except as noted in the HPI.\n\nOBJECTIVE\nVitals: BP 130/75 | HR 70 | Temp 98.7 F | RR 15 | SpO2 97% on room air\nExam:\n  General: Well-appearing, in no acute distress.\n  Cardiovascular: Regular rate and rhythm, no murmurs.\n  Respiratory: Clear to auscultation bilaterally, normal work of breathing.\n  Skin: Small erythematous papule with central punctum on right forearm. No streaking, fluctuance, or warmth.\n\nASSESSMENT AND PLAN\n1. Insect bite, right forearm, without signs of infection.\n   Plan: Cool compresses and OTC cetirizine 10 mg daily as needed for itching. Return for spreading redness or fever.\n\nFollow-up: Return as needed if symptoms worsen or do not improve.\n",
+    "claim": {
+     "em_level": "99212",
+     "icd10": [
+      {
+       "code": "S50.861A",
+       "description": "Insect bite (nonvenomous) of right forearm, initial encounter"
+      }
+     ]
+    }
+   },
+   "review": {
+    "available": true,
+    "review": {
+     "source": "saved",
+     "verdict": "flag",
+     "verdict_text": "Flag for review, 2 findings",
+     "em": {
+      "billed": "99212",
+      "agent": "99213",
+      "direction": "billed lower"
+     },
+     "mdm": [
+      {
+       "element": "problems",
+       "rating": "straightforward",
+       "meaning": "1 self-limited or minor problem"
+      },
+      {
+       "element": "data",
+       "rating": "low",
+       "meaning": "limited: 2 unique tests ordered or reviewed"
+      },
+      {
+       "element": "risk",
+       "rating": "low",
+       "meaning": "low risk, e.g. over-the-counter drugs"
+      }
+     ],
+     "recommended_icd10": [
+      {
+       "code": "L30.809",
+       "description": null
+      }
+     ],
+     "findings": [
+      {
+       "index": 0,
+       "type": "em_level_too_low",
+       "type_label": "E/M level billed too low",
+       "code": "99212",
+       "code_description": null,
+       "severity": "medium",
+       "explanation": "MDM straightforward/low/low supports 99213; billed 99212.",
+       "evidence": "",
+       "grounding": "not_applicable",
+       "source": "derived",
+       "span": null,
+       "counted": true
+      },
+      {
+       "index": 1,
+       "type": "unsupported_diagnosis",
+       "type_label": "Diagnosis not supported by the note",
+       "code": "S50.861A",
+       "code_description": "Insect bite (nonvenomous) of right forearm, initial encounter",
+       "severity": "high",
+       "explanation": "Code indicates injury; note documents insect bite (L-code), not trauma.",
+       "evidence": "",
+       "grounding": "not_applicable",
+       "source": "model",
+       "span": null,
+       "counted": true
+      }
+     ],
+     "confidence": 0.95,
+     "footer": {
+      "model": "qwen/qwen3.8-27b",
+      "prompt_version": "agent-v3a",
+      "tokens_in": 1328,
+      "tokens_out": 149,
+      "latency_s": 0.813,
+      "cost_usd": 0.0016584000000000002
+     }
+    }
+   },
+   "answer_key": {
+    "gold_em_level": "99212",
+    "gold_mdm": {
+     "problems": "straightforward",
+     "data": "straightforward",
+     "risk": "low"
+    },
+    "supported_icd10": [
+     {
+      "code": "S50.861A",
+      "description": "Insect bite (nonvenomous) of right forearm, initial encounter"
+     }
+    ],
+    "issues": [],
+    "clean": true,
+    "scoring": {
+     "level_correct": false,
+     "verdict_correct": false,
+     "findings": [
+      "false_positive",
+      "false_positive"
+     ],
+     "missed": []
+    }
+   }
+  },
+  {
+   "note_id": "syn-0019",
+   "chief_complaint": "Asthma flare",
+   "age": 49,
+   "sex": "male",
+   "chart": {
+    "note_id": "syn-0019",
+    "patient": {
+     "id": "SYN-0019",
+     "age": 49,
+     "sex": "male"
+    },
+    "note_text": "SYNTHETIC NOTE - NOT REAL PATIENT DATA\nPatient ID: SYN-0019    Age/Sex: 49 / male\nVisit: Established patient, office visit\n\nSUBJECTIVE\nChief complaint: Asthma flare.\nHPI: 49-year-old male presents for asthma flare. Asthma symptoms worsening this week with cough and wheeze. Rescue inhaler several times a day. Anxiety symptoms stable on sertraline. Using breathing exercises. GAD-7 today is 5.\nPast medical history: Asthma; Generalized anxiety disorder; Irritable bowel syndrome; Osteoarthritis, right knee.\nMedications: Acetaminophen 650 mg as needed; Albuterol HFA as needed; Dicyclomine 10 mg as needed; Sertraline 50 mg daily.\nAllergies: Sulfa drugs (rash).\nROS: Negative except as noted in the HPI.\n\nOBJECTIVE\nVitals: BP 127/73 | HR 96 | Temp 98.4 F | RR 15 | SpO2 96% on room air\nExam:\n  General: Well-appearing, in no acute distress.\n  Cardiovascular: Regular rate and rhythm, no murmurs.\n  Respiratory: Scattered expiratory wheezes bilaterally. Mildly prolonged expiration. Speaking full sentences.\n  Psychiatric: Calm, linear thought process, appropriate affect.\n\nASSESSMENT AND PLAN\n1. Asthma with acute exacerbation, mild to moderate.\n   Plan: Prednisone 40 mg daily for 5 days. Start budesonide-formoterol 160/4.5 two puffs twice daily. Albuterol as needed.\n2. Generalized anxiety disorder, stable.\n   Plan: Continue sertraline 50 mg daily. Continue therapy as scheduled.\n\nFollow-up: Return in 2 to 4 weeks, sooner if worsening.\n",
+    "claim": {
+     "em_level": "99213",
+     "icd10": [
+      {
+       "code": "J45.901",
+       "description": "Unspecified asthma with (acute) exacerbation"
+      },
+      {
+       "code": "F41.1",
+       "description": "Generalized anxiety disorder"
+      }
+     ]
+    }
+   },
+   "review": {
+    "available": true,
+    "review": {
+     "source": "saved",
+     "verdict": "flag",
+     "verdict_text": "Flag for review, 1 finding",
+     "em": {
+      "billed": "99213",
+      "agent": "99214",
+      "direction": "billed lower"
+     },
+     "mdm": [
+      {
+       "element": "problems",
+       "rating": "moderate",
+       "meaning": "2+ stable chronic illnesses, a worsening chronic illness, or an acute illness with systemic symptoms"
+      },
+      {
+       "element": "data",
+       "rating": "straightforward",
+       "meaning": "minimal or none: 0-1 unique tests ordered or reviewed"
+      },
+      {
+       "element": "risk",
+       "rating": "moderate",
+       "meaning": "moderate risk, e.g. prescription drug management"
+      }
+     ],
+     "recommended_icd10": [
+      {
+       "code": "J45.901",
+       "description": "Unspecified asthma with (acute) exacerbation"
+      },
+      {
+       "code": "F41.1",
+       "description": "Generalized anxiety disorder"
+      }
+     ],
+     "findings": [
+      {
+       "index": 0,
+       "type": "em_level_too_low",
+       "type_label": "E/M level billed too low",
+       "code": "99213",
+       "code_description": null,
+       "severity": "medium",
+       "explanation": "MDM moderate/straightforward/moderate supports 99214; billed 99213.",
+       "evidence": "",
+       "grounding": "not_applicable",
+       "source": "derived",
+       "span": null,
+       "counted": true
+      }
+     ],
+     "confidence": 0.95,
+     "footer": {
+      "model": "qwen/qwen3.8-27b",
+      "prompt_version": "agent-v3a",
+      "tokens_in": 1434,
+      "tokens_out": 173,
+      "latency_s": 1.218,
+      "cost_usd": 0.0018392
+     }
+    }
+   },
+   "answer_key": {
+    "gold_em_level": "99214",
+    "gold_mdm": {
+     "problems": "moderate",
+     "data": "straightforward",
+     "risk": "moderate"
+    },
+    "supported_icd10": [
+     {
+      "code": "J45.901",
+      "description": "Unspecified asthma with (acute) exacerbation"
+     },
+     {
+      "code": "F41.1",
+      "description": "Generalized anxiety disorder"
+     }
+    ],
+    "issues": [
+     {
+      "type": "em_level_too_low",
+      "type_label": "E/M level billed too low",
+      "code": null,
+      "code_description": null,
+      "billed": "99213",
+      "expected": "99214",
+      "description": "Billed 99213 but the documentation supports 99214 (MDM: problems moderate, data straightforward, risk moderate); missed revenue."
+     }
+    ],
+    "clean": false,
+    "scoring": {
+     "level_correct": true,
+     "verdict_correct": true,
+     "findings": [
+      "correct"
+     ],
+     "missed": []
+    }
+   }
+  },
+  {
+   "note_id": "syn-0023",
+   "chief_complaint": "Sneezing and runny nose",
+   "age": 57,
+   "sex": "male",
+   "chart": {
+    "note_id": "syn-0023",
+    "patient": {
+     "id": "SYN-0023",
+     "age": 57,
+     "sex": "male"
+    },
+    "note_text": "SYNTHETIC NOTE - NOT REAL PATIENT DATA\nPatient ID: SYN-0023    Age/Sex: 57 / male\nVisit: Established patient, office visit\n\nSUBJECTIVE\nChief complaint: Sneezing and runny nose.\nHPI: 57-year-old male presents for sneezing and runny nose. Has seasonal sneezing and nasal congestion that started with the pollen season. No fever or cough.\nPast medical history: Gastroesophageal reflux disease.\nMedications: Omeprazole 20 mg daily.\nAllergies: Codeine (nausea).\nROS: Negative except as noted in the HPI.\n\nOBJECTIVE\nVitals: BP 126/72 | HR 64 | Temp 98.1 F | RR 15 | SpO2 98% on room air\nExam:\n  General: Well-appearing, in no acute distress.\n  HEENT: Pale, boggy nasal turbinates with clear discharge. Mild conjunctival injection. Oropharynx clear.\n  Cardiovascular: Regular rate and rhythm, no murmurs.\n  Respiratory: Clear to auscultation bilaterally, normal work of breathing.\n\nASSESSMENT AND PLAN\n1. Seasonal allergic rhinitis.\n   Plan: Start OTC loratadine 10 mg daily and saline nasal rinses during pollen season.\n\nFollow-up: Return as needed if symptoms worsen or do not improve.\n",
+    "claim": {
+     "em_level": "99214",
+     "icd10": [
+      {
+       "code": "J30.2",
+       "description": "Other seasonal allergic rhinitis"
+      }
+     ]
+    }
+   },
+   "review": {
+    "available": false,
+    "reason": "The saved review predates a label correction for this chart (its claim changed), so it isn't shown."
+   },
+   "answer_key": {
+    "gold_em_level": "99213",
+    "gold_mdm": {
+     "problems": "low",
+     "data": "straightforward",
+     "risk": "low"
+    },
+    "supported_icd10": [
+     {
+      "code": "J30.2",
+      "description": "Other seasonal allergic rhinitis"
+     }
+    ],
+    "issues": [
+     {
+      "type": "em_level_too_high",
+      "type_label": "E/M level billed too high",
+      "code": null,
+      "code_description": null,
+      "billed": "99214",
+      "expected": "99213",
+      "description": "Billed 99214 but the documentation supports 99213 (MDM: problems low, data straightforward, risk low)."
+     }
+    ],
+    "clean": false
+   }
+  },
+  {
+   "note_id": "syn-0026",
+   "chief_complaint": "Follow-up of chronic conditions",
+   "age": 55,
+   "sex": "male",
+   "chart": {
+    "note_id": "syn-0026",
+    "patient": {
+     "id": "SYN-0026",
+     "age": 55,
+     "sex": "male"
+    },
+    "note_text": "SYNTHETIC NOTE - NOT REAL PATIENT DATA\nPatient ID: SYN-0026    Age/Sex: 55 / male\nVisit: Established patient, office visit\n\nSUBJECTIVE\nChief complaint: Follow-up of chronic conditions.\nHPI: 55-year-old male presents for follow-up of chronic conditions. Diabetes is stable on metformin. Denies polyuria, polydipsia, or low blood sugars. Asthma: uses albuterol less than twice a week. No night awakenings or ED visits.\nPast medical history: Asthma; Osteoarthritis, right knee; Type 2 diabetes mellitus.\nMedications: Acetaminophen 650 mg as needed; Albuterol HFA as needed; Metformin 1000 mg twice daily.\nAllergies: Sulfa drugs (rash).\nROS: Negative except as noted in the HPI.\n\nOBJECTIVE\nVitals: BP 119/82 | HR 69 | Temp 98.8 F | RR 16 | SpO2 99% on room air\nExam:\n  General: Well-appearing, in no acute distress.\n  Cardiovascular: Regular rate and rhythm, no murmurs.\n  Respiratory: Clear to auscultation bilaterally, normal work of breathing.\n  Extremities: Monofilament sensation intact bilaterally. No foot ulcers.\nData reviewed:\n  - Hemoglobin A1c from last month reviewed: 6.8%.\n\nASSESSMENT AND PLAN\n1. Type 2 diabetes mellitus, controlled, without complications.\n   Plan: Continue metformin 1000 mg twice daily. Ordered urine albumin-to-creatinine ratio.\n2. Asthma, well controlled.\n   Plan: Continue albuterol HFA 2 puffs every 4-6 hours as needed. Asthma action plan reviewed.\n\nFollow-up: Return in 3 months for routine follow-up.\n",
+    "claim": {
+     "em_level": "99215",
+     "icd10": [
+      {
+       "code": "E11.9",
+       "description": "Type 2 diabetes mellitus without complications"
+      },
+      {
+       "code": "J45.909",
+       "description": "Unspecified asthma, uncomplicated"
+      }
+     ]
+    }
+   },
+   "review": {
+    "available": true,
+    "review": {
+     "source": "saved",
+     "verdict": "flag",
+     "verdict_text": "Flag for review, 2 findings",
+     "em": {
+      "billed": "99215",
+      "agent": "99213",
+      "direction": "billed higher"
+     },
+     "mdm": [
+      {
+       "element": "problems",
+       "rating": "moderate",
+       "meaning": "2+ stable chronic illnesses, a worsening chronic illness, or an acute illness with systemic symptoms"
+      },
+      {
+       "element": "data",
+       "rating": "low",
+       "meaning": "limited: 2 unique tests ordered or reviewed"
+      },
+      {
+       "element": "risk",
+       "rating": "low",
+       "meaning": "low risk, e.g. over-the-counter drugs"
+      }
+     ],
+     "recommended_icd10": [
+      {
+       "code": "E11.9",
+       "description": "Type 2 diabetes mellitus without complications"
+      },
+      {
+       "code": "J45.909",
+       "description": "Unspecified asthma, uncomplicated"
+      },
+      {
+       "code": "M17.11",
+       "description": "Unilateral primary osteoarthritis, right knee"
+      }
+     ],
+     "findings": [
+      {
+       "index": 0,
+       "type": "em_level_too_high",
+       "type_label": "E/M level billed too high",
+       "code": "99215",
+       "code_description": null,
+       "severity": "high",
+       "explanation": "MDM is low (1 element moderate), supporting 99213.",
+       "evidence": "",
+       "grounding": "not_applicable",
+       "source": "model",
+       "span": null,
+       "counted": true
+      },
+      {
+       "index": 1,
+       "type": "uncoded_chronic_condition",
+       "type_label": "Chronic condition managed but not billed",
+       "code": "M17.11",
+       "code_description": "Unilateral primary osteoarthritis, right knee",
+       "severity": "medium",
+       "explanation": "Osteoarthritis is a chronic condition in history/meds but not billed.",
+       "evidence": "Osteoarthritis, right knee",
+       "grounding": "grounded",
+       "source": "model",
+       "span": [
+        447,
+        473
+       ],
+       "counted": true
+      }
+     ],
+     "confidence": 0.95,
+     "footer": {
+      "model": "qwen/qwen3.8-27b",
+      "prompt_version": "agent-v3a",
+      "tokens_in": 1441,
+      "tokens_out": 220,
+      "latency_s": 1.062,
+      "cost_usd": 0.0020328
+     }
+    }
+   },
+   "answer_key": {
+    "gold_em_level": "99214",
+    "gold_mdm": {
+     "problems": "moderate",
+     "data": "low",
+     "risk": "moderate"
+    },
+    "supported_icd10": [
+     {
+      "code": "E11.9",
+      "description": "Type 2 diabetes mellitus without complications"
+     },
+     {
+      "code": "J45.909",
+      "description": "Unspecified asthma, uncomplicated"
+     }
+    ],
+    "issues": [
+     {
+      "type": "em_level_too_high",
+      "type_label": "E/M level billed too high",
+      "code": null,
+      "code_description": null,
+      "billed": "99215",
+      "expected": "99214",
+      "description": "Billed 99215 but the documentation supports 99214 (MDM: problems moderate, data low, risk moderate)."
+     }
+    ],
+    "clean": false,
+    "scoring": {
+     "level_correct": false,
+     "verdict_correct": true,
+     "findings": [
+      "correct",
+      "false_positive"
+     ],
+     "missed": []
+    }
+   }
+  },
+  {
+   "note_id": "syn-0027",
+   "chief_complaint": "Blood pressure follow-up",
+   "age": 57,
+   "sex": "female",
+   "chart": {
+    "note_id": "syn-0027",
+    "patient": {
+     "id": "SYN-0027",
+     "age": 57,
+     "sex": "female"
+    },
+    "note_text": "SYNTHETIC NOTE - NOT REAL PATIENT DATA\nPatient ID: SYN-0027    Age/Sex: 57 / female\nVisit: Established patient, office visit\n\nSUBJECTIVE\nChief complaint: Blood pressure follow-up.\nHPI: 57-year-old female presents for blood pressure follow-up. Blood pressure well controlled per home log. No headaches, chest pain, or dizziness on lisinopril.\nPast medical history: Hypertension; Irritable bowel syndrome; Type 2 diabetes mellitus.\nMedications: Dicyclomine 10 mg as needed; Lisinopril 10 mg daily; Metformin 1000 mg twice daily.\nAllergies: No known drug allergies.\nROS: Negative except as noted in the HPI.\n\nOBJECTIVE\nVitals: BP 128/76 | HR 74 | Temp 97.9 F | RR 18 | SpO2 98% on room air\nExam:\n  General: Well-appearing, in no acute distress.\n  Cardiovascular: Regular rate and rhythm, no murmurs.\n  Respiratory: Clear to auscultation bilaterally, normal work of breathing.\n\nASSESSMENT AND PLAN\n1. Essential hypertension, well controlled.\n   Plan: Continue lisinopril 10 mg daily. Continue low-sodium diet.\n\nFollow-up: Return in 3 months for routine follow-up.\n",
+    "claim": {
+     "em_level": "99213",
+     "icd10": [
+      {
+       "code": "I10",
+       "description": "Essential (primary) hypertension"
+      }
+     ]
+    }
+   },
+   "review": {
+    "available": true,
+    "review": {
+     "source": "saved",
+     "verdict": "pass",
+     "verdict_text": "Looks correct",
+     "em": {
+      "billed": "99213",
+      "agent": "99213",
+      "direction": "same"
+     },
+     "mdm": [
+      {
+       "element": "problems",
+       "rating": "low",
+       "meaning": "1 stable chronic illness, 1 acute uncomplicated illness, or 2+ minor problems"
+      },
+      {
+       "element": "data",
+       "rating": "low",
+       "meaning": "limited: 2 unique tests ordered or reviewed"
+      },
+      {
+       "element": "risk",
+       "rating": "low",
+       "meaning": "low risk, e.g. over-the-counter drugs"
+      }
+     ],
+     "recommended_icd10": [
+      {
+       "code": "I10",
+       "description": "Essential (primary) hypertension"
+      },
+      {
+       "code": "E11.9",
+       "description": "Type 2 diabetes mellitus without complications"
+      },
+      {
+       "code": "K58.9",
+       "description": "Irritable bowel syndrome without diarrhea"
+      }
+     ],
+     "findings": [],
+     "confidence": 0.95,
+     "footer": {
+      "model": "qwen/qwen3.8-27b",
+      "prompt_version": "agent-v3a",
+      "tokens_in": 1311,
+      "tokens_out": 293,
+      "latency_s": 1.359,
+      "cost_usd": 0.0022208
+     }
+    }
+   },
+   "answer_key": {
+    "gold_em_level": "99213",
+    "gold_mdm": {
+     "problems": "low",
+     "data": "straightforward",
+     "risk": "moderate"
+    },
+    "supported_icd10": [
+     {
+      "code": "I10",
+      "description": "Essential (primary) hypertension"
+     }
+    ],
+    "issues": [],
+    "clean": true,
+    "scoring": {
+     "level_correct": true,
+     "verdict_correct": true,
+     "findings": [],
+     "missed": []
+    }
+   }
+  },
+  {
+   "note_id": "syn-0028",
+   "chief_complaint": "Burning with urination",
+   "age": 46,
+   "sex": "female",
+   "chart": {
+    "note_id": "syn-0028",
+    "patient": {
+     "id": "SYN-0028",
+     "age": 46,
+     "sex": "female"
+    },
+    "note_text": "SYNTHETIC NOTE - NOT REAL PATIENT DATA\nPatient ID: SYN-0028    Age/Sex: 46 / female\nVisit: Established patient, office visit\n\nSUBJECTIVE\nChief complaint: Burning with urination.\nHPI: 46-year-old female presents for burning with urination. Reports 2 days of dysuria, urinary frequency, and urgency. No fever, flank pain, or vomiting. Type 2 diabetes: checks fasting sugars, mostly 110-130. No hypoglycemia. Taking metformin consistently.\nPast medical history: Gastroesophageal reflux disease; Type 2 diabetes mellitus.\nMedications: Metformin 1000 mg twice daily; Omeprazole 20 mg daily.\nAllergies: No known drug allergies.\nROS: Negative except as noted in the HPI.\n\nOBJECTIVE\nVitals: BP 127/73 | HR 80 | Temp 98.7 F | RR 17 | SpO2 98% on room air\nExam:\n  General: Well-appearing, in no acute distress.\n  Cardiovascular: Regular rate and rhythm, no murmurs.\n  Respiratory: Clear to auscultation bilaterally, normal work of breathing.\n  Abdomen: Mild suprapubic tenderness. No costovertebral angle tenderness.\n  Extremities: Monofilament sensation intact bilaterally. No foot ulcers.\nData reviewed:\n  - Hemoglobin A1c from last month reviewed: 6.8%.\n\nASSESSMENT AND PLAN\n1. Acute uncomplicated urinary tract infection.\n   Plan: Start nitrofurantoin 100 mg twice daily for 5 days. Increase fluids. Urinalysis ordered in clinic: positive leukocyte esterase and nitrites. Urine culture ordered.\n2. Type 2 diabetes mellitus, controlled, without complications.\n   Plan: Continue metformin 1000 mg twice daily. Ordered urine albumin-to-creatinine ratio.\n\nFollow-up: Return in 3 months for routine follow-up.\n",
+    "claim": {
+     "em_level": "99215",
+     "icd10": [
+      {
+       "code": "N39.0",
+       "description": "Urinary tract infection, site not specified"
+      },
+      {
+       "code": "E11.9",
+       "description": "Type 2 diabetes mellitus without complications"
+      }
+     ]
+    }
+   },
+   "review": {
+    "available": true,
+    "review": {
+     "source": "saved",
+     "verdict": "flag",
+     "verdict_text": "Flag for review, 2 findings",
+     "em": {
+      "billed": "99215",
+      "agent": "99213",
+      "direction": "billed higher"
+     },
+     "mdm": [
+      {
+       "element": "problems",
+       "rating": "low",
+       "meaning": "1 stable chronic illness, 1 acute uncomplicated illness, or 2+ minor problems"
+      },
+      {
+       "element": "data",
+       "rating": "low",
+       "meaning": "limited: 2 unique tests ordered or reviewed"
+      },
+      {
+       "element": "risk",
+       "rating": "low",
+       "meaning": "low risk, e.g. over-the-counter drugs"
+      }
+     ],
+     "recommended_icd10": [
+      {
+       "code": "N39.0",
+       "description": "Urinary tract infection, site not specified"
+      },
+      {
+       "code": "E11.9",
+       "description": "Type 2 diabetes mellitus without complications"
+      },
+      {
+       "code": "K21.9",
+       "description": "Gastro-esophageal reflux disease without esophagitis"
+      }
+     ],
+     "findings": [
+      {
+       "index": 0,
+       "type": "em_level_too_high",
+       "type_label": "E/M level billed too high",
+       "code": "99215",
+       "code_description": null,
+       "severity": "high",
+       "explanation": "MDM (low/low/low) supports CPT 99213, not 99215.",
+       "evidence": "",
+       "grounding": "not_applicable",
+       "source": "model",
+       "span": null,
+       "counted": true
+      },
+      {
+       "index": 1,
+       "type": "uncoded_chronic_condition",
+       "type_label": "Chronic condition managed but not billed",
+       "code": "K21.9",
+       "code_description": "Gastro-esophageal reflux disease without esophagitis",
+       "severity": "low",
+       "explanation": "GERD is chronic, medication managed, but not billed.",
+       "evidence": "Omeprazole 20 mg daily",
+       "grounding": "grounded",
+       "source": "model",
+       "span": [
+        562,
+        584
+       ],
+       "counted": true
+      }
+     ],
+     "confidence": 0.95,
+     "footer": {
+      "model": "qwen/qwen3.8-27b",
+      "prompt_version": "agent-v3a",
+      "tokens_in": 1471,
+      "tokens_out": 222,
+      "latency_s": 0.828,
+      "cost_usd": 0.0020648000000000003
+     }
+    }
+   },
+   "answer_key": {
+    "gold_em_level": "99214",
+    "gold_mdm": {
+     "problems": "low",
+     "data": "moderate",
+     "risk": "moderate"
+    },
+    "supported_icd10": [
+     {
+      "code": "N39.0",
+      "description": "Urinary tract infection, site not specified"
+     },
+     {
+      "code": "E11.9",
+      "description": "Type 2 diabetes mellitus without complications"
+     }
+    ],
+    "issues": [
+     {
+      "type": "em_level_too_high",
+      "type_label": "E/M level billed too high",
+      "code": null,
+      "code_description": null,
+      "billed": "99215",
+      "expected": "99214",
+      "description": "Billed 99215 but the documentation supports 99214 (MDM: problems low, data moderate, risk moderate)."
+     }
+    ],
+    "clean": false,
+    "scoring": {
+     "level_correct": false,
+     "verdict_correct": true,
+     "findings": [
+      "correct",
+      "false_positive"
+     ],
+     "missed": []
+    }
+   }
+  },
+  {
+   "note_id": "syn-0030",
+   "chief_complaint": "Cough",
+   "age": 57,
+   "sex": "male",
+   "chart": {
+    "note_id": "syn-0030",
+    "patient": {
+     "id": "SYN-0030",
+     "age": 57,
+     "sex": "male"
+    },
+    "note_text": "SYNTHETIC NOTE - NOT REAL PATIENT DATA\nPatient ID: SYN-0030    Age/Sex: 57 / male\nVisit: Established patient, office visit\n\nSUBJECTIVE\nChief complaint: Cough.\nHPI: 57-year-old male presents for cough. Has had a lingering cough with clear sputum for a week. Afebrile. No wheezing at home. Right knee arthritis pain is stable. Walks 20 minutes daily. No locking or giving way.\nPast medical history: Obstructive sleep apnea; Osteoarthritis, right knee.\nMedications: Acetaminophen 650 mg as needed; CPAP nightly.\nAllergies: Codeine (nausea).\nROS: Negative except as noted in the HPI.\n\nOBJECTIVE\nVitals: BP 119/76 | HR 70 | Temp 98.3 F | RR 15 | SpO2 98% on room air\nExam:\n  General: Well-appearing, in no acute distress.\n  Cardiovascular: Regular rate and rhythm, no murmurs.\n  Respiratory: Scattered rhonchi that clear with cough. No wheezes or crackles. Normal work of breathing.\n  Musculoskeletal: Right knee with mild crepitus, no effusion. Full range of motion.\n\nASSESSMENT AND PLAN\n1. Acute bronchitis, likely viral.\n   Plan: Supportive care, honey, and OTC dextromethorphan as needed. Antibiotics not indicated.\n2. Primary osteoarthritis of right knee, stable.\n   Plan: Continue OTC acetaminophen 650 mg up to three times daily as needed and quadriceps strengthening.\n\nFollow-up: Return in 3 months for routine follow-up.\n",
+    "claim": {
+     "em_level": "99213",
+     "icd10": [
+      {
+       "code": "J20.9",
+       "description": "Acute bronchitis, unspecified"
+      }
+     ]
+    }
+   },
+   "review": {
+    "available": true,
+    "review": {
+     "source": "saved",
+     "verdict": "flag",
+     "verdict_text": "Flag for review, 1 finding",
+     "em": {
+      "billed": "99213",
+      "agent": "99213",
+      "direction": "same"
+     },
+     "mdm": [
+      {
+       "element": "problems",
+       "rating": "low",
+       "meaning": "1 stable chronic illness, 1 acute uncomplicated illness, or 2+ minor problems"
+      },
+      {
+       "element": "data",
+       "rating": "straightforward",
+       "meaning": "minimal or none: 0-1 unique tests ordered or reviewed"
+      },
+      {
+       "element": "risk",
+       "rating": "low",
+       "meaning": "low risk, e.g. over-the-counter drugs"
+      }
+     ],
+     "recommended_icd10": [
+      {
+       "code": "J20.9",
+       "description": "Acute bronchitis, unspecified"
+      },
+      {
+       "code": "M17.11",
+       "description": "Unilateral primary osteoarthritis, right knee"
+      }
+     ],
+     "findings": [
+      {
+       "index": 0,
+       "type": "uncoded_chronic_condition",
+       "type_label": "Chronic condition managed but not billed",
+       "code": "M17.11",
+       "code_description": "Unilateral primary osteoarthritis, right knee",
+       "severity": "medium",
+       "explanation": "Stable osteoarthritis assessed and managed but not billed.",
+       "evidence": "Primary osteoarthritis of right knee, stable.",
+       "grounding": "grounded",
+       "source": "model",
+       "span": [
+        1118,
+        1163
+       ],
+       "counted": true
+      }
+     ],
+     "confidence": 0.95,
+     "footer": {
+      "model": "qwen/qwen3.8-27b",
+      "prompt_version": "agent-v3a",
+      "tokens_in": 1397,
+      "tokens_out": 209,
+      "latency_s": 1.796,
+      "cost_usd": 0.0019536
+     }
+    }
+   },
+   "answer_key": {
+    "gold_em_level": "99213",
+    "gold_mdm": {
+     "problems": "low",
+     "data": "straightforward",
+     "risk": "low"
+    },
+    "supported_icd10": [
+     {
+      "code": "J20.9",
+      "description": "Acute bronchitis, unspecified"
+     },
+     {
+      "code": "M17.11",
+      "description": "Unilateral primary osteoarthritis, right knee"
+     }
+    ],
+    "issues": [
+     {
+      "type": "uncoded_chronic_condition",
+      "type_label": "Chronic condition managed but not billed",
+      "code": "M17.11",
+      "code_description": "Unilateral primary osteoarthritis, right knee",
+      "billed": null,
+      "expected": null,
+      "description": "M17.11 (Unilateral primary osteoarthritis, right knee) is assessed and managed in the note but not billed."
+     }
+    ],
+    "clean": false,
+    "scoring": {
+     "level_correct": true,
+     "verdict_correct": true,
+     "findings": [
+      "correct"
+     ],
+     "missed": []
+    }
+   }
+  },
+  {
+   "note_id": "syn-0031",
+   "chief_complaint": "Follow-up of chronic conditions",
+   "age": 60,
+   "sex": "female",
+   "chart": {
+    "note_id": "syn-0031",
+    "patient": {
+     "id": "SYN-0031",
+     "age": 60,
+     "sex": "female"
+    },
+    "note_text": "SYNTHETIC NOTE - NOT REAL PATIENT DATA\nPatient ID: SYN-0031    Age/Sex: 60 / female\nVisit: Established patient, office visit\n\nSUBJECTIVE\nChief complaint: Follow-up of chronic conditions.\nHPI: 60-year-old female presents for follow-up of chronic conditions. Hypertension: home readings average 126/78. Taking lisinopril daily without side effects. Anxiety symptoms stable on sertraline. Using breathing exercises. GAD-7 today is 5. Cholesterol managed with atorvastatin. Tolerating well without myalgias.\nPast medical history: Generalized anxiety disorder; Hyperlipidemia; Hypertension.\nMedications: Atorvastatin 20 mg nightly; Lisinopril 10 mg daily; Sertraline 50 mg daily.\nAllergies: Codeine (nausea).\nROS: Negative except as noted in the HPI.\n\nOBJECTIVE\nVitals: BP 129/76 | HR 77 | Temp 98.3 F | RR 16 | SpO2 98% on room air\nExam:\n  General: Well-appearing, in no acute distress.\n  Cardiovascular: Regular rate and rhythm, no murmurs.\n  Respiratory: Clear to auscultation bilaterally, normal work of breathing.\n  Psychiatric: Calm, linear thought process, appropriate affect.\nData reviewed:\n  - Lipid panel reviewed: LDL 94 mg/dL, HDL 48 mg/dL, triglycerides 140 mg/dL.\n\nASSESSMENT AND PLAN\n1. Essential hypertension, well controlled.\n   Plan: Continue lisinopril 10 mg daily. Ordered basic metabolic panel.\n2. Generalized anxiety disorder, stable.\n   Plan: Continue sertraline 50 mg daily. Continue therapy as scheduled.\n3. Hyperlipidemia, at goal on statin.\n   Plan: Continue atorvastatin 20 mg nightly.\n\nFollow-up: Return in 3 months for routine follow-up.\n",
+    "claim": {
+     "em_level": "99214",
+     "icd10": [
+      {
+       "code": "I10",
+       "description": "Essential (primary) hypertension"
+      },
+      {
+       "code": "F41.1",
+       "description": "Generalized anxiety disorder"
+      },
+      {
+       "code": "E78.5",
+       "description": "Hyperlipidemia, unspecified"
+      }
+     ]
+    }
+   },
+   "review": {
+    "available": true,
+    "review": {
+     "source": "saved",
+     "verdict": "pass",
+     "verdict_text": "Looks correct",
+     "em": {
+      "billed": "99214",
+      "agent": "99214",
+      "direction": "same"
+     },
+     "mdm": [
+      {
+       "element": "problems",
+       "rating": "moderate",
+       "meaning": "2+ stable chronic illnesses, a worsening chronic illness, or an acute illness with systemic symptoms"
+      },
+      {
+       "element": "data",
+       "rating": "low",
+       "meaning": "limited: 2 unique tests ordered or reviewed"
+      },
+      {
+       "element": "risk",
+       "rating": "moderate",
+       "meaning": "moderate risk, e.g. prescription drug management"
+      }
+     ],
+     "recommended_icd10": [
+      {
+       "code": "I10",
+       "description": "Essential (primary) hypertension"
+      },
+      {
+       "code": "F41.1",
+       "description": "Generalized anxiety disorder"
+      },
+      {
+       "code": "E78.5",
+       "description": "Hyperlipidemia, unspecified"
+      }
+     ],
+     "findings": [],
+     "confidence": 0.95,
+     "footer": {
+      "model": "qwen/qwen3.8-27b",
+      "prompt_version": "agent-v3a",
+      "tokens_in": 1471,
+      "tokens_out": 86,
+      "latency_s": 0.5,
+      "cost_usd": 0.0015207999999999999
+     }
+    }
+   },
+   "answer_key": {
+    "gold_em_level": "99214",
+    "gold_mdm": {
+     "problems": "moderate",
+     "data": "low",
+     "risk": "moderate"
+    },
+    "supported_icd10": [
+     {
+      "code": "I10",
+      "description": "Essential (primary) hypertension"
+     },
+     {
+      "code": "F41.1",
+      "description": "Generalized anxiety disorder"
+     },
+     {
+      "code": "E78.5",
+      "description": "Hyperlipidemia, unspecified"
+     }
+    ],
+    "issues": [],
+    "clean": true,
+    "scoring": {
+     "level_correct": true,
+     "verdict_correct": true,
+     "findings": [],
+     "missed": []
+    }
+   }
+  },
+  {
+   "note_id": "syn-0032",
+   "chief_complaint": "Bug bite on the right forearm",
+   "age": 49,
+   "sex": "female",
+   "chart": {
+    "note_id": "syn-0032",
+    "patient": {
+     "id": "SYN-0032",
+     "age": 49,
+     "sex": "female"
+    },
+    "note_text": "SYNTHETIC NOTE - NOT REAL PATIENT DATA\nPatient ID: SYN-0032    Age/Sex: 49 / female\nVisit: Established patient, office visit\n\nSUBJECTIVE\nChief complaint: Bug bite on the right forearm.\nHPI: 49-year-old female presents for bug bite on the right forearm. Reports an insect bite on the right forearm from the weekend, itchy but not painful. No systemic symptoms.\nPast medical history: Gastroesophageal reflux disease; Hypothyroidism.\nMedications: Levothyroxine 75 mcg daily; Omeprazole 20 mg daily.\nAllergies: Sulfa drugs (rash).\nROS: Negative except as noted in the HPI.\n\nOBJECTIVE\nVitals: BP 115/77 | HR 82 | Temp 98.0 F | RR 15 | SpO2 98% on room air\nExam:\n  General: Well-appearing, in no acute distress.\n  Cardiovascular: Regular rate and rhythm, no murmurs.\n  Respiratory: Clear to auscultation bilaterally, normal work of breathing.\n  Skin: Small erythematous papule with central punctum on right forearm. No streaking, fluctuance, or warmth.\n\nASSESSMENT AND PLAN\n1. Insect bite, right forearm, without signs of infection.\n   Plan: Cool compresses and OTC cetirizine 10 mg daily as needed for itching. Return for spreading redness or fever.\n\nFollow-up: Return as needed if symptoms worsen or do not improve.\n",
+    "claim": {
+     "em_level": "99212",
+     "icd10": [
+      {
+       "code": "S50.861A",
+       "description": "Insect bite (nonvenomous) of right forearm, initial encounter"
+      },
+      {
+       "code": "E03.9",
+       "description": "Hypothyroidism, unspecified"
+      }
+     ]
+    }
+   },
+   "review": {
+    "available": true,
+    "review": {
+     "source": "saved",
+     "verdict": "flag",
+     "verdict_text": "Flag for review, 3 findings",
+     "em": {
+      "billed": "99212",
+      "agent": "99213",
+      "direction": "billed lower"
+     },
+     "mdm": [
+      {
+       "element": "problems",
+       "rating": "low",
+       "meaning": "1 stable chronic illness, 1 acute uncomplicated illness, or 2+ minor problems"
+      },
+      {
+       "element": "data",
+       "rating": "low",
+       "meaning": "limited: 2 unique tests ordered or reviewed"
+      },
+      {
+       "element": "risk",
+       "rating": "low",
+       "meaning": "low risk, e.g. over-the-counter drugs"
+      }
+     ],
+     "recommended_icd10": [
+      {
+       "code": "S50.861A",
+       "description": "Insect bite (nonvenomous) of right forearm, initial encounter"
+      },
+      {
+       "code": "E66.0",
+       "description": null
+      }
+     ],
+     "findings": [
+      {
+       "index": 0,
+       "type": "em_level_too_low",
+       "type_label": "E/M level billed too low",
+       "code": "99212",
+       "code_description": null,
+       "severity": "high",
+       "explanation": "MDM supports level 99213 based on low complexity problems.",
+       "evidence": "",
+       "grounding": "not_applicable",
+       "source": "model",
+       "span": null,
+       "counted": true
+      },
+      {
+       "index": 1,
+       "type": "unsupported_diagnosis",
+       "type_label": "Diagnosis not supported by the note",
+       "code": "E03.9",
+       "code_description": "Hypothyroidism, unspecified",
+       "severity": "medium",
+       "explanation": "Hypothyroidism in history but not assessed or treated at this visit.",
+       "evidence": "",
+       "grounding": "not_applicable",
+       "source": "model",
+       "span": null,
+       "counted": true
+      },
+      {
+       "index": 2,
+       "type": "uncoded_chronic_condition",
+       "type_label": "Chronic condition managed but not billed",
+       "code": "K21.9",
+       "code_description": "Gastro-esophageal reflux disease without esophagitis",
+       "severity": "medium",
+       "explanation": "GERD is chronic and medication management is implied but not billed.",
+       "evidence": "Omeprazole 20 mg daily",
+       "grounding": "grounded",
+       "source": "model",
+       "span": [
+        472,
+        494
+       ],
+       "counted": true
+      }
+     ],
+     "confidence": 0.95,
+     "footer": {
+      "model": "qwen/qwen3.8-27b",
+      "prompt_version": "agent-v3a",
+      "tokens_in": 1359,
+      "tokens_out": 295,
+      "latency_s": 1.032,
+      "cost_usd": 0.0022672
+     }
+    }
+   },
+   "answer_key": {
+    "gold_em_level": "99212",
+    "gold_mdm": {
+     "problems": "straightforward",
+     "data": "straightforward",
+     "risk": "low"
+    },
+    "supported_icd10": [
+     {
+      "code": "S50.861A",
+      "description": "Insect bite (nonvenomous) of right forearm, initial encounter"
+     }
+    ],
+    "issues": [
+     {
+      "type": "missing_required_element",
+      "type_label": "Billed condition has no assessment or plan",
+      "code": "E03.9",
+      "code_description": "Hypothyroidism, unspecified",
+      "billed": null,
+      "expected": null,
+      "description": "E03.9 (Hypothyroidism, unspecified) is billed but appears only in the history and medication list; the note has no assessment or plan for it."
+     }
+    ],
+    "clean": false,
+    "scoring": {
+     "level_correct": false,
+     "verdict_correct": true,
+     "findings": [
+      "false_positive",
+      "false_positive",
+      "false_positive"
+     ],
+     "missed": [
+      "Billed condition has no assessment or plan (E03.9)"
+     ]
+    }
+   }
+  },
+  {
+   "note_id": "syn-0034",
+   "chief_complaint": "Cold symptoms",
+   "age": 45,
+   "sex": "male",
+   "chart": {
+    "note_id": "syn-0034",
+    "patient": {
+     "id": "SYN-0034",
+     "age": 45,
+     "sex": "male"
+    },
+    "note_text": "SYNTHETIC NOTE - NOT REAL PATIENT DATA\nPatient ID: SYN-0034    Age/Sex: 45 / male\nVisit: Established patient, office visit\n\nSUBJECTIVE\nChief complaint: Cold symptoms.\nHPI: 45-year-old male presents for cold symptoms. Has had runny nose, sneezing, and scratchy throat for 3 days. No shortness of breath or high fevers.\nPast medical history: Hyperlipidemia.\nMedications: Atorvastatin 20 mg nightly.\nAllergies: Codeine (nausea).\nROS: Negative except as noted in the HPI.\n\nOBJECTIVE\nVitals: BP 115/69 | HR 75 | Temp 98.4 F | RR 17 | SpO2 97% on room air\nExam:\n  General: Well-appearing, in no acute distress.\n  HEENT: Mild nasal mucosal edema with clear rhinorrhea. Oropharynx mildly erythematous without exudate.\n  Cardiovascular: Regular rate and rhythm, no murmurs.\n  Respiratory: Clear to auscultation bilaterally, normal work of breathing.\n\nASSESSMENT AND PLAN\n1. Acute viral upper respiratory infection.\n   Plan: Supportive care with fluids and rest. OTC acetaminophen as needed. Return if symptoms persist beyond 10 days.\n\nFollow-up: Return as needed if symptoms worsen or do not improve.\n",
+    "claim": {
+     "em_level": "99212",
+     "icd10": [
+      {
+       "code": "J06.9",
+       "description": "Acute upper respiratory infection, unspecified"
+      },
+      {
+       "code": "N39.0",
+       "description": "Urinary tract infection, site not specified"
+      }
+     ]
+    }
+   },
+   "review": {
+    "available": false,
+    "reason": "The saved review predates a label correction for this chart (its claim changed), so it isn't shown."
+   },
+   "answer_key": {
+    "gold_em_level": "99212",
+    "gold_mdm": {
+     "problems": "straightforward",
+     "data": "straightforward",
+     "risk": "low"
+    },
+    "supported_icd10": [
+     {
+      "code": "J06.9",
+      "description": "Acute upper respiratory infection, unspecified"
+     }
+    ],
+    "issues": [
+     {
+      "type": "unsupported_diagnosis",
+      "type_label": "Diagnosis not supported by the note",
+      "code": "N39.0",
+      "code_description": "Urinary tract infection, site not specified",
+      "billed": null,
+      "expected": null,
+      "description": "N39.0 (Urinary tract infection, site not specified) is billed but the condition is not documented anywhere in the note."
+     }
+    ],
+    "clean": false
+   }
+  },
+  {
+   "note_id": "syn-0041",
+   "chief_complaint": "Follow-up of chronic conditions",
+   "age": 57,
+   "sex": "male",
+   "chart": {
+    "note_id": "syn-0041",
+    "patient": {
+     "id": "SYN-0041",
+     "age": 57,
+     "sex": "male"
+    },
+    "note_text": "SYNTHETIC NOTE - NOT REAL PATIENT DATA\nPatient ID: SYN-0041    Age/Sex: 57 / male\nVisit: Established patient, office visit\n\nSUBJECTIVE\nChief complaint: Follow-up of chronic conditions.\nHPI: 57-year-old male presents for follow-up of chronic conditions. Blood pressure well controlled per home log. No headaches, chest pain, or dizziness on lisinopril. Thyroid condition stable on levothyroxine. No palpitations, fatigue, or cold intolerance. Right knee arthritis pain is stable. Walks 20 minutes daily. No locking or giving way.\nPast medical history: Generalized anxiety disorder; Hypertension; Hypothyroidism; Osteoarthritis, right knee.\nMedications: Acetaminophen 650 mg as needed; Levothyroxine 75 mcg daily; Lisinopril 10 mg daily; Sertraline 50 mg daily.\nAllergies: No known drug allergies.\nROS: Negative except as noted in the HPI.\n\nOBJECTIVE\nVitals: BP 131/77 | HR 70 | Temp 98.3 F | RR 18 | SpO2 98% on room air\nExam:\n  General: Well-appearing, in no acute distress.\n  Neck: Thyroid not enlarged, no nodules.\n  Cardiovascular: Regular rate and rhythm, no murmurs.\n  Respiratory: Clear to auscultation bilaterally, normal work of breathing.\n  Musculoskeletal: Right knee with mild crepitus, no effusion. Full range of motion.\nData reviewed:\n  - TSH from two weeks ago reviewed: 2.1 mIU/L.\n\nASSESSMENT AND PLAN\n1. Hypertension, at goal.\n   Plan: Continue lisinopril 10 mg daily. Continue low-sodium diet.\n2. Hypothyroidism, euthyroid on replacement.\n   Plan: Continue levothyroxine 75 mcg daily.\n3. Primary osteoarthritis of right knee, stable.\n   Plan: Continue OTC acetaminophen 650 mg up to three times daily as needed and quadriceps strengthening.\n\nFollow-up: Return in 3 months for routine follow-up.\n",
+    "claim": {
+     "em_level": "99214",
+     "icd10": [
+      {
+       "code": "I10",
+       "description": "Essential (primary) hypertension"
+      },
+      {
+       "code": "E03.9",
+       "description": "Hypothyroidism, unspecified"
+      },
+      {
+       "code": "M17.11",
+       "description": "Unilateral primary osteoarthritis, right knee"
+      }
+     ]
+    }
+   },
+   "review": {
+    "available": true,
+    "review": {
+     "source": "saved",
+     "verdict": "flag",
+     "verdict_text": "Flag for review, 2 findings",
+     "em": {
+      "billed": "99214",
+      "agent": "99213",
+      "direction": "billed higher"
+     },
+     "mdm": [
+      {
+       "element": "problems",
+       "rating": "moderate",
+       "meaning": "2+ stable chronic illnesses, a worsening chronic illness, or an acute illness with systemic symptoms"
+      },
+      {
+       "element": "data",
+       "rating": "low",
+       "meaning": "limited: 2 unique tests ordered or reviewed"
+      },
+      {
+       "element": "risk",
+       "rating": "low",
+       "meaning": "low risk, e.g. over-the-counter drugs"
+      }
+     ],
+     "recommended_icd10": [
+      {
+       "code": "I10",
+       "description": "Essential (primary) hypertension"
+      },
+      {
+       "code": "E03.9",
+       "description": "Hypothyroidism, unspecified"
+      },
+      {
+       "code": "M17.11",
+       "description": "Unilateral primary osteoarthritis, right knee"
+      },
+      {
+       "code": "F41.9",
+       "description": "Anxiety disorder, unspecified"
+      }
+     ],
+     "findings": [
+      {
+       "index": 0,
+       "type": "em_level_too_high",
+       "type_label": "E/M level billed too high",
+       "code": "99214",
+       "code_description": null,
+       "severity": "high",
+       "explanation": "MDM moderate/low/low supports 99213; billed 99214.",
+       "evidence": "",
+       "grounding": "not_applicable",
+       "source": "derived",
+       "span": null,
+       "counted": true
+      },
+      {
+       "index": 1,
+       "type": "uncoded_chronic_condition",
+       "type_label": "Chronic condition managed but not billed",
+       "code": "F41.9",
+       "code_description": "Anxiety disorder, unspecified",
+       "severity": "medium",
+       "explanation": "Chronic anxiety disorder listed in PMH and managed with Sertraline but not billed.",
+       "evidence": "Generalized anxiety disorder; Hypertension; Hypothyroidism; Osteoarthritis, right knee.",
+       "grounding": "grounded",
+       "source": "model",
+       "span": [
+        551,
+        638
+       ],
+       "counted": true
+      }
+     ],
+     "confidence": 0.95,
+     "footer": {
+      "model": "qwen/qwen3.8-27b",
+      "prompt_version": "agent-v3a",
+      "tokens_in": 1515,
+      "tokens_out": 373,
+      "latency_s": 1.407,
+      "cost_usd": 0.002704
+     }
+    }
+   },
+   "answer_key": {
+    "gold_em_level": "99214",
+    "gold_mdm": {
+     "problems": "moderate",
+     "data": "straightforward",
+     "risk": "moderate"
+    },
+    "supported_icd10": [
+     {
+      "code": "I10",
+      "description": "Essential (primary) hypertension"
+     },
+     {
+      "code": "E03.9",
+      "description": "Hypothyroidism, unspecified"
+     },
+     {
+      "code": "M17.11",
+      "description": "Unilateral primary osteoarthritis, right knee"
+     }
+    ],
+    "issues": [],
+    "clean": true,
+    "scoring": {
+     "level_correct": false,
+     "verdict_correct": false,
+     "findings": [
+      "false_positive",
+      "false_positive"
+     ],
+     "missed": []
+    }
+   }
+  },
+  {
+   "note_id": "syn-0043",
+   "chief_complaint": "Follow-up of chronic conditions",
+   "age": 44,
+   "sex": "male",
+   "chart": {
+    "note_id": "syn-0043",
+    "patient": {
+     "id": "SYN-0043",
+     "age": 44,
+     "sex": "male"
+    },
+    "note_text": "SYNTHETIC NOTE - NOT REAL PATIENT DATA\nPatient ID: SYN-0043    Age/Sex: 44 / male\nVisit: Established patient, office visit\n\nSUBJECTIVE\nChief complaint: Follow-up of chronic conditions.\nHPI: 44-year-old male presents for follow-up of chronic conditions. Hypertension: home readings average 126/78. Taking lisinopril daily without side effects. Generalized anxiety: feels well controlled on sertraline. GAD-7 today is 4. Sleeping well. Type 2 diabetes: checks fasting sugars, mostly 110-130. No hypoglycemia. Taking metformin consistently.\nPast medical history: Generalized anxiety disorder; Hyperlipidemia; Hypertension; Osteoarthritis, right knee; Type 2 diabetes mellitus.\nMedications: Acetaminophen 650 mg as needed; Atorvastatin 20 mg nightly; Lisinopril 10 mg daily; Metformin 1000 mg twice daily; Sertraline 50 mg daily.\nAllergies: No known drug allergies.\nROS: Negative except as noted in the HPI.\n\nOBJECTIVE\nVitals: BP 125/77 | HR 66 | Temp 98.4 F | RR 16 | SpO2 99% on room air\nExam:\n  General: Well-appearing, in no acute distress.\n  Cardiovascular: Regular rate and rhythm, no murmurs.\n  Respiratory: Clear to auscultation bilaterally, normal work of breathing.\n  Extremities: Monofilament sensation intact bilaterally. No foot ulcers.\n  Psychiatric: Calm, linear thought process, appropriate affect.\nData reviewed:\n  - Hemoglobin A1c from last month reviewed: 6.8%.\n\nASSESSMENT AND PLAN\n1. Hypertension, at goal.\n   Plan: Continue lisinopril 10 mg daily. Continue low-sodium diet.\n2. Generalized anxiety disorder, stable.\n   Plan: Continue sertraline 50 mg daily. Continue therapy as scheduled.\n3. Type 2 diabetes mellitus, controlled, without complications.\n   Plan: Continue metformin 1000 mg twice daily. Repeat A1c in 3 months.\n\nFollow-up: Return in 3 months for routine follow-up.\n",
+    "claim": {
+     "em_level": "99214",
+     "icd10": [
+      {
+       "code": "I10",
+       "description": "Essential (primary) hypertension"
+      },
+      {
+       "code": "E11.9",
+       "description": "Type 2 diabetes mellitus without complications"
+      }
+     ]
+    }
+   },
+   "review": {
+    "available": true,
+    "review": {
+     "source": "saved",
+     "verdict": "flag",
+     "verdict_text": "Flag for review, 2 findings",
+     "em": {
+      "billed": "99214",
+      "agent": "99214",
+      "direction": "same"
+     },
+     "mdm": [
+      {
+       "element": "problems",
+       "rating": "moderate",
+       "meaning": "2+ stable chronic illnesses, a worsening chronic illness, or an acute illness with systemic symptoms"
+      },
+      {
+       "element": "data",
+       "rating": "low",
+       "meaning": "limited: 2 unique tests ordered or reviewed"
+      },
+      {
+       "element": "risk",
+       "rating": "moderate",
+       "meaning": "moderate risk, e.g. prescription drug management"
+      }
+     ],
+     "recommended_icd10": [
+      {
+       "code": "I10",
+       "description": "Essential (primary) hypertension"
+      },
+      {
+       "code": "F41.1",
+       "description": "Generalized anxiety disorder"
+      },
+      {
+       "code": "I25.10",
+       "description": "Atherosclerotic heart disease of native coronary artery without angina"
+      },
+      {
+       "code": "E11.9",
+       "description": "Type 2 diabetes mellitus without complications"
+      }
+     ],
+     "findings": [
+      {
+       "index": 0,
+       "type": "uncoded_chronic_condition",
+       "type_label": "Chronic condition managed but not billed",
+       "code": "F41.1",
+       "code_description": "Generalized anxiety disorder",
+       "severity": "medium",
+       "explanation": "Generalized anxiety disorder assessed but not billed.",
+       "evidence": "Generalized anxiety disorder, stable.",
+       "grounding": "grounded",
+       "source": "model",
+       "span": [
+        1495,
+        1532
+       ],
+       "counted": true
+      },
+      {
+       "index": 1,
+       "type": "uncoded_chronic_condition",
+       "type_label": "Chronic condition managed but not billed",
+       "code": "I25.10",
+       "code_description": "Atherosclerotic heart disease of native coronary artery without angina",
+       "severity": "medium",
+       "explanation": "Hyperlipidemia managed but not billed.",
+       "evidence": "Atorvastatin 20 mg nightly",
+       "grounding": "grounded",
+       "source": "model",
+       "span": [
+        719,
+        745
+       ],
+       "counted": true
+      }
+     ],
+     "confidence": 0.95,
+     "footer": {
+      "model": "qwen/qwen3.8-27b",
+      "prompt_version": "agent-v3a",
+      "tokens_in": 1537,
+      "tokens_out": 276,
+      "latency_s": 1.578,
+      "cost_usd": 0.0023336000000000003
+     }
+    }
+   },
+   "answer_key": {
+    "gold_em_level": "99214",
+    "gold_mdm": {
+     "problems": "moderate",
+     "data": "straightforward",
+     "risk": "moderate"
+    },
+    "supported_icd10": [
+     {
+      "code": "I10",
+      "description": "Essential (primary) hypertension"
+     },
+     {
+      "code": "F41.1",
+      "description": "Generalized anxiety disorder"
+     },
+     {
+      "code": "E11.9",
+      "description": "Type 2 diabetes mellitus without complications"
+     }
+    ],
+    "issues": [
+     {
+      "type": "uncoded_chronic_condition",
+      "type_label": "Chronic condition managed but not billed",
+      "code": "F41.1",
+      "code_description": "Generalized anxiety disorder",
+      "billed": null,
+      "expected": null,
+      "description": "F41.1 (Generalized anxiety disorder) is assessed and managed in the note but not billed."
+     }
+    ],
+    "clean": false,
+    "scoring": {
+     "level_correct": true,
+     "verdict_correct": true,
+     "findings": [
+      "correct",
+      "false_positive"
+     ],
+     "missed": []
+    }
+   }
+  },
+  {
+   "note_id": "syn-0044",
+   "chief_complaint": "Right ankle injury",
+   "age": 48,
+   "sex": "male",
+   "chart": {
+    "note_id": "syn-0044",
+    "patient": {
+     "id": "SYN-0044",
+     "age": 48,
+     "sex": "male"
+    },
+    "note_text": "SYNTHETIC NOTE - NOT REAL PATIENT DATA\nPatient ID: SYN-0044    Age/Sex: 48 / male\nVisit: Established patient, office visit\n\nSUBJECTIVE\nChief complaint: Right ankle injury.\nHPI: 48-year-old male presents for right ankle injury. Rolled the right ankle stepping off a curb yesterday. Able to bear weight with pain. No numbness.\nPast medical history: None reported.\nMedications: None.\nAllergies: Codeine (nausea).\nROS: Negative except as noted in the HPI.\n\nOBJECTIVE\nVitals: BP 118/68 | HR 83 | Temp 98.8 F | RR 17 | SpO2 97% on room air\nExam:\n  General: Well-appearing, in no acute distress.\n  Cardiovascular: Regular rate and rhythm, no murmurs.\n  Respiratory: Clear to auscultation bilaterally, normal work of breathing.\n  Musculoskeletal: Mild swelling and tenderness over right lateral ankle ligaments. No bony tenderness at malleoli. Neurovascularly intact.\n\nASSESSMENT AND PLAN\n1. Lateral ankle sprain, right.\n   Plan: Rest, ice, compression, elevation. Ankle brace. OTC ibuprofen 400 mg every 6 hours as needed.\n\nFollow-up: Return as needed if symptoms worsen or do not improve.\n",
+    "claim": {
+     "em_level": "99213",
+     "icd10": [
+      {
+       "code": "S93.401A",
+       "description": "Sprain of unspecified ligament of right ankle, initial encounter"
+      }
+     ]
+    }
+   },
+   "review": {
+    "available": true,
+    "review": {
+     "source": "saved",
+     "verdict": "pass",
+     "verdict_text": "Looks correct",
+     "em": {
+      "billed": "99213",
+      "agent": "99213",
+      "direction": "same"
+     },
+     "mdm": [
+      {
+       "element": "problems",
+       "rating": "low",
+       "meaning": "1 stable chronic illness, 1 acute uncomplicated illness, or 2+ minor problems"
+      },
+      {
+       "element": "data",
+       "rating": "low",
+       "meaning": "limited: 2 unique tests ordered or reviewed"
+      },
+      {
+       "element": "risk",
+       "rating": "low",
+       "meaning": "low risk, e.g. over-the-counter drugs"
+      }
+     ],
+     "recommended_icd10": [
+      {
+       "code": "S93.401A",
+       "description": "Sprain of unspecified ligament of right ankle, initial encounter"
+      }
+     ],
+     "findings": [],
+     "confidence": 1.0,
+     "footer": {
+      "model": "qwen/qwen3.8-27b",
+      "prompt_version": "agent-v3a",
+      "tokens_in": 1318,
+      "tokens_out": 74,
+      "latency_s": 0.859,
+      "cost_usd": 0.0013504
+     }
+    }
+   },
+   "answer_key": {
+    "gold_em_level": "99213",
+    "gold_mdm": {
+     "problems": "low",
+     "data": "straightforward",
+     "risk": "low"
+    },
+    "supported_icd10": [
+     {
+      "code": "S93.401A",
+      "description": "Sprain of unspecified ligament of right ankle, initial encounter"
+     }
+    ],
+    "issues": [],
+    "clean": true,
+    "scoring": {
+     "level_correct": true,
+     "verdict_correct": true,
+     "findings": [],
+     "missed": []
+    }
+   }
+  },
+  {
+   "note_id": "syn-0045",
+   "chief_complaint": "High blood pressure readings",
+   "age": 48,
+   "sex": "female",
+   "chart": {
+    "note_id": "syn-0045",
+    "patient": {
+     "id": "SYN-0045",
+     "age": 48,
+     "sex": "female"
+    },
+    "note_text": "SYNTHETIC NOTE - NOT REAL PATIENT DATA\nPatient ID: SYN-0045    Age/Sex: 48 / female\nVisit: Established patient, office visit\n\nSUBJECTIVE\nChief complaint: High blood pressure readings.\nHPI: 48-year-old female presents for high blood pressure readings. Blood pressure has been running above goal at home, mostly 150s/90s, on lisinopril. Asymptomatic. Anxiety symptoms stable on sertraline. Using breathing exercises. GAD-7 today is 5.\nPast medical history: Generalized anxiety disorder; Hypertension; Osteoporosis.\nMedications: Alendronate 70 mg weekly; Lisinopril 10 mg daily; Sertraline 50 mg daily.\nAllergies: Codeine (nausea).\nROS: Negative except as noted in the HPI.\n\nOBJECTIVE\nVitals: BP 154/95 | HR 88 | Temp 98.1 F | RR 18 | SpO2 98% on room air\nExam:\n  General: Well-appearing, in no acute distress.\n  Cardiovascular: Regular rate and rhythm, no murmurs.\n  Respiratory: Clear to auscultation bilaterally, normal work of breathing.\n  Psychiatric: Calm, linear thought process, appropriate affect.\n\nASSESSMENT AND PLAN\n1. Hypertension, above goal on current therapy.\n   Plan: Add amlodipine 5 mg daily to lisinopril 10 mg. Recheck in 4 weeks.\n2. Generalized anxiety disorder, stable.\n   Plan: Continue sertraline 50 mg daily. Continue therapy as scheduled.\n\nFollow-up: Return in 2 to 4 weeks, sooner if worsening.\n",
+    "claim": {
+     "em_level": "99214",
+     "icd10": [
+      {
+       "code": "I10",
+       "description": "Essential (primary) hypertension"
+      }
+     ]
+    }
+   },
+   "review": {
+    "available": true,
+    "review": {
+     "source": "saved",
+     "verdict": "flag",
+     "verdict_text": "Flag for review, 2 findings",
+     "em": {
+      "billed": "99214",
+      "agent": "99214",
+      "direction": "same"
+     },
+     "mdm": [
+      {
+       "element": "problems",
+       "rating": "moderate",
+       "meaning": "2+ stable chronic illnesses, a worsening chronic illness, or an acute illness with systemic symptoms"
+      },
+      {
+       "element": "data",
+       "rating": "low",
+       "meaning": "limited: 2 unique tests ordered or reviewed"
+      },
+      {
+       "element": "risk",
+       "rating": "moderate",
+       "meaning": "moderate risk, e.g. prescription drug management"
+      }
+     ],
+     "recommended_icd10": [
+      {
+       "code": "I10",
+       "description": "Essential (primary) hypertension"
+      },
+      {
+       "code": "F41.1",
+       "description": "Generalized anxiety disorder"
+      },
+      {
+       "code": "M81.9",
+       "description": null
+      }
+     ],
+     "findings": [
+      {
+       "index": 0,
+       "type": "uncoded_chronic_condition",
+       "type_label": "Chronic condition managed but not billed",
+       "code": "F41.1",
+       "code_description": "Generalized anxiety disorder",
+       "severity": "medium",
+       "explanation": "GAD assessed and managed but not billed",
+       "evidence": "Generalized anxiety disorder, stable",
+       "grounding": "grounded",
+       "source": "model",
+       "span": [
+        1152,
+        1188
+       ],
+       "counted": true
+      },
+      {
+       "index": 1,
+       "type": "uncoded_chronic_condition",
+       "type_label": "Chronic condition managed but not billed",
+       "code": "M81.9",
+       "code_description": null,
+       "severity": "medium",
+       "explanation": "Osteoporosis assessed/managed but not billed",
+       "evidence": "Alendronate 70 mg weekly",
+       "grounding": "grounded",
+       "source": "model",
+       "span": [
+        526,
+        550
+       ],
+       "counted": true
+      }
+     ],
+     "confidence": 0.95,
+     "footer": {
+      "model": "qwen/qwen3.8-27b",
+      "prompt_version": "agent-v3a",
+      "tokens_in": 1396,
+      "tokens_out": 269,
+      "latency_s": 0.985,
+      "cost_usd": 0.0021928000000000004
+     }
+    }
+   },
+   "answer_key": {
+    "gold_em_level": "99214",
+    "gold_mdm": {
+     "problems": "moderate",
+     "data": "straightforward",
+     "risk": "moderate"
+    },
+    "supported_icd10": [
+     {
+      "code": "I10",
+      "description": "Essential (primary) hypertension"
+     },
+     {
+      "code": "F41.1",
+      "description": "Generalized anxiety disorder"
+     }
+    ],
+    "issues": [
+     {
+      "type": "uncoded_chronic_condition",
+      "type_label": "Chronic condition managed but not billed",
+      "code": "F41.1",
+      "code_description": "Generalized anxiety disorder",
+      "billed": null,
+      "expected": null,
+      "description": "F41.1 (Generalized anxiety disorder) is assessed and managed in the note but not billed."
+     }
+    ],
+    "clean": false,
+    "scoring": {
+     "level_correct": true,
+     "verdict_correct": true,
+     "findings": [
+      "correct",
+      "false_positive"
+     ],
+     "missed": []
+    }
+   }
+  },
+  {
+   "note_id": "syn-0046",
+   "chief_complaint": "Fever and body aches",
+   "age": 82,
+   "sex": "female",
+   "chart": {
+    "note_id": "syn-0046",
+    "patient": {
+     "id": "SYN-0046",
+     "age": 82,
+     "sex": "female"
+    },
+    "note_text": "SYNTHETIC NOTE - NOT REAL PATIENT DATA\nPatient ID: SYN-0046    Age/Sex: 82 / female\nVisit: Established patient, office visit\n\nSUBJECTIVE\nChief complaint: Fever and body aches.\nHPI: 82-year-old female presents for fever and body aches. Reports high fevers, body aches, and cough starting 36 hours ago. Several coworkers have been sick. Right knee osteoarthritis: stiffness in the morning, manageable with acetaminophen and walking.\nPast medical history: Hyperlipidemia; Irritable bowel syndrome; Osteoarthritis, right knee.\nMedications: Acetaminophen 650 mg as needed; Atorvastatin 20 mg nightly; Dicyclomine 10 mg as needed.\nAllergies: No known drug allergies.\nROS: Negative except as noted in the HPI.\n\nOBJECTIVE\nVitals: BP 119/75 | HR 103 | Temp 101.8 F | RR 14 | SpO2 98% on room air\nExam:\n  General: Appears fatigued, mildly ill.\n  HEENT: Mild pharyngeal erythema. No exudate.\n  Cardiovascular: Regular rate and rhythm, no murmurs.\n  Respiratory: Clear to auscultation bilaterally, normal work of breathing.\n  Musculoskeletal: Right knee with mild crepitus, no effusion. Full range of motion.\n\nASSESSMENT AND PLAN\n1. Influenza with systemic symptoms.\n   Plan: Start oseltamivir 75 mg twice daily for 5 days. Fluids, rest, acetaminophen for fever. Rapid influenza A/B test ordered in clinic: positive for influenza A.\n2. Primary osteoarthritis of right knee, stable.\n   Plan: Continue OTC acetaminophen 650 mg up to three times daily as needed and quadriceps strengthening.\n\nFollow-up: Return in 2 to 4 weeks, sooner if worsening.\n",
+    "claim": {
+     "em_level": "99214",
+     "icd10": [
+      {
+       "code": "J11.1",
+       "description": "Influenza due to unidentified influenza virus with other respiratory manifestations"
+      }
+     ]
+    }
+   },
+   "review": {
+    "available": true,
+    "review": {
+     "source": "saved",
+     "verdict": "flag",
+     "verdict_text": "Flag for review, 2 findings",
+     "em": {
+      "billed": "99214",
+      "agent": "99213",
+      "direction": "billed higher"
+     },
+     "mdm": [
+      {
+       "element": "problems",
+       "rating": "low",
+       "meaning": "1 stable chronic illness, 1 acute uncomplicated illness, or 2+ minor problems"
+      },
+      {
+       "element": "data",
+       "rating": "low",
+       "meaning": "limited: 2 unique tests ordered or reviewed"
+      },
+      {
+       "element": "risk",
+       "rating": "moderate",
+       "meaning": "moderate risk, e.g. prescription drug management"
+      }
+     ],
+     "recommended_icd10": [
+      {
+       "code": "J11.1",
+       "description": "Influenza due to unidentified influenza virus with other respiratory manifestations"
+      },
+      {
+       "code": "M17.11",
+       "description": "Unilateral primary osteoarthritis, right knee"
+      }
+     ],
+     "findings": [
+      {
+       "index": 0,
+       "type": "em_level_too_high",
+       "type_label": "E/M level billed too high",
+       "code": "99214",
+       "code_description": null,
+       "severity": "high",
+       "explanation": "MDM supports 99213 (low risk/data/problems).",
+       "evidence": "",
+       "grounding": "not_applicable",
+       "source": "model",
+       "span": null,
+       "counted": true
+      },
+      {
+       "index": 1,
+       "type": "uncoded_chronic_condition",
+       "type_label": "Chronic condition managed but not billed",
+       "code": "M17.11",
+       "code_description": "Unilateral primary osteoarthritis, right knee",
+       "severity": "medium",
+       "explanation": "Chronic OA assessed and managed but not billed.",
+       "evidence": "Primary osteoarthritis of right knee, stable.",
+       "grounding": "grounded",
+       "source": "model",
+       "span": [
+        1324,
+        1369
+       ],
+       "counted": true
+      }
+     ],
+     "confidence": 0.95,
+     "footer": {
+      "model": "qwen/qwen3.8-27b",
+      "prompt_version": "agent-v3a",
+      "tokens_in": 1451,
+      "tokens_out": 241,
+      "latency_s": 1.078,
+      "cost_usd": 0.0021248
+     }
+    }
+   },
+   "answer_key": {
+    "gold_em_level": "99214",
+    "gold_mdm": {
+     "problems": "moderate",
+     "data": "straightforward",
+     "risk": "moderate"
+    },
+    "supported_icd10": [
+     {
+      "code": "J11.1",
+      "description": "Influenza due to unidentified influenza virus with other respiratory manifestations"
+     },
+     {
+      "code": "M17.11",
+      "description": "Unilateral primary osteoarthritis, right knee"
+     }
+    ],
+    "issues": [
+     {
+      "type": "uncoded_chronic_condition",
+      "type_label": "Chronic condition managed but not billed",
+      "code": "M17.11",
+      "code_description": "Unilateral primary osteoarthritis, right knee",
+      "billed": null,
+      "expected": null,
+      "description": "M17.11 (Unilateral primary osteoarthritis, right knee) is assessed and managed in the note but not billed."
+     }
+    ],
+    "clean": false,
+    "scoring": {
+     "level_correct": false,
+     "verdict_correct": true,
+     "findings": [
+      "false_positive",
+      "correct"
+     ],
+     "missed": []
+    }
+   }
+  },
+  {
+   "note_id": "syn-0047",
+   "chief_complaint": "Sore throat",
+   "age": 60,
+   "sex": "male",
+   "chart": {
+    "note_id": "syn-0047",
+    "patient": {
+     "id": "SYN-0047",
+     "age": 60,
+     "sex": "male"
+    },
+    "note_text": "SYNTHETIC NOTE - NOT REAL PATIENT DATA\nPatient ID: SYN-0047    Age/Sex: 60 / male\nVisit: Established patient, office visit\n\nSUBJECTIVE\nChief complaint: Sore throat.\nHPI: 60-year-old male presents for sore throat. Has had a painful throat since yesterday. Tolerating liquids. No drooling or voice change.\nPast medical history: Osteoarthritis, right knee.\nMedications: Acetaminophen 650 mg as needed.\nAllergies: No known drug allergies.\nROS: Negative except as noted in the HPI.\n\nOBJECTIVE\nVitals: BP 122/69 | HR 82 | Temp 98.0 F | RR 17 | SpO2 98% on room air\nExam:\n  General: Well-appearing, in no acute distress.\n  HEENT: Pharynx erythematous without tonsillar exudate. No uvular deviation. Small, nontender anterior cervical nodes.\n  Cardiovascular: Regular rate and rhythm, no murmurs.\n  Respiratory: Clear to auscultation bilaterally, normal work of breathing.\n\nASSESSMENT AND PLAN\n1. Acute pharyngitis, likely viral.\n   Plan: Warm salt water gargles and OTC ibuprofen as needed. No antibiotics indicated. Rapid strep antigen test ordered in clinic: negative.\n\nFollow-up: Return as needed if symptoms worsen or do not improve.\n",
+    "claim": {
+     "em_level": "99213",
+     "icd10": [
+      {
+       "code": "J02.9",
+       "description": "Acute pharyngitis, unspecified"
+      }
+     ]
+    }
+   },
+   "review": {
+    "available": true,
+    "review": {
+     "source": "saved",
+     "verdict": "pass",
+     "verdict_text": "Looks correct",
+     "em": {
+      "billed": "99213",
+      "agent": "99213",
+      "direction": "same"
+     },
+     "mdm": [
+      {
+       "element": "problems",
+       "rating": "low",
+       "meaning": "1 stable chronic illness, 1 acute uncomplicated illness, or 2+ minor problems"
+      },
+      {
+       "element": "data",
+       "rating": "low",
+       "meaning": "limited: 2 unique tests ordered or reviewed"
+      },
+      {
+       "element": "risk",
+       "rating": "low",
+       "meaning": "low risk, e.g. over-the-counter drugs"
+      }
+     ],
+     "recommended_icd10": [
+      {
+       "code": "J02.9",
+       "description": "Acute pharyngitis, unspecified"
+      }
+     ],
+     "findings": [],
+     "confidence": 1.0,
+     "footer": {
+      "model": "qwen/qwen3.8-27b",
+      "prompt_version": "agent-v3a",
+      "tokens_in": 1328,
+      "tokens_out": 72,
+      "latency_s": 0.516,
+      "cost_usd": 0.0013504
+     }
+    }
+   },
+   "answer_key": {
+    "gold_em_level": "99213",
+    "gold_mdm": {
+     "problems": "low",
+     "data": "straightforward",
+     "risk": "low"
+    },
+    "supported_icd10": [
+     {
+      "code": "J02.9",
+      "description": "Acute pharyngitis, unspecified"
+     }
+    ],
+    "issues": [],
+    "clean": true,
+    "scoring": {
+     "level_correct": true,
+     "verdict_correct": true,
+     "findings": [],
+     "missed": []
+    }
+   }
+  },
+  {
+   "note_id": "syn-0048",
+   "chief_complaint": "High blood pressure readings",
+   "age": 48,
+   "sex": "female",
+   "chart": {
+    "note_id": "syn-0048",
+    "patient": {
+     "id": "SYN-0048",
+     "age": 48,
+     "sex": "female"
+    },
+    "note_text": "SYNTHETIC NOTE - NOT REAL PATIENT DATA\nPatient ID: SYN-0048    Age/Sex: 48 / female\nVisit: Established patient, office visit\n\nSUBJECTIVE\nChief complaint: High blood pressure readings.\nHPI: 48-year-old female presents for high blood pressure readings. Hypertension: home readings averaging 152/96 over the past month despite taking lisinopril daily. No chest pain or vision changes. Reflux symptoms rare on daily omeprazole. Denies trouble swallowing.\nPast medical history: Gastroesophageal reflux disease; Hypertension; Obstructive sleep apnea; Osteoarthritis, right knee.\nMedications: Acetaminophen 650 mg as needed; CPAP nightly; Lisinopril 10 mg daily; Omeprazole 20 mg daily.\nAllergies: Codeine (nausea).\nROS: Negative except as noted in the HPI.\n\nOBJECTIVE\nVitals: BP 148/97 | HR 77 | Temp 98.8 F | RR 15 | SpO2 97% on room air\nExam:\n  General: Well-appearing, in no acute distress.\n  Cardiovascular: Regular rate and rhythm, no murmurs.\n  Respiratory: Clear to auscultation bilaterally, normal work of breathing.\n\nASSESSMENT AND PLAN\n1. Hypertension, above goal on current therapy.\n   Plan: Increase lisinopril to 20 mg daily. Recheck blood pressure in 4 weeks. Ordered basic metabolic panel.\n2. Gastroesophageal reflux disease, controlled.\n   Plan: Continue omeprazole 20 mg daily before breakfast. Avoid late meals.\n\nFollow-up: Return in 2 to 4 weeks, sooner if worsening.\n",
+    "claim": {
+     "em_level": "99215",
+     "icd10": [
+      {
+       "code": "I10",
+       "description": "Essential (primary) hypertension"
+      },
+      {
+       "code": "K21.9",
+       "description": "Gastro-esophageal reflux disease without esophagitis"
+      }
+     ]
+    }
+   },
+   "review": {
+    "available": true,
+    "review": {
+     "source": "saved",
+     "verdict": "flag",
+     "verdict_text": "Flag for review, 2 findings",
+     "em": {
+      "billed": "99215",
+      "agent": "99213",
+      "direction": "billed higher"
+     },
+     "mdm": [
+      {
+       "element": "problems",
+       "rating": "low",
+       "meaning": "1 stable chronic illness, 1 acute uncomplicated illness, or 2+ minor problems"
+      },
+      {
+       "element": "data",
+       "rating": "low",
+       "meaning": "limited: 2 unique tests ordered or reviewed"
+      },
+      {
+       "element": "risk",
+       "rating": "moderate",
+       "meaning": "moderate risk, e.g. prescription drug management"
+      }
+     ],
+     "recommended_icd10": [
+      {
+       "code": "I10",
+       "description": "Essential (primary) hypertension"
+      },
+      {
+       "code": "K21.9",
+       "description": "Gastro-esophageal reflux disease without esophagitis"
+      }
+     ],
+     "findings": [
+      {
+       "index": 0,
+       "type": "em_level_too_high",
+       "type_label": "E/M level billed too high",
+       "code": "99215",
+       "code_description": null,
+       "severity": "high",
+       "explanation": "MDM supports 99213, not 99215.",
+       "evidence": "",
+       "grounding": "not_applicable",
+       "source": "model",
+       "span": null,
+       "counted": true
+      },
+      {
+       "index": 1,
+       "type": "uncoded_chronic_condition",
+       "type_label": "Chronic condition managed but not billed",
+       "code": "G47.33",
+       "code_description": "Obstructive sleep apnea (adult) (pediatric)",
+       "severity": "low",
+       "explanation": "OSA is chronic and listed in PMH/Meds.",
+       "evidence": "Obstructive sleep apnea",
+       "grounding": "grounded",
+       "source": "model",
+       "span": [
+        520,
+        543
+       ],
+       "counted": true
+      }
+     ],
+     "confidence": 0.95,
+     "footer": {
+      "model": "qwen/qwen3.8-27b",
+      "prompt_version": "agent-v3a",
+      "tokens_in": 1406,
+      "tokens_out": 202,
+      "latency_s": 1.109,
+      "cost_usd": 0.0019328
+     }
+    }
+   },
+   "answer_key": {
+    "gold_em_level": "99214",
+    "gold_mdm": {
+     "problems": "moderate",
+     "data": "straightforward",
+     "risk": "moderate"
+    },
+    "supported_icd10": [
+     {
+      "code": "I10",
+      "description": "Essential (primary) hypertension"
+     },
+     {
+      "code": "K21.9",
+      "description": "Gastro-esophageal reflux disease without esophagitis"
+     }
+    ],
+    "issues": [
+     {
+      "type": "em_level_too_high",
+      "type_label": "E/M level billed too high",
+      "code": null,
+      "code_description": null,
+      "billed": "99215",
+      "expected": "99214",
+      "description": "Billed 99215 but the documentation supports 99214 (MDM: problems moderate, data straightforward, risk moderate)."
+     }
+    ],
+    "clean": false,
+    "scoring": {
+     "level_correct": false,
+     "verdict_correct": true,
+     "findings": [
+      "correct",
+      "false_positive"
+     ],
+     "missed": []
+    }
+   }
+  },
+  {
+   "note_id": "syn-0050",
+   "chief_complaint": "Cholesterol follow-up",
+   "age": 65,
+   "sex": "female",
+   "chart": {
+    "note_id": "syn-0050",
+    "patient": {
+     "id": "SYN-0050",
+     "age": 65,
+     "sex": "female"
+    },
+    "note_text": "SYNTHETIC NOTE - NOT REAL PATIENT DATA\nPatient ID: SYN-0050    Age/Sex: 65 / female\nVisit: Established patient, office visit\n\nSUBJECTIVE\nChief complaint: Cholesterol follow-up.\nHPI: 65-year-old female presents for cholesterol follow-up. Cholesterol managed with atorvastatin. Tolerating well without myalgias.\nPast medical history: Generalized anxiety disorder; Hyperlipidemia; Hypertension.\nMedications: Atorvastatin 20 mg nightly; Lisinopril 10 mg daily; Sertraline 50 mg daily.\nAllergies: Codeine (nausea).\nROS: Negative except as noted in the HPI.\n\nOBJECTIVE\nVitals: BP 122/72 | HR 71 | Temp 98.9 F | RR 15 | SpO2 99% on room air\nExam:\n  General: Well-appearing, in no acute distress.\n  Cardiovascular: Regular rate and rhythm, no murmurs.\n  Respiratory: Clear to auscultation bilaterally, normal work of breathing.\nData reviewed:\n  - Lipid panel reviewed: LDL 94 mg/dL, HDL 48 mg/dL, triglycerides 140 mg/dL.\n\nASSESSMENT AND PLAN\n1. Hyperlipidemia, at goal on statin.\n   Plan: Continue atorvastatin 20 mg nightly.\n\nFollow-up: Return in 3 months for routine follow-up.\n",
+    "claim": {
+     "em_level": "99213",
+     "icd10": [
+      {
+       "code": "E78.5",
+       "description": "Hyperlipidemia, unspecified"
+      },
+      {
+       "code": "I10",
+       "description": "Essential (primary) hypertension"
+      }
+     ]
+    }
+   },
+   "review": {
+    "available": true,
+    "review": {
+     "source": "saved",
+     "verdict": "flag",
+     "verdict_text": "Flag for review, 1 finding",
+     "em": {
+      "billed": "99213",
+      "agent": "99213",
+      "direction": "same"
+     },
+     "mdm": [
+      {
+       "element": "problems",
+       "rating": "low",
+       "meaning": "1 stable chronic illness, 1 acute uncomplicated illness, or 2+ minor problems"
+      },
+      {
+       "element": "data",
+       "rating": "low",
+       "meaning": "limited: 2 unique tests ordered or reviewed"
+      },
+      {
+       "element": "risk",
+       "rating": "low",
+       "meaning": "low risk, e.g. over-the-counter drugs"
+      }
+     ],
+     "recommended_icd10": [
+      {
+       "code": "E78.5",
+       "description": "Hyperlipidemia, unspecified"
+      },
+      {
+       "code": "I10",
+       "description": "Essential (primary) hypertension"
+      }
+     ],
+     "findings": [
+      {
+       "index": 0,
+       "type": "uncoded_chronic_condition",
+       "type_label": "Chronic condition managed but not billed",
+       "code": "F41.1",
+       "code_description": "Generalized anxiety disorder",
+       "severity": "low",
+       "explanation": "Anxiety listed in history/meds but no assessment/plan.",
+       "evidence": "Generalized anxiety disorder",
+       "grounding": "grounded",
+       "source": "model",
+       "span": [
+        332,
+        360
+       ],
+       "counted": true
+      }
+     ],
+     "confidence": 0.95,
+     "footer": {
+      "model": "qwen/qwen3.8-27b",
+      "prompt_version": "agent-v3a",
+      "tokens_in": 1343,
+      "tokens_out": 212,
+      "latency_s": 0.781,
+      "cost_usd": 0.0019224
+     }
+    }
+   },
+   "answer_key": {
+    "gold_em_level": "99213",
+    "gold_mdm": {
+     "problems": "low",
+     "data": "straightforward",
+     "risk": "moderate"
+    },
+    "supported_icd10": [
+     {
+      "code": "E78.5",
+      "description": "Hyperlipidemia, unspecified"
+     }
+    ],
+    "issues": [
+     {
+      "type": "missing_required_element",
+      "type_label": "Billed condition has no assessment or plan",
+      "code": "I10",
+      "code_description": "Essential (primary) hypertension",
+      "billed": null,
+      "expected": null,
+      "description": "I10 (Essential (primary) hypertension) is billed but appears only in the history and medication list; the note has no assessment or plan for it."
+     }
+    ],
+    "clean": false,
+    "scoring": {
+     "level_correct": true,
+     "verdict_correct": true,
+     "findings": [
+      "false_positive"
+     ],
+     "missed": [
+      "Billed condition has no assessment or plan (I10)"
+     ]
+    }
+   }
+  },
+  {
+   "note_id": "syn-0051",
+   "chief_complaint": "Asthma flare",
+   "age": 43,
+   "sex": "female",
+   "chart": {
+    "note_id": "syn-0051",
+    "patient": {
+     "id": "SYN-0051",
+     "age": 43,
+     "sex": "female"
+    },
+    "note_text": "SYNTHETIC NOTE - NOT REAL PATIENT DATA\nPatient ID: SYN-0051    Age/Sex: 43 / female\nVisit: Established patient, office visit\n\nSUBJECTIVE\nChief complaint: Asthma flare.\nHPI: 43-year-old female presents for asthma flare. Asthma symptoms worsening this week with cough and wheeze. Rescue inhaler several times a day.\nPast medical history: Asthma; Irritable bowel syndrome; Vitamin D deficiency.\nMedications: Albuterol HFA as needed; Dicyclomine 10 mg as needed; Vitamin D3 2000 IU daily.\nAllergies: Sulfa drugs (rash).\nROS: Negative except as noted in the HPI.\n\nOBJECTIVE\nVitals: BP 117/70 | HR 95 | Temp 97.9 F | RR 17 | SpO2 95% on room air\nExam:\n  General: Well-appearing, in no acute distress.\n  Cardiovascular: Regular rate and rhythm, no murmurs.\n  Respiratory: Scattered expiratory wheezes bilaterally. Mildly prolonged expiration. Speaking full sentences.\n\nASSESSMENT AND PLAN\n1. Asthma with acute exacerbation, mild to moderate.\n   Plan: Prednisone 40 mg daily for 5 days. Start budesonide-formoterol 160/4.5 two puffs twice daily. Albuterol as needed.\n\nFollow-up: Return in 2 to 4 weeks, sooner if worsening.\n",
+    "claim": {
+     "em_level": "99214",
+     "icd10": [
+      {
+       "code": "J45.901",
+       "description": "Unspecified asthma with (acute) exacerbation"
+      }
+     ]
+    }
+   },
+   "review": {
+    "available": true,
+    "review": {
+     "source": "saved",
+     "verdict": "flag",
+     "verdict_text": "Flag for review, 1 finding",
+     "em": {
+      "billed": "99214",
+      "agent": "99213",
+      "direction": "billed higher"
+     },
+     "mdm": [
+      {
+       "element": "problems",
+       "rating": "low",
+       "meaning": "1 stable chronic illness, 1 acute uncomplicated illness, or 2+ minor problems"
+      },
+      {
+       "element": "data",
+       "rating": "low",
+       "meaning": "limited: 2 unique tests ordered or reviewed"
+      },
+      {
+       "element": "risk",
+       "rating": "low",
+       "meaning": "low risk, e.g. over-the-counter drugs"
+      }
+     ],
+     "recommended_icd10": [
+      {
+       "code": "J45.901",
+       "description": "Unspecified asthma with (acute) exacerbation"
+      },
+      {
+       "code": "K58.9",
+       "description": "Irritable bowel syndrome without diarrhea"
+      },
+      {
+       "code": "E55.9",
+       "description": "Vitamin D deficiency, unspecified"
+      }
+     ],
+     "findings": [
+      {
+       "index": 0,
+       "type": "em_level_too_high",
+       "type_label": "E/M level billed too high",
+       "code": "99214",
+       "code_description": null,
+       "severity": "high",
+       "explanation": "MDM low/low/low supports 99213; billed 99214.",
+       "evidence": "",
+       "grounding": "not_applicable",
+       "source": "derived",
+       "span": null,
+       "counted": true
+      }
+     ],
+     "confidence": 0.85,
+     "footer": {
+      "model": "qwen/qwen3.8-27b",
+      "prompt_version": "agent-v3a",
+      "tokens_in": 1344,
+      "tokens_out": 110,
+      "latency_s": 0.609,
+      "cost_usd": 0.0015152
+     }
+    }
+   },
+   "answer_key": {
+    "gold_em_level": "99214",
+    "gold_mdm": {
+     "problems": "moderate",
+     "data": "straightforward",
+     "risk": "moderate"
+    },
+    "supported_icd10": [
+     {
+      "code": "J45.901",
+      "description": "Unspecified asthma with (acute) exacerbation"
+     }
+    ],
+    "issues": [],
+    "clean": true,
+    "scoring": {
+     "level_correct": false,
+     "verdict_correct": false,
+     "findings": [
+      "false_positive"
+     ],
+     "missed": []
+    }
+   }
+  },
+  {
+   "note_id": "syn-0052",
+   "chief_complaint": "Cough",
+   "age": 43,
+   "sex": "female",
+   "chart": {
+    "note_id": "syn-0052",
+    "patient": {
+     "id": "SYN-0052",
+     "age": 43,
+     "sex": "female"
+    },
+    "note_text": "SYNTHETIC NOTE - NOT REAL PATIENT DATA\nPatient ID: SYN-0052    Age/Sex: 43 / female\nVisit: Established patient, office visit\n\nSUBJECTIVE\nChief complaint: Cough.\nHPI: 43-year-old female presents for cough. Reports productive cough for 8 days following a cold. No fever, chest pain, or shortness of breath. Hyperlipidemia: taking atorvastatin nightly. No muscle aches.\nPast medical history: Hyperlipidemia.\nMedications: Atorvastatin 20 mg nightly.\nAllergies: No known drug allergies.\nROS: Negative except as noted in the HPI.\n\nOBJECTIVE\nVitals: BP 120/81 | HR 77 | Temp 97.8 F | RR 15 | SpO2 97% on room air\nExam:\n  General: Well-appearing, in no acute distress.\n  Cardiovascular: Regular rate and rhythm, no murmurs.\n  Respiratory: Scattered rhonchi that clear with cough. No wheezes or crackles. Normal work of breathing.\nData reviewed:\n  - Lipid panel reviewed: LDL 94 mg/dL, HDL 48 mg/dL, triglycerides 140 mg/dL.\n\nASSESSMENT AND PLAN\n1. Acute bronchitis, likely viral.\n   Plan: Supportive care, honey, and OTC dextromethorphan as needed. Antibiotics not indicated.\n2. Hyperlipidemia, at goal on statin.\n   Plan: Continue atorvastatin 20 mg nightly.\n\nFollow-up: Return in 3 months for routine follow-up.\n",
+    "claim": {
+     "em_level": "99213",
+     "icd10": [
+      {
+       "code": "J20.9",
+       "description": "Acute bronchitis, unspecified"
+      },
+      {
+       "code": "J30.2",
+       "description": "Other seasonal allergic rhinitis"
+      },
+      {
+       "code": "E78.5",
+       "description": "Hyperlipidemia, unspecified"
+      }
+     ]
+    }
+   },
+   "review": {
+    "available": true,
+    "review": {
+     "source": "saved",
+     "verdict": "flag",
+     "verdict_text": "Flag for review, 1 finding",
+     "em": {
+      "billed": "99213",
+      "agent": "99213",
+      "direction": "same"
+     },
+     "mdm": [
+      {
+       "element": "problems",
+       "rating": "moderate",
+       "meaning": "2+ stable chronic illnesses, a worsening chronic illness, or an acute illness with systemic symptoms"
+      },
+      {
+       "element": "data",
+       "rating": "low",
+       "meaning": "limited: 2 unique tests ordered or reviewed"
+      },
+      {
+       "element": "risk",
+       "rating": "low",
+       "meaning": "low risk, e.g. over-the-counter drugs"
+      }
+     ],
+     "recommended_icd10": [
+      {
+       "code": "J20.9",
+       "description": "Acute bronchitis, unspecified"
+      },
+      {
+       "code": "E78.5",
+       "description": "Hyperlipidemia, unspecified"
+      }
+     ],
+     "findings": [
+      {
+       "index": 0,
+       "type": "unsupported_diagnosis",
+       "type_label": "Diagnosis not supported by the note",
+       "code": "J30.2",
+       "code_description": "Other seasonal allergic rhinitis",
+       "severity": "medium",
+       "explanation": "Diagnosis not documented in assessment or plan.",
+       "evidence": "",
+       "grounding": "not_applicable",
+       "source": "model",
+       "span": null,
+       "counted": true
+      }
+     ],
+     "confidence": 0.95,
+     "footer": {
+      "model": "qwen/qwen3.8-27b",
+      "prompt_version": "agent-v3a",
+      "tokens_in": 1387,
+      "tokens_out": 183,
+      "latency_s": 0.672,
+      "cost_usd": 0.0018416
+     }
+    }
+   },
+   "answer_key": {
+    "gold_em_level": "99213",
+    "gold_mdm": {
+     "problems": "low",
+     "data": "straightforward",
+     "risk": "moderate"
+    },
+    "supported_icd10": [
+     {
+      "code": "J20.9",
+      "description": "Acute bronchitis, unspecified"
+     },
+     {
+      "code": "E78.5",
+      "description": "Hyperlipidemia, unspecified"
+     }
+    ],
+    "issues": [
+     {
+      "type": "unsupported_diagnosis",
+      "type_label": "Diagnosis not supported by the note",
+      "code": "J30.2",
+      "code_description": "Other seasonal allergic rhinitis",
+      "billed": null,
+      "expected": null,
+      "description": "J30.2 (Other seasonal allergic rhinitis) is billed but the condition is not documented anywhere in the note."
+     }
+    ],
+    "clean": false,
+    "scoring": {
+     "level_correct": true,
+     "verdict_correct": true,
+     "findings": [
+      "correct"
+     ],
+     "missed": []
+    }
+   }
+  },
+  {
+   "note_id": "syn-0053",
+   "chief_complaint": "Sneezing and runny nose",
+   "age": 56,
+   "sex": "female",
+   "chart": {
+    "note_id": "syn-0053",
+    "patient": {
+     "id": "SYN-0053",
+     "age": 56,
+     "sex": "female"
+    },
+    "note_text": "SYNTHETIC NOTE - NOT REAL PATIENT DATA\nPatient ID: SYN-0053    Age/Sex: 56 / female\nVisit: Established patient, office visit\n\nSUBJECTIVE\nChief complaint: Sneezing and runny nose.\nHPI: 56-year-old female presents for sneezing and runny nose. Has seasonal sneezing and nasal congestion that started with the pollen season. No fever or cough.\nPast medical history: Obstructive sleep apnea.\nMedications: CPAP nightly.\nAllergies: Sulfa drugs (rash).\nROS: Negative except as noted in the HPI.\n\nOBJECTIVE\nVitals: BP 122/83 | HR 64 | Temp 98.3 F | RR 16 | SpO2 98% on room air\nExam:\n  General: Well-appearing, in no acute distress.\n  HEENT: Pale, boggy nasal turbinates with clear discharge. Mild conjunctival injection. Oropharynx clear.\n  Cardiovascular: Regular rate and rhythm, no murmurs.\n  Respiratory: Clear to auscultation bilaterally, normal work of breathing.\n\nASSESSMENT AND PLAN\n1. Seasonal allergic rhinitis.\n   Plan: Start OTC loratadine 10 mg daily and saline nasal rinses during pollen season.\n\nFollow-up: Return as needed if symptoms worsen or do not improve.\n",
+    "claim": {
+     "em_level": "99213",
+     "icd10": [
+      {
+       "code": "J30.2",
+       "description": "Other seasonal allergic rhinitis"
+      }
+     ]
+    }
+   },
+   "review": {
+    "available": false,
+    "reason": "The saved review predates a label correction for this chart (its claim changed), so it isn't shown."
+   },
+   "answer_key": {
+    "gold_em_level": "99213",
+    "gold_mdm": {
+     "problems": "low",
+     "data": "straightforward",
+     "risk": "low"
+    },
+    "supported_icd10": [
+     {
+      "code": "J30.2",
+      "description": "Other seasonal allergic rhinitis"
+     }
+    ],
+    "issues": [],
+    "clean": true
+   }
+  },
+  {
+   "note_id": "syn-0054",
+   "chief_complaint": "Right knee pain follow-up",
+   "age": 50,
+   "sex": "male",
+   "chart": {
+    "note_id": "syn-0054",
+    "patient": {
+     "id": "SYN-0054",
+     "age": 50,
+     "sex": "male"
+    },
+    "note_text": "SYNTHETIC NOTE - NOT REAL PATIENT DATA\nPatient ID: SYN-0054    Age/Sex: 50 / male\nVisit: Established patient, office visit\n\nSUBJECTIVE\nChief complaint: Right knee pain follow-up.\nHPI: 50-year-old male presents for right knee pain follow-up. Right knee osteoarthritis: stiffness in the morning, manageable with acetaminophen and walking.\nPast medical history: Hyperlipidemia; Osteoarthritis, right knee; Type 2 diabetes mellitus.\nMedications: Acetaminophen 650 mg as needed; Atorvastatin 20 mg nightly; Metformin 1000 mg twice daily.\nAllergies: Sulfa drugs (rash).\nROS: Negative except as noted in the HPI.\n\nOBJECTIVE\nVitals: BP 120/78 | HR 70 | Temp 98.4 F | RR 16 | SpO2 99% on room air\nExam:\n  General: Well-appearing, in no acute distress.\n  Cardiovascular: Regular rate and rhythm, no murmurs.\n  Respiratory: Clear to auscultation bilaterally, normal work of breathing.\n  Musculoskeletal: Right knee with mild crepitus, no effusion. Full range of motion.\n\nASSESSMENT AND PLAN\n1. Primary osteoarthritis of right knee, stable.\n   Plan: Continue OTC acetaminophen 650 mg up to three times daily as needed and quadriceps strengthening.\n\nFollow-up: Return in 3 months for routine follow-up.\n",
+    "claim": {
+     "em_level": "99213",
+     "icd10": [
+      {
+       "code": "M17.11",
+       "description": "Unilateral primary osteoarthritis, right knee"
+      }
+     ]
+    }
+   },
+   "review": {
+    "available": true,
+    "review": {
+     "source": "saved",
+     "verdict": "flag",
+     "verdict_text": "Flag for review, 2 findings",
+     "em": {
+      "billed": "99213",
+      "agent": "99213",
+      "direction": "same"
+     },
+     "mdm": [
+      {
+       "element": "problems",
+       "rating": "low",
+       "meaning": "1 stable chronic illness, 1 acute uncomplicated illness, or 2+ minor problems"
+      },
+      {
+       "element": "data",
+       "rating": "low",
+       "meaning": "limited: 2 unique tests ordered or reviewed"
+      },
+      {
+       "element": "risk",
+       "rating": "low",
+       "meaning": "low risk, e.g. over-the-counter drugs"
+      }
+     ],
+     "recommended_icd10": [
+      {
+       "code": "M17.11",
+       "description": "Unilateral primary osteoarthritis, right knee"
+      },
+      {
+       "code": "E11.9",
+       "description": "Type 2 diabetes mellitus without complications"
+      },
+      {
+       "code": "E78.5",
+       "description": "Hyperlipidemia, unspecified"
+      }
+     ],
+     "findings": [
+      {
+       "index": 0,
+       "type": "uncoded_chronic_condition",
+       "type_label": "Chronic condition managed but not billed",
+       "code": "E11.9",
+       "code_description": "Type 2 diabetes mellitus without complications",
+       "severity": "medium",
+       "explanation": "Type 2 diabetes is active in history but not billed.",
+       "evidence": "Type 2 diabetes mellitus",
+       "grounding": "grounded",
+       "source": "model",
+       "span": [
+        403,
+        427
+       ],
+       "counted": true
+      },
+      {
+       "index": 1,
+       "type": "uncoded_chronic_condition",
+       "type_label": "Chronic condition managed but not billed",
+       "code": "E78.5",
+       "code_description": "Hyperlipidemia, unspecified",
+       "severity": "medium",
+       "explanation": "Hyperlipidemia is active in history but not billed.",
+       "evidence": "Hyperlipidemia",
+       "grounding": "grounded",
+       "source": "model",
+       "span": [
+        359,
+        373
+       ],
+       "counted": true
+      }
+     ],
+     "confidence": 0.95,
+     "footer": {
+      "model": "qwen/qwen3.8-27b",
+      "prompt_version": "agent-v3a",
+      "tokens_in": 1352,
+      "tokens_out": 316,
+      "latency_s": 1.328,
+      "cost_usd": 0.0023456
+     }
+    }
+   },
+   "answer_key": {
+    "gold_em_level": "99213",
+    "gold_mdm": {
+     "problems": "low",
+     "data": "straightforward",
+     "risk": "low"
+    },
+    "supported_icd10": [
+     {
+      "code": "M17.11",
+      "description": "Unilateral primary osteoarthritis, right knee"
+     }
+    ],
+    "issues": [],
+    "clean": true,
+    "scoring": {
+     "level_correct": true,
+     "verdict_correct": false,
+     "findings": [
+      "false_positive",
+      "false_positive"
+     ],
+     "missed": []
+    }
+   }
+  },
+  {
+   "note_id": "syn-0056",
+   "chief_complaint": "Fever and flank pain",
+   "age": 63,
+   "sex": "female",
+   "chart": {
+    "note_id": "syn-0056",
+    "patient": {
+     "id": "SYN-0056",
+     "age": 63,
+     "sex": "female"
+    },
+    "note_text": "SYNTHETIC NOTE - NOT REAL PATIENT DATA\nPatient ID: SYN-0056    Age/Sex: 63 / female\nVisit: Established patient, office visit\n\nSUBJECTIVE\nChief complaint: Fever and flank pain.\nHPI: 63-year-old female presents for fever and flank pain. Reports 2 days of dysuria followed by fever to 102.8 F, right flank pain, and vomiting. Unable to keep fluids down since last night. Diabetes is stable on metformin. Denies polyuria, polydipsia, or low blood sugars.\nPast medical history: Irritable bowel syndrome; Osteoporosis; Type 2 diabetes mellitus.\nMedications: Alendronate 70 mg weekly; Dicyclomine 10 mg as needed; Metformin 1000 mg twice daily.\nAllergies: Codeine (nausea).\nROS: Negative except as noted in the HPI.\n\nOBJECTIVE\nVitals: BP 101/63 | HR 116 | Temp 102.8 F | RR 17 | SpO2 99% on room air\nExam:\n  General: Appears ill, uncomfortable.\n  Cardiovascular: Regular rate and rhythm, no murmurs.\n  Respiratory: Clear to auscultation bilaterally, normal work of breathing.\n  Abdomen: Right costovertebral angle tenderness. Mild suprapubic tenderness. No peritoneal signs.\n  Extremities: Monofilament sensation intact bilaterally. No foot ulcers.\nData reviewed:\n  - Hemoglobin A1c from last month reviewed: 6.8%.\n\nASSESSMENT AND PLAN\n1. Acute pyelonephritis with vomiting and tachycardia, concern for early sepsis.\n   Plan: Decision regarding hospitalization: unable to tolerate oral antibiotics; referred to the emergency department for IV antibiotics and fluids, likely admission. Urinalysis ordered in clinic: positive leukocyte esterase and nitrites. Urine culture ordered. Ordered CBC with differential.\n2. Type 2 diabetes mellitus, controlled, without complications.\n   Plan: Continue metformin 1000 mg twice daily. Repeat A1c in 3 months.\n\nFollow-up: Follow up in clinic within 2 days of emergency department or hospital discharge, or sooner as directed.\n",
+    "claim": {
+     "em_level": "99215",
+     "icd10": [
+      {
+       "code": "N10",
+       "description": "Acute pyelonephritis"
+      },
+      {
+       "code": "E11.9",
+       "description": "Type 2 diabetes mellitus without complications"
+      }
+     ]
+    }
+   },
+   "review": {
+    "available": true,
+    "review": {
+     "source": "saved",
+     "verdict": "flag",
+     "verdict_text": "Flag for review, 1 finding",
+     "em": {
+      "billed": "99215",
+      "agent": "99215",
+      "direction": "same"
+     },
+     "mdm": [
+      {
+       "element": "problems",
+       "rating": "high",
+       "meaning": "a severe exacerbation, or a threat to life or bodily function"
+      },
+      {
+       "element": "data",
+       "rating": "high",
+       "meaning": "2 of the 3 moderate categories"
+      },
+      {
+       "element": "risk",
+       "rating": "high",
+       "meaning": "high risk, e.g. a decision about hospitalization"
+      }
+     ],
+     "recommended_icd10": [
+      {
+       "code": "N10",
+       "description": "Acute pyelonephritis"
+      },
+      {
+       "code": "E11.9",
+       "description": "Type 2 diabetes mellitus without complications"
+      }
+     ],
+     "findings": [
+      {
+       "index": 0,
+       "type": "unsupported_diagnosis",
+       "type_label": "Diagnosis not supported by the note",
+       "code": "N10",
+       "code_description": "Acute pyelonephritis",
+       "severity": "medium",
+       "explanation": "Note documents pyelonephritis, not nephritis.",
+       "evidence": "",
+       "grounding": "not_applicable",
+       "source": "model",
+       "span": null,
+       "counted": true
+      }
+     ],
+     "confidence": 0.95,
+     "footer": {
+      "model": "qwen/qwen3.8-27b",
+      "prompt_version": "agent-v3a",
+      "tokens_in": 1521,
+      "tokens_out": 189,
+      "latency_s": 1.063,
+      "cost_usd": 0.0019728
+     }
+    }
+   },
+   "answer_key": {
+    "gold_em_level": "99215",
+    "gold_mdm": {
+     "problems": "high",
+     "data": "moderate",
+     "risk": "high"
+    },
+    "supported_icd10": [
+     {
+      "code": "N10",
+      "description": "Acute pyelonephritis"
+     },
+     {
+      "code": "E11.9",
+      "description": "Type 2 diabetes mellitus without complications"
+     }
+    ],
+    "issues": [],
+    "clean": true,
+    "scoring": {
+     "level_correct": true,
+     "verdict_correct": false,
+     "findings": [
+      "false_positive"
+     ],
+     "missed": []
+    }
+   }
+  },
+  {
+   "note_id": "syn-0060",
+   "chief_complaint": "Asthma flare",
+   "age": 60,
+   "sex": "male",
+   "chart": {
+    "note_id": "syn-0060",
+    "patient": {
+     "id": "SYN-0060",
+     "age": 60,
+     "sex": "male"
+    },
+    "note_text": "SYNTHETIC NOTE - NOT REAL PATIENT DATA\nPatient ID: SYN-0060    Age/Sex: 60 / male\nVisit: Established patient, office visit\n\nSUBJECTIVE\nChief complaint: Asthma flare.\nHPI: 60-year-old male presents for asthma flare. Asthma: 4 days of increased wheezing and chest tightness after a cold. Using albuterol 4-5 times daily. Waking at night.\nPast medical history: Asthma.\nMedications: Albuterol HFA as needed.\nAllergies: Sulfa drugs (rash).\nROS: Negative except as noted in the HPI.\n\nOBJECTIVE\nVitals: BP 113/74 | HR 95 | Temp 97.8 F | RR 15 | SpO2 95% on room air\nExam:\n  General: Well-appearing, in no acute distress.\n  Cardiovascular: Regular rate and rhythm, no murmurs.\n  Respiratory: Scattered expiratory wheezes bilaterally. Mildly prolonged expiration. Speaking full sentences.\n\nASSESSMENT AND PLAN\n1. Asthma with acute exacerbation, mild to moderate.\n   Plan: Prednisone 40 mg daily for 5 days. Start budesonide-formoterol 160/4.5 two puffs twice daily. Albuterol as needed.\n\nFollow-up: Return in 2 to 4 weeks, sooner if worsening.\n",
+    "claim": {
+     "em_level": "99213",
+     "icd10": [
+      {
+       "code": "J45.901",
+       "description": "Unspecified asthma with (acute) exacerbation"
+      }
+     ]
+    }
+   },
+   "review": {
+    "available": true,
+    "review": {
+     "source": "saved",
+     "verdict": "pass",
+     "verdict_text": "Looks correct",
+     "em": {
+      "billed": "99213",
+      "agent": "99213",
+      "direction": "same"
+     },
+     "mdm": [
+      {
+       "element": "problems",
+       "rating": "low",
+       "meaning": "1 stable chronic illness, 1 acute uncomplicated illness, or 2+ minor problems"
+      },
+      {
+       "element": "data",
+       "rating": "straightforward",
+       "meaning": "minimal or none: 0-1 unique tests ordered or reviewed"
+      },
+      {
+       "element": "risk",
+       "rating": "moderate",
+       "meaning": "moderate risk, e.g. prescription drug management"
+      }
+     ],
+     "recommended_icd10": [
+      {
+       "code": "J45.901",
+       "description": "Unspecified asthma with (acute) exacerbation"
+      }
+     ],
+     "findings": [],
+     "confidence": 0.95,
+     "footer": {
+      "model": "qwen/qwen3.8-27b",
+      "prompt_version": "agent-v3a",
+      "tokens_in": 1328,
+      "tokens_out": 136,
+      "latency_s": 0.813,
+      "cost_usd": 0.0016064
+     }
+    }
+   },
+   "answer_key": {
+    "gold_em_level": "99214",
+    "gold_mdm": {
+     "problems": "moderate",
+     "data": "straightforward",
+     "risk": "moderate"
+    },
+    "supported_icd10": [
+     {
+      "code": "J45.901",
+      "description": "Unspecified asthma with (acute) exacerbation"
+     }
+    ],
+    "issues": [
+     {
+      "type": "em_level_too_low",
+      "type_label": "E/M level billed too low",
+      "code": null,
+      "code_description": null,
+      "billed": "99213",
+      "expected": "99214",
+      "description": "Billed 99213 but the documentation supports 99214 (MDM: problems moderate, data straightforward, risk moderate); missed revenue."
+     }
+    ],
+    "clean": false,
+    "scoring": {
+     "level_correct": false,
+     "verdict_correct": false,
+     "findings": [],
+     "missed": [
+      "E/M level billed too low"
+     ]
+    }
+   }
+  }
+ ],
+ "evals": {
+  "columns": [
+   {
+    "title": "Baseline (dev)",
+    "split": "dev",
+    "model": "qwen/qwen3.8-27b",
+    "prompt_version": "agent-v2",
+    "prompt_fingerprint": "3fbfdd4e",
+    "generated_at": "2026-12-14T23:43:17+00:00",
+    "charts": {
+     "scored": 27,
+     "selected": 30,
+     "stale": 3
+    },
+    "complete": true,
+    "by_issue_type": {
+     "em_level_too_high": {
+      "label": "E/M level billed too high",
+      "recall": 1.0,
+      "gold": 3,
+      "tp": 3
+     },
+     "em_level_too_low": {
+      "label": "E/M level billed too low",
+      "recall": 0.25,
+      "gold": 4,
+      "tp": 1
+     },
+     "unsupported_diagnosis": {
+      "label": "Diagnosis not supported by the note",
+      "recall": 0.5,
+      "gold": 2,
+      "tp": 1
+     },
+     "uncoded_chronic_condition": {
+      "label": "Chronic condition managed but not billed",
+      "recall": 0.75,
+      "gold": 4,
+      "tp": 3
+     },
+     "missing_required_element": {
+      "label": "Billed condition has no assessment or plan",
+      "recall": 0.0,
+      "gold": 3,
+      "tp": 0
+     }
+    },
+    "metrics": {
+     "flag_precision": 0.5909090909090909,
+     "flag_recall": 0.8125,
+     "flag_f1": 0.6842105263157896,
+     "clean_flagged": 9,
+     "clean_charts": 11,
+     "level_accuracy": 0.37037037037037035,
+     "level_correct": 10,
+     "level_total": 27,
+     "icd_precision": 0.7090909090909091,
+     "icd_recall": 0.8863636363636364,
+     "grounding_rate": 0.9090909090909091,
+     "tokens_per_chart": 1222.3333333333333,
+     "latency_p50_s": 0.875,
+     "cost_per_chart_usd": 0.0015103703703703703
+    }
+   },
+   {
+    "title": "Current best (dev)",
+    "split": "dev",
+    "model": "qwen/qwen3.8-27b",
+    "prompt_version": "agent-v3a",
+    "prompt_fingerprint": "0f3c05ee",
+    "generated_at": "2026-12-14T23:43:18+00:00",
+    "charts": {
+     "scored": 27,
+     "selected": 30,
+     "stale": 3
+    },
+    "complete": true,
+    "by_issue_type": {
+     "em_level_too_high": {
+      "label": "E/M level billed too high",
+      "recall": 1.0,
+      "gold": 3,
+      "tp": 3
+     },
+     "em_level_too_low": {
+      "label": "E/M level billed too low",
+      "recall": 0.75,
+      "gold": 4,
+      "tp": 3
+     },
+     "unsupported_diagnosis": {
+      "label": "Diagnosis not supported by the note",
+      "recall": 1.0,
+      "gold": 2,
+      "tp": 2
+     },
+     "uncoded_chronic_condition": {
+      "label": "Chronic condition managed but not billed",
+      "recall": 1.0,
+      "gold": 4,
+      "tp": 4
+     },
+     "missing_required_element": {
+      "label": "Billed condition has no assessment or plan",
+      "recall": 0.0,
+      "gold": 3,
+      "tp": 0
+     }
+    },
+    "metrics": {
+     "flag_precision": 0.7,
+     "flag_recall": 0.875,
+     "flag_f1": 0.7777777777777777,
+     "clean_flagged": 6,
+     "clean_charts": 11,
+     "level_accuracy": 0.6666666666666666,
+     "level_correct": 18,
+     "level_total": 27,
+     "icd_precision": 0.7413793103448276,
+     "icd_recall": 0.9772727272727273,
+     "grounding_rate": 1.0,
+     "tokens_per_chart": 1589.2962962962963,
+     "latency_p50_s": 1.062,
+     "cost_per_chart_usd": 0.0018998222222222222
+    }
+   }
+  ],
+  "history": [
+   {
+    "title": "agent-v2",
+    "split": "dev",
+    "model": "qwen/qwen3.8-27b",
+    "prompt_version": "agent-v2",
+    "prompt_fingerprint": "3fbfdd4e",
+    "generated_at": "2026-12-14T23:43:17+00:00",
+    "charts": {
+     "scored": 27,
+     "selected": 30,
+     "stale": 3
+    },
+    "complete": true,
+    "by_issue_type": {
+     "em_level_too_high": {
+      "label": "E/M level billed too high",
+      "recall": 1.0,
+      "gold": 3,
+      "tp": 3
+     },
+     "em_level_too_low": {
+      "label": "E/M level billed too low",
+      "recall": 0.25,
+      "gold": 4,
+      "tp": 1
+     },
+     "unsupported_diagnosis": {
+      "label": "Diagnosis not supported by the note",
+      "recall": 0.5,
+      "gold": 2,
+      "tp": 1
+     },
+     "uncoded_chronic_condition": {
+      "label": "Chronic condition managed but not billed",
+      "recall": 0.75,
+      "gold": 4,
+      "tp": 3
+     },
+     "missing_required_element": {
+      "label": "Billed condition has no assessment or plan",
+      "recall": 0.0,
+      "gold": 3,
+      "tp": 0
+     }
+    },
+    "metrics": {
+     "flag_precision": 0.5909090909090909,
+     "flag_recall": 0.8125,
+     "flag_f1": 0.6842105263157896,
+     "clean_flagged": 9,
+     "clean_charts": 11,
+     "level_accuracy": 0.37037037037037035,
+     "level_correct": 10,
+     "level_total": 27,
+     "icd_precision": 0.7090909090909091,
+     "icd_recall": 0.8863636363636364,
+     "grounding_rate": 0.9090909090909091,
+     "tokens_per_chart": 1222.3333333333333,
+     "latency_p50_s": 0.875,
+     "cost_per_chart_usd": 0.0015103703703703703
+    },
+    "change": {
+     "title": "Baseline review prompt",
+     "detail": "AMA 2021 MDM rules and ICD-10 rules; findings quote the note word for word."
+    }
+   },
+   {
+    "title": "agent-v3a",
+    "split": "dev",
+    "model": "qwen/qwen3.8-27b",
+    "prompt_version": "agent-v3a",
+    "prompt_fingerprint": "0f3c05ee",
+    "generated_at": "2026-12-14T23:43:18+00:00",
+    "charts": {
+     "scored": 27,
+     "selected": 30,
+     "stale": 3
+    },
+    "complete": true,
+    "by_issue_type": {
+     "em_level_too_high": {
+      "label": "E/M level billed too high",
+      "recall": 1.0,
+      "gold": 3,
+      "tp": 3
+     },
+     "em_level_too_low": {
+      "label": "E/M level billed too low",
+      "recall": 0.75,
+      "gold": 4,
+      "tp": 3
+     },
+     "unsupported_diagnosis": {
+      "label": "Diagnosis not supported by the note",
+      "recall": 1.0,
+      "gold": 2,
+      "tp": 2
+     },
+     "uncoded_chronic_condition": {
+      "label": "Chronic condition managed but not billed",
+      "recall": 1.0,
+      "gold": 4,
+      "tp": 4
+     },
+     "missing_required_element": {
+      "label": "Billed condition has no assessment or plan",
+      "recall": 0.0,
+      "gold": 3,
+      "tp": 0
+     }
+    },
+    "metrics": {
+     "flag_precision": 0.7,
+     "flag_recall": 0.875,
+     "flag_f1": 0.7777777777777777,
+     "clean_flagged": 6,
+     "clean_charts": 11,
+     "level_accuracy": 0.6666666666666666,
+     "level_correct": 18,
+     "level_total": 27,
+     "icd_precision": 0.7413793103448276,
+     "icd_recall": 0.9772727272727273,
+     "grounding_rate": 1.0,
+     "tokens_per_chart": 1589.2962962962963,
+     "latency_p50_s": 1.062,
+     "cost_per_chart_usd": 0.0018998222222222222
+    },
+    "change": {
+     "title": "Add the problem complexity rubric",
+     "detail": "AMA 2021 problem definitions with short examples: one stable chronic illness is low, two or more is moderate, an acute uncomplicated illness is low."
+    }
+   },
+   {
+    "title": "agent-v3b",
+    "split": "dev",
+    "model": "qwen/qwen3.8-27b",
+    "prompt_version": "agent-v3b",
+    "prompt_fingerprint": "9269076e",
+    "generated_at": "2026-12-14T23:43:18+00:00",
+    "charts": {
+     "scored": 8,
+     "selected": 30,
+     "stale": 1
+    },
+    "complete": false,
+    "by_issue_type": {
+     "em_level_too_high": {
+      "label": "E/M level billed too high",
+      "recall": null,
+      "gold": 0,
+      "tp": 0
+     },
+     "em_level_too_low": {
+      "label": "E/M level billed too low",
+      "recall": 1.0,
+      "gold": 3,
+      "tp": 3
+     },
+     "unsupported_diagnosis": {
+      "label": "Diagnosis not supported by the note",
+      "recall": 1.0,
+      "gold": 1,
+      "tp": 1
+     },
+     "uncoded_chronic_condition": {
+      "label": "Chronic condition managed but not billed",
+      "recall": null,
+      "gold": 0,
+      "tp": 0
+     },
+     "missing_required_element": {
+      "label": "Billed condition has no assessment or plan",
+      "recall": 0.0,
+      "gold": 1,
+      "tp": 0
+     }
+    },
+    "metrics": {
+     "flag_precision": 0.8,
+     "flag_recall": 0.8,
+     "flag_f1": 0.8000000000000002,
+     "clean_flagged": 1,
+     "clean_charts": 3,
+     "level_accuracy": 0.75,
+     "level_correct": 6,
+     "level_total": 8,
+     "icd_precision": 0.9090909090909091,
+     "icd_recall": 0.9090909090909091,
+     "grounding_rate": 1.0,
+     "tokens_per_chart": 1879.25,
+     "latency_p50_s": 0.9455,
+     "cost_per_chart_usd": 0.0020366000000000004
+    },
+    "change": {
+     "title": "Add the data and risk rubrics",
+     "detail": "Prescription drug management, including continuing a prescription, is moderate risk. Data counts unique tests, with no credit when the note documents none."
+    }
+   }
+  ],
+  "test_pending": true,
+  "note": "Dev charts are used for prompt work; the held-out test split is scored once a prompt is final."
+ }
+}
