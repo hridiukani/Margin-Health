@@ -4,6 +4,38 @@ A small AI chart review tool. Margin reads clinical notes and flags documentatio
 
 > **Synthetic data only.** Margin is developed and tested only on synthetic notes and public sample notes. Do not put real patient data in it.
 
+## Frontend
+
+![Margin frontend: chart list, a synthetic note with the agent's evidence quote highlighted, and the agent's review of the billed claim](docs/frontend-review.png)
+
+The frontend in `frontend/` is a React app (TanStack Start, Vite, Tailwind) designed in Lovable. It shows the same review and eval results as the demo below in a more polished layout.
+
+**Run it** (needs Node 20+):
+
+```bash
+cd frontend && npm run demo
+```
+
+This installs packages if needed, then starts the app on http://localhost:5173 and opens it in your browser.
+
+**Data.** By default the page reads `frontend/demo/demo.json`, a static export of the saved stress dev-split results. It makes no API or model calls. To refresh the file after a new eval run, run this from `backend/` (it reads saved files only):
+
+```bash
+uv run python -m margin.demo.export   # DEMO_RUN picks the run; default is the most complete dev run
+```
+
+To read the same data from FastAPI instead, start the backend (`cd backend && uv run python -m margin.demo --no-browser`) and set **Data → FastAPI** at the bottom of the review panel. The dev server proxies `/api` to http://127.0.0.1:8000; set `MARGIN_API_URL` to point it elsewhere.
+
+**What this shows**
+
+- **The review next to its evidence.** Each dev chart shows its note beside the claim as billed. The agent's review gives its verdict, the E/M level it supports against the billed level, its three MDM ratings with what each rating means under the AMA table, and its findings with severity.
+- **Quotes you can check.** Selecting a finding highlights its quote in the note. If a quote isn't in the note word for word, the finding shows a "Quote not found" badge and doesn't count toward the verdict.
+- **The answer key.** **Reveal answer key** shows the injected error, the gold level and MDM, and whether the agent got the error and level right.
+- **The cost of each review.** The footer gives the model, prompt version, tokens, latency and cost.
+- **Measured progress.** The **Evaluation** tab compares the baseline prompt with the current best on the dev split, shows recall for each error type, and lists what each prompt version changed. The held-out test column stays pending until a prompt is final.
+
+![Evaluation tab: baseline vs current best prompt on the dev split, recall by error type, and prompt version history](docs/frontend-evaluation.png)
+
 ## Demo
 
 ![Margin demo: a synthetic visit note on the left with the agent's evidence quote highlighted; the billed claim and the agent's review on the right](docs/demo.png)
@@ -37,7 +69,7 @@ The review agent, eval harness and demo UI work. Prompt iteration on the stress 
 ## Stack
 
 - **Backend:** Python 3.11+, FastAPI, uv, pytest (`backend/`)
-- **Frontend:** Next.js + TypeScript (`web/`)
+- **Frontend:** React + TypeScript, TanStack Start and Vite (`frontend/`, designed in Lovable); a simpler static demo page is served by FastAPI
 - **LLM:** Groq, OpenAI, or Anthropic, picked with the `LLM_PROVIDER` env var
 
 ## Getting started
@@ -46,7 +78,7 @@ The review agent, eval harness and demo UI work. Prompt iteration on the stress 
 cp .env.example .env   # then add an API key
 ```
 
-The backend runs from `backend/` (see Demo and Review agent). The demo is a static page served by FastAPI, so it needs no Node; `web/` is reserved for a later Next.js frontend.
+The backend runs from `backend/` (see Demo and Review agent). The frontend runs from `frontend/` (see Frontend). The simpler demo page is served by FastAPI and needs no Node.
 
 ## Datasets
 
@@ -175,7 +207,7 @@ uv run pytest
 | Path | Contents |
 | --- | --- |
 | `backend/` | FastAPI app and tests |
-| `web/` | Next.js frontend |
+| `frontend/` | React frontend (Lovable design), reads `frontend/demo/demo.json` or the demo API |
 | `data/stress/` | Stress dataset: generated notes with injected errors |
 | `data/aci/` | ACI-Bench dataset: public notes, reference coding, claims |
 | `evals/` | Eval reports (`evals/results/`, not committed); the harness code is in `backend/src/margin/evals/` |
