@@ -5,6 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite dev",
+    "demo": "npm install --no-audit --no-fund --silent && vite dev --port 5173 --open",
     "build": "vite build",
     "build:dev": "vite build --mode development",
     "preview": "vite preview",
