@@ -16,7 +16,11 @@ The frontend in `frontend/` is a React app (TanStack Start, Vite, Tailwind) desi
 cd frontend && npm run demo
 ```
 
-This installs packages if needed, then starts the app on http://localhost:5173 and opens it in your browser.
+This installs packages if needed, then starts the app on http://localhost:5173 and opens it in your browser. The landing page is at `/`, and the demo is at `/demo` (review) and `/demo/evaluation`. To open a given chart, use a link like `/demo?chart=syn-0030`.
+
+![Landing page: headline, buttons to open the demo or the GitHub repo, and a static picture of a flagged finding with its quote highlighted in the note](docs/landing.png)
+
+The landing page's result numbers are placeholders (`XX%`), shown with a dashed underline. Fill them in at the top of `frontend/src/routes/index.tsx`; search for `FILL IN`.
 
 **Data.** By default the page reads `frontend/demo/demo.json`, a static export of the saved stress dev-split results. It makes no API or model calls. To refresh the file after a new eval run, run this from `backend/` (it reads saved files only):
 
