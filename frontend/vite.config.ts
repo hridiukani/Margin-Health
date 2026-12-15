@@ -15,4 +15,8 @@ export default defineConfig({
     // nitro/vite builds from this
     server: { entry: "server" },
   },
+  // "FastAPI" data source on the review page: /api/demo/* goes to the Margin backend.
+  vite: {
+    server: { proxy: { "/api": process.env["MARGIN_API_URL"] ?? "http://127.0.0.1:8000" } },
+  },
 });
