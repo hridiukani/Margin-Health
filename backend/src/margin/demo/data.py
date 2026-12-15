@@ -28,6 +28,18 @@ DATASET, SPLIT = "stress", "dev"
 REPORTS_DIR = REPO_ROOT / "evals" / "results"
 BASELINE_PROMPT = "agent-v2"
 
+# What each prompt version changed, for the eval page's version history (see agent/prompt.py).
+PROMPT_CHANGES = {
+    "agent-v2": ("Baseline review prompt",
+                 "AMA 2021 MDM rules and ICD-10 rules; findings quote the note word for word."),
+    "agent-v3a": ("Add the problem complexity rubric",
+                  "AMA 2021 problem definitions with short examples: one stable chronic illness is low, "
+                  "two or more is moderate, an acute uncomplicated illness is low."),
+    "agent-v3b": ("Add the data and risk rubrics",
+                  "Prescription drug management, including continuing a prescription, is moderate risk. "
+                  "Data counts unique tests, with no credit when the note documents none."),
+}
+
 # What each MDM rating means under the 2021 AMA office-visit table. The agent returns
 # only the ratings, so the page explains the level rather than the agent's reasoning.
 MDM_MEANING = {
@@ -291,6 +303,9 @@ def _column(title: str, r: dict[str, Any]) -> dict[str, Any]:
         "prompt_fingerprint": r["run"].get("prompt_fingerprint"),
         "generated_at": r["generated_at"],
         "charts": {"scored": c["scored"], "selected": c["selected"], "stale": c.get("stale", 0)},
+        "complete": _complete(r),
+        "by_issue_type": {t: {"label": ISSUE_LABELS.get(t, t), "recall": v["recall"], "gold": v["gold"], "tp": v["tp"]}
+                          for t, v in m.get("by_issue_type", {}).items()},
         "metrics": {
             "flag_precision": flags["precision"], "flag_recall": flags["recall"], "flag_f1": flags["f1"],
             "clean_flagged": flags["fp"], "clean_charts": flags["clean_charts"],
@@ -324,8 +339,12 @@ def eval_summary(reports_dir: Path | None = None) -> dict[str, Any]:
         test = latest.get((best["run"]["run_key"], "test"))
         if test and test["charts"]["scored"]:
             columns.append(_column("Current best (held-out test)", test))
+    history = [{**_column(r["run"]["prompt_version"], r),
+                "change": dict(zip(("title", "detail"), PROMPT_CHANGES.get(r["run"]["prompt_version"], ("", ""))))}
+               for r in sorted(dev.values(), key=lambda r: r["run"]["prompt_version"])]
     return {
         "columns": columns,
+        "history": history,
         "test_pending": bool(best) and not any(c["split"] == "test" for c in columns),
         "note": "Dev charts are used for prompt work; the held-out test split is scored once a prompt is final.",
     }
