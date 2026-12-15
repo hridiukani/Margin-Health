@@ -120,6 +120,7 @@ def _report(tmp_path, run_key, split, prompt, f1, scored=30, pending=0, stale=0,
            "metrics": {"chart_flags": {"precision": 0.5, "recall": 0.5, "f1": f1, "fp": 1, "clean_charts": 12},
                        "em_level": {"accuracy": 0.5, "correct": 15, "total": 30},
                        "icd10": {"precision": 0.7, "recall": 0.8}, "grounding": {"rate": 0.9},
+                       "by_issue_type": {"em_level_too_high": {"tp": 2, "fp": 1, "fn": 1, "recall": 2 / 3, "gold": 3}},
                        "usage": {"tokens_per_chart": 1200, "latency_p50_s": 1.0, "cost_per_chart_usd": 0.0015}}}
     (tmp_path / f"{run_key}_{split}_{when[-8:].replace(':', '')}.json").write_text(json.dumps(rep), encoding="utf-8")
 
@@ -148,4 +149,10 @@ def test_incomplete_runs_are_not_the_current_best(runs, tmp_path):
     reports.mkdir()
     _report(reports, v2, "dev", "agent-v2", 0.70)
     _report(reports, v3b, "dev", "agent-v3b", 0.90, scored=8, pending=22, stale=1)
-    assert [c["title"] for c in d.eval_summary(reports)["columns"]] == ["Baseline (dev)"]
+    s = d.eval_summary(reports)
+    assert [c["title"] for c in s["columns"]] == ["Baseline (dev)"]
+    # The version history still lists it, marked incomplete, with what the version changed.
+    assert [(h["prompt_version"], h["complete"]) for h in s["history"]] == [("agent-v2", True), ("agent-v3b", False)]
+    assert s["history"][1]["change"]["title"] == d.PROMPT_CHANGES["agent-v3b"][0]
+    assert s["history"][0]["by_issue_type"]["em_level_too_high"] == {
+        "label": "E/M level billed too high", "recall": 2 / 3, "gold": 3, "tp": 2}
