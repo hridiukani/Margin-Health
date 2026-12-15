@@ -2,6 +2,14 @@
 
 Short notes on design decisions and surprising results, newest first.
 
+## 2026-12-14: Lovable frontend wired to real data
+
+- **The Lovable design is copied into `frontend/` unchanged and then wired up**, so its markup, classes, colors and fonts stay as designed. Only placeholder values were replaced with real ones. The app is React with TanStack Start, not the Next.js `web/` app the original plan named. `web/` is still empty.
+- **Data comes from one static export by default** (`frontend/demo/demo.json`, built by `margin.demo.export` from saved runs). Each chart entry has the same shape as the `/api/demo` responses, so one adapter serves both the static file and the FastAPI toggle. The toggle reaches the backend through a Vite dev proxy, so the backend needed no CORS change.
+- **"Flagged" in the chart list means the agent flagged the chart**, not the gold label, so nothing from the answer key shows before it's revealed. The 3 charts whose saved reviews are stale have no status dot and appear only under "All charts".
+- **Mapped design slots:** the MDM card reasons are the AMA meaning of each rating (the agent returns no reasons). "Based on N of 3 elements" counts the elements at or above the level the median sets. Notes have no visit date, so the date slot says "Synthetic record".
+- **The agent-v3a run grounds every quote**, so the default export never shows the "Quote not found" badge. To see it, use the v2 run (`DEMO_RUN=...agent-v2...`, syn-0056).
+
 ## 2026-12-14: Demo UI
 
 - **Static page served by FastAPI**, not Next.js: `web/` was still empty, and a static page needs no Node and starts with one command (`uv run python -m margin.demo`). It uses the same app and endpoints as the API (`/api/demo/*`).
