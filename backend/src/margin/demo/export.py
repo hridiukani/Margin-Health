@@ -58,7 +58,7 @@ def main() -> None:
     load_dotenv()  # DEMO_RUN
     export = build_export(args.run)
     args.out.parent.mkdir(parents=True, exist_ok=True)
-    args.out.write_text(json.dumps(export, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
+    args.out.write_text(json.dumps(export, indent=1, ensure_ascii=False) + "\n", encoding="utf-8", newline="\n")
     shown = sum(c["review"]["available"] for c in export["charts"])
     print(f"Wrote {args.out} ({args.out.stat().st_size / 1024:.0f} KB): {len(export['charts'])} dev charts, "
           f"{shown} with a saved review from {export['run']['run_key'] if export['run'] else 'no run'}")
