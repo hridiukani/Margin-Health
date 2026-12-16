@@ -15,7 +15,7 @@ REAL_LOCK = Path(prompt.__file__).with_name("prompt_lock.json")
 
 
 def test_lock_covers_every_version_used_so_far():
-    assert {"agent-v2", "agent-v3a", "agent-v3b"} <= set(json.loads(REAL_LOCK.read_text(encoding="utf-8")))
+    assert {"agent-v2", "agent-v3a", "agent-v3b", "agent-v3c"} <= set(json.loads(REAL_LOCK.read_text(encoding="utf-8")))
 
 
 @pytest.mark.parametrize("version, digest", sorted(json.loads(REAL_LOCK.read_text(encoding="utf-8")).items()))
