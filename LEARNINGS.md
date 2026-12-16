@@ -2,6 +2,12 @@
 
 Short notes on design decisions and surprising results, newest first.
 
+## 2026-12-15: What the quote check hides, and agent-v3d
+
+- **The quote check hides rule-breaking more than it did.** Without it, v3c would flag 3 of 12 clean charts instead of 1, and v3b 4 instead of 3. v3c's precision on `uncoded_chronic_condition` would be 33.3%, not 60.0%. The check hid no correct finding in either run.
+- **agent-v3d is built and frozen, but not run.** It is v3c plus the official description of each billed ICD-10 code, looked up in code, so a chart still takes one request. The system prompt gains one sentence saying the descriptions are there. Tests pin the description table and the user prompt format, because the prompt lock only covers the system prompt.
+- **Descriptions come from NLM, not our own data.** All 25 codes billed in the stress set are valid. The ACI reference drafts are less reliable: 10 codes known to the project aren't in NLM's list (for example M54.5), and some drafted descriptions belong to another condition (Q63.2 is "Ectopic kidney", drafted as "Renal hypoplasia"). Check code and description together when reviewing those drafts.
+
 ## 2026-12-15: Decision rule for the single test run (set before agent-v3d runs)
 
 - **Rule.** Use agent-v3d for the single held-out test run only if it beats agent-v3c on dev by at least 3 charts net on E/M level accuracy, without a drop in flag recall. Otherwise use agent-v3c.
