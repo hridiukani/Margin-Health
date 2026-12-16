@@ -2,6 +2,13 @@
 
 Short notes on design decisions and surprising results, newest first.
 
+## 2026-12-15: Rechecking 11 ACI draft codes (validate-v2)
+
+- **What changed.** History codes no longer need treatment at this visit, and the model may not code a detail the note doesn't state. It must pick the unspecified code and say why. The offered list now also includes 5 codes matching the note's own quote, because F32.A (Depression, unspecified) wasn't on the list for D2N090.
+- **Result.** 11 codes in 11 charts, gpt-oss-120b, 20,516 tokens. Warnings across the 50 drafts went from 8 to 4. The rules fixed D2N169 (aura), D2N028 (constipation type) and the history codes in D2N017 and D2N148.
+- **The model still infers detail when told not to.** D2N058 stays acute systolic heart failure, D2N090 stays recurrent depression even with F32.A offered, and D2N034 and D2N194 stay impingement syndrome. D2N116 got worse: it lost the right side, which the note states. D2N153 is now an active fracture code for an old injury.
+- **Decision.** Leave these for human review instead of tuning the prompt against 11 charts.
+
 ## 2026-12-15: Validation pass over the ACI drafts (validate-v1)
 
 - **What changed.** After drafting, any code that disagrees with the official list goes back to the model once, with its official description and the official codes close to it. A code only settles if the model saw its official description. Otherwise it stays as drafted and keeps its warning.
