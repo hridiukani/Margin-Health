@@ -2,6 +2,23 @@
 
 Short notes on design decisions and surprising results, newest first.
 
+## 2026-12-15: Dev runs finished for v2, v3a, v3b; agent-v3c adds the history rule
+
+- **All four versions now have all 30 dev charts** on qwen3.8-27b, under the frozen labels. One run per version; no test-split calls.
+
+  | Dev, 30 charts | v2 | v3a | v3b | v3c |
+  | --- | --- | --- | --- | --- |
+  | E/M level accuracy | 40.0% (12) | 66.7% (20) | 80.0% (24) | 86.7% (26) |
+  | Leveled too low / too high | 17 / 1 | 7 / 3 | 4 / 2 | 2 / 2 |
+  | Clean charts flagged (of 12) | 10 | 7 | 3 | 1 |
+  | Flag precision | 60.0% | 69.6% | 83.3% | 93.3% |
+  | Flag recall | 83.3% | 88.9% | 83.3% | 77.8% |
+  | Flag F1 | 69.8% | 78.0% | 83.3% | 84.8% |
+
+- **v3c traded recall for precision.** It misses 4 of 18 error charts (syn-0012, 0046, 0050, 0060); v3b missed 3. The v3b to v3c differences are a few charts each way, and the history rule doesn't mention levels, so some of the level change may be run-to-run variation.
+- **The model still breaks the history rule sometimes.** On clean charts syn-0010 and syn-0041 it reported history-only conditions, but stitched the quotes together with "...", so the grounding check discarded them. Without that check v3c would flag 3 clean charts, not 1. The grounding rate fell from 81.8% to 63.6% (7 of 11 quotes).
+- **Groq now enforces 1,000 output tokens per minute on Qwen**, counted from the requested cap. Our cap of 1,024 was rejected as "request too large", and the retries used up requests. The cap is now 512 (longest real answer so far: 373), and these runs were paced with `LLM_RPM_LIMIT=3`.
+
 ## 2026-12-14: Landing page
 
 - **A landing page at `/`, with the demo moved to `/demo`** (review) and `/demo/evaluation`. A `/demo` layout route holds the app header, so the landing page has its own nav. The old `/evaluation` link redirects.
