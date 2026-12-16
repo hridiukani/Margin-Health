@@ -27,7 +27,7 @@ GOOD = {
     "mdm": {"problems": "moderate", "data": "straightforward", "risk": "moderate", "rationale": "Uncontrolled HTN, Rx change."},
     "em_level": "99214",
     "codes": [
-        {"code": "i10", "description": "Essential hypertension", "chronic": True, "quote": "Increase   lisinopril to 20 mg daily."},
+        {"code": "i10", "description": "Essential (primary) hypertension", "chronic": True, "quote": "Increase   lisinopril to 20 mg daily."},
         {"code": "I10", "description": "dup", "chronic": True, "quote": "Hypertension."},
     ],
     "history_only": [{"code": "M109", "description": "Gout, unspecified", "quote": "history of hypertension and gout"}],
@@ -88,7 +88,7 @@ def test_em_level_comes_from_mdm_elements_not_stated_level():
 
 
 def test_fabricated_quote_is_flagged():
-    raw = {**GOOD, "codes": [{"code": "I10", "description": "HTN", "chronic": True, "quote": "BP 190/110 in clinic"}]}
+    raw = {**GOOD, "codes": [{"code": "I10", "description": "Essential (primary) hypertension", "chronic": True, "quote": "BP 190/110 in clinic"}]}
     rec = draft.draft_note(FakeLLM([raw]), _note())
     assert rec["codes"][0]["quote_found"] is False
     assert any("not found" in w for w in rec["draft"]["warnings"])
@@ -114,7 +114,7 @@ def test_unusable_drafts_raise(raw):
 
 
 def test_history_only_excludes_coded_conditions():
-    raw = {**GOOD, "history_only": [{"code": "I10", "description": "HTN", "quote": "history of hypertension"}]}
+    raw = {**GOOD, "history_only": [{"code": "I10", "description": "Essential (primary) hypertension", "quote": "history of hypertension"}]}
     rec = draft.draft_note(FakeLLM([raw]), _note())
     assert rec["history_only"] == []
 
@@ -192,3 +192,51 @@ def test_cli_eval_subset_limits_notes(monkeypatch):
 
 def test_prompt_contains_note_verbatim():
     assert NOTE_TEXT in draft.build_user_prompt(NOTE_TEXT)
+
+
+# --- checking codes against the official list ------------------------------
+
+UNOFFICIAL = {**GOOD, "codes": [{"code": "M54.5", "description": "Low back pain", "chronic": False, "quote": "Hypertension."}]}
+FIX = {"items": [{"item": 1, "code": "M54.50", "reason": "unspecified"}]}
+
+
+def test_drafting_checks_codes_with_one_extra_request():
+    llm = FakeLLM([UNOFFICIAL, FIX])
+    rec = draft.draft_note(llm, _note())
+    assert llm.calls == 2
+    assert rec["codes"][0]["code"] == "M54.50" and rec["verified"] is False
+
+
+def test_draft_survives_a_failed_check_and_is_checked_later(tmp_path):
+    class CheckFails(FakeLLM):
+        def _call(self, *args, **kwargs):
+            if self.calls == 1:
+                raise LLMError("boom")
+            return super()._call(*args, **kwargs)
+
+    out = tmp_path / "rc.jsonl"
+    draft.draft_all(CheckFails([UNOFFICIAL]), [_note()], out, log=lambda *_: None)
+    assert read_jsonl(out)[0]["codes"][0]["code"] == "M54.5"
+
+    stats = draft.validate_all(FakeLLM([FIX]), [_note()], out, log=lambda *_: None)
+    assert (stats["checked"], stats["tokens"]) == (1, 1200)
+    assert read_jsonl(out)[0]["codes"][0]["code"] == "M54.50"
+
+
+def test_validate_all_asks_once_and_skips_clean_and_verified(tmp_path):
+    out = tmp_path / "rc.jsonl"
+    item = {"code": "M54.5", "description": "Low back pain", "chronic": False, "quote": "Hypertension.", "quote_found": True}
+
+    def rec(note_id, verified=False, **changes):
+        return {"note_id": note_id, "verified": verified, "em_level": "99213", "mdm": {}, "codes": [{**item, **changes}],
+                "history_only": [], "draft": {"warnings": []}, "review": None}
+
+    records = [rec("D2N001"), rec("D2N002", verified=True), rec("D2N003", code="I10", description="Essential (primary) hypertension")]
+    write_jsonl(out, records)
+    notes = [_note(r["note_id"]) for r in records]
+    none_fits = {"items": [{"item": 1, "code": None, "reason": "none fits"}]}
+    llm = FakeLLM([none_fits])
+    assert draft.validate_all(llm, notes, out, log=lambda *_: None)["checked"] == 1
+    assert draft.validate_all(llm, notes, out, log=lambda *_: None)["to_check"] == 0  # still flagged, but already asked
+    assert llm.calls == 1
+    assert read_jsonl(out)[1:] == records[1:]
