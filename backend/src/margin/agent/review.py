@@ -29,7 +29,9 @@ from margin.llm.provider import LLMError, Provider, complete_json
 
 logger = logging.getLogger("margin.agent")
 
-MAX_OUTPUT_TOKENS = 1024
+# Groq's free plan rejects a Qwen request whose cap exceeds 1000 output tokens/min.
+# Real reviews use under 400; a truncated one fails to parse and is recorded as failed.
+MAX_OUTPUT_TOKENS = 512
 
 
 class AgentOutputError(LLMError):
