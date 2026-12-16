@@ -77,6 +77,12 @@ def test_v3b_adds_only_the_mdm_rubrics_to_v2():
         assert rule in prompt.PROBLEMS_RUBRIC
 
 
+def test_v3c_adds_only_the_history_rule_to_v3b():
+    v3b, v3c = prompt.PROMPTS["agent-v3b"], prompt.PROMPTS["agent-v3c"]
+    assert prompt.HISTORY_RULE in v3c and prompt.HISTORY_RULE not in v3b
+    assert v3c.replace(prompt.HISTORY_RULE + "\n\n", "") == v3b
+
+
 def test_v3_risk_and_data_rules():
     assert "CONTINUING an existing prescription" in prompt.RISK_RUBRIC
     assert "prescription drug management = moderate" in prompt.RISK_RUBRIC
