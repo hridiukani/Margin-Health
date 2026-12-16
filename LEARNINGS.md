@@ -2,6 +2,13 @@
 
 Short notes on design decisions and surprising results, newest first.
 
+## 2026-12-15: Validation pass over the ACI drafts (validate-v1)
+
+- **What changed.** After drafting, any code that disagrees with the official list goes back to the model once, with its official description and the official codes close to it. A code only settles if the model saw its official description. Otherwise it stays as drafted and keeps its warning.
+- **Result.** 39 existing drafts checked with gpt-oss-120b (not redrafted, so E/M levels are untouched): 68,450 tokens. Of 50 flagged codes, 31 were replaced, 11 confirmed and 8 left unresolved. Warnings went from 50 to 8, in 6 charts.
+- **Fewer warnings isn't the same as correct codes.** Once the official description is stored, the warning disappears even if the code is wrong. The review tool therefore shows the first draft and the model's reason (`~~`). Some replacements add detail the note doesn't have, such as "without aura" in D2N169 and impingement syndrome for rotator cuff tendinopathy in D2N034, D2N116 and D2N194.
+- **Prompt flaw.** The shared rules say to code only conditions treated at this visit, and the model applied that to history-only items. At least 4 of the 8 unresolved codes were refused for that reason. They were not asked again, since each chart gets one request.
+
 ## 2026-12-15: 39 of the 50 ACI draft codings have a code or description problem
 
 - **What happened.** The ACI review tool now checks every drafted code against the full CMS FY2027 ICD-10-CM list (74,879 billable codes). Of 102 billed codes, 13 aren't in the list and 29 have a description that isn't the code's official one. Of 17 history-only codes, 1 and 7.
