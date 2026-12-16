@@ -5,6 +5,9 @@ change the MDM elements (which set the E/M level), add or delete codes, edit
 quotes, toggle chronic, and edit history-only conditions. Every change is
 saved immediately; `v` marks the coding verified.
 
+`!!` marks a code that isn't in the official ICD-10-CM list, or a description that
+isn't the code's official one. It is a prompt to look, and doesn't block verifying.
+
 Usage:
     uv run python -m margin.data.aci.review           # next unverified notes
     uv run python -m margin.data.aci.review --id D2N005
@@ -20,6 +23,7 @@ from pathlib import Path
 from typing import Any, Callable
 
 from margin.data.aci.draft import REFERENCE_CODING
+from margin.data.icd10cm import code_warning
 from margin.data.schema import normalize_code
 from margin.grounding import quote_in_note
 from margin.data.aci.source import SOURCE_NOTES
@@ -90,6 +94,7 @@ class Reviewer:
             chronic = " [chronic]" if c.get("chronic") else ""
             self.say(f"  {i}. {c['code']}  {c['description']}{chronic}")
             self.say(f"       {flag}\"{c['quote']}\"")
+            self._warn(c)
         self.say("HISTORY ONLY (mentioned, not addressed):")
         if not rec["history_only"]:
             self.say("  (none)")
@@ -97,10 +102,17 @@ class Reviewer:
             flag = "ok " if h["quote_found"] else "?? "
             self.say(f"  {i}. {h['code']}  {h['description']}")
             self.say(f"       {flag}\"{h['quote']}\"")
+            self._warn(h)
         warnings = (rec.get("draft") or {}).get("warnings") or []
         if warnings and rec.get("review") is None:
             self.say("DRAFT WARNINGS: " + "; ".join(warnings))
         self.say("('??' = quote not found verbatim in the note)")
+
+    def _warn(self, item: dict[str, Any]) -> None:
+        """Flag a code that isn't official, or a description that isn't that code's."""
+        warning = code_warning(item["code"], item["description"])
+        if warning:
+            self.say(f"       !! {warning}")
 
     # --- prompts --------------------------------------------------------
 

@@ -107,3 +107,37 @@ def test_invalid_inputs_do_not_crash(session):
     saved, out = session(["zz", "a", "not-a-code", "d", "9", "l", "x", "v"])
     assert saved[0]["verified"] is True
     assert "Unknown choice" in out and "not a valid ICD-10-CM code" in out and "Not a valid number" in out
+
+
+def test_code_missing_from_the_official_list_is_flagged(session):
+    rec = _record()
+    rec["codes"][0].update(code="R51", description="Headache")
+    _, out = session(["s"], [rec])
+    assert "!! R51 is not in the official ICD-10-CM" in out
+
+
+def test_wrong_description_is_flagged_for_billed_and_history_codes(session):
+    rec = _record()
+    rec["codes"][0].update(code="Q63.2", description="Renal hypoplasia")
+    rec["history_only"] = [{"code": "Z98.1", "description": "Bone graft", "quote": "History of gout.", "quote_found": True}]
+    _, out = session(["s"], [rec])
+    assert 'Q63.2 is officially "Ectopic kidney"' in out
+    assert 'Z98.1 is officially "Arthrodesis status"' in out
+
+
+def test_official_code_and_description_are_not_flagged(session):
+    rec = _record()
+    rec["codes"][0]["description"] = "Essential (primary) hypertension"
+    _, out = session(["s"], [rec])
+    assert "!!" not in out
+
+
+def test_warning_clears_once_the_code_is_fixed_and_never_blocks_verify(session):
+    rec = _record()
+    rec["codes"][0].update(code="R51", description="Headache")
+    fix = ["d", "1", "a", "R51.9", "Headache, unspecified", "n", "Increase lisinopril."]
+    _, out = session([*fix, "s"], [rec])
+    assert out.count("!!") == 1 and "R51.9  Headache, unspecified" in out
+    rec = _record()
+    rec["codes"][0].update(code="R51", description="Headache")
+    assert session(["v"], [rec])[0][0]["verified"]
