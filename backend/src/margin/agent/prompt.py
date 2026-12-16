@@ -19,6 +19,7 @@ from pathlib import Path
 from typing import Any
 
 from margin.coding_rules import ICD10_RULES, MDM_RULES
+from margin.data.icd10 import describe
 
 _HEAD = """You are an outpatient coding auditor. Review the SUBMITTED CLAIM against the VISIT NOTE.
 
@@ -83,6 +84,8 @@ Examples:
 - Past medical history lists gout and the medications list allopurinol, but the assessment and plan do not mention gout = no finding.
 - The assessment says "Gout, no flares. Continue allopurinol." and gout is not billed = uncoded_chronic_condition."""
 
+CLAIM_DESCRIPTIONS_NOTE = "Each billed ICD-10-CM code in the submitted claim is listed with its official description."
+
 PROMPTS: dict[str, str] = {
     "agent-v2": _assemble(),
     # Problem complexity rubric only (first used as "agent-v3", fingerprint 0f3c05ee).
@@ -91,7 +94,11 @@ PROMPTS: dict[str, str] = {
     "agent-v3b": _assemble(PROBLEMS_RUBRIC, DATA_RUBRIC, RISK_RUBRIC),
     # agent-v3b plus the rule for conditions found only in history or the medication list.
     "agent-v3c": _assemble(PROBLEMS_RUBRIC, DATA_RUBRIC, RISK_RUBRIC, HISTORY_RULE),
+    # agent-v3c plus the billed codes' descriptions, looked up in code (see build_user_prompt).
+    "agent-v3d": _assemble(PROBLEMS_RUBRIC, DATA_RUBRIC, RISK_RUBRIC, HISTORY_RULE, CLAIM_DESCRIPTIONS_NOTE),
 }
+# Versions whose user prompt lists each billed code with its description.
+DESCRIBED_CLAIM_VERSIONS = frozenset({"agent-v3d"})
 DEFAULT_PROMPT_VERSION = "agent-v2"
 
 # Back-compat aliases for the default version.
@@ -116,13 +123,18 @@ def prompt_fingerprint(version: str | None = None) -> str:
     return text_fingerprint(get_prompt(version))
 
 
-def build_user_prompt(note: dict[str, Any]) -> str:
-    """Only the note text and the submitted claim; never anything from the gold label."""
+def build_user_prompt(note: dict[str, Any], version: str | None = None) -> str:
+    """Only the note text and the submitted claim; never anything from the gold label.
+
+    For DESCRIBED_CLAIM_VERSIONS each billed code carries its official description,
+    looked up from a saved table, so a chart still takes one model request.
+    """
     claim = note["submitted_claim"]
-    return (
-        f"<note>\n{note['note_text'].strip()}\n</note>\n"
-        f"Submitted claim: E/M {claim['em_level']}; ICD-10-CM {', '.join(claim['icd10_codes'])}"
-    )
+    text = f"<note>\n{note['note_text'].strip()}\n</note>\n"
+    if (version or DEFAULT_PROMPT_VERSION) not in DESCRIBED_CLAIM_VERSIONS:
+        return text + f"Submitted claim: E/M {claim['em_level']}; ICD-10-CM {', '.join(claim['icd10_codes'])}"
+    codes = "\n".join(f"- {c}: {describe(c) or '(description not available)'}" for c in claim["icd10_codes"])
+    return text + f"Submitted claim: E/M {claim['em_level']}\nICD-10-CM codes billed:\n{codes}"
 
 
 # --- versions used by eval runs ----------------------------------------------

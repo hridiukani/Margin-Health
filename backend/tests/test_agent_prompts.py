@@ -14,8 +14,8 @@ from tests.test_agent_review import NOTE, MockLLM, response
 REAL_LOCK = Path(prompt.__file__).with_name("prompt_lock.json")
 
 
-def test_lock_covers_every_version_used_so_far():
-    assert {"agent-v2", "agent-v3a", "agent-v3b", "agent-v3c"} <= set(json.loads(REAL_LOCK.read_text(encoding="utf-8")))
+def test_lock_covers_every_frozen_version():
+    assert {"agent-v2", "agent-v3a", "agent-v3b", "agent-v3c", "agent-v3d"} <= set(json.loads(REAL_LOCK.read_text(encoding="utf-8")))
 
 
 @pytest.mark.parametrize("version, digest", sorted(json.loads(REAL_LOCK.read_text(encoding="utf-8")).items()))
@@ -81,6 +81,33 @@ def test_v3c_adds_only_the_history_rule_to_v3b():
     v3b, v3c = prompt.PROMPTS["agent-v3b"], prompt.PROMPTS["agent-v3c"]
     assert prompt.HISTORY_RULE in v3c and prompt.HISTORY_RULE not in v3b
     assert v3c.replace(prompt.HISTORY_RULE + "\n\n", "") == v3b
+
+
+def test_v3d_adds_only_the_description_note_to_v3c():
+    v3c, v3d = prompt.PROMPTS["agent-v3c"], prompt.PROMPTS["agent-v3d"]
+    assert v3d.replace(prompt.CLAIM_DESCRIPTIONS_NOTE + "\n\n", "") == v3c != v3d
+
+
+def test_v3d_user_prompt_lists_billed_codes_with_descriptions():
+    note = {"note_text": " Cough for a week. ", "submitted_claim": {"em_level": "99213", "icd10_codes": ["J20.9", "ZZZ.99"]}}
+    # The exact text is part of the frozen version: change it only in a new version.
+    assert prompt.build_user_prompt(note, "agent-v3d") == (
+        "<note>\nCough for a week.\n</note>\nSubmitted claim: E/M 99213\nICD-10-CM codes billed:\n"
+        "- J20.9: Acute bronchitis, unspecified\n- ZZZ.99: (description not available)")
+
+
+@pytest.mark.parametrize("version", [None, "agent-v2", "agent-v3a", "agent-v3b", "agent-v3c"])
+def test_earlier_versions_keep_the_plain_claim_line(version):
+    note = {"note_text": "Cough.", "submitted_claim": {"em_level": "99213", "icd10_codes": ["J20.9", "I10"]}}
+    assert prompt.build_user_prompt(note, version) == (
+        "<note>\nCough.\n</note>\nSubmitted claim: E/M 99213; ICD-10-CM J20.9, I10")
+
+
+def test_v3d_review_makes_one_call_with_the_descriptions():
+    llm = MockLLM(response([], verdict="pass"))
+    agent.review_note(llm, NOTE, prompt_version="agent-v3d")
+    assert len(llm.prompts) == 1
+    assert llm.prompts[0][:2] == (prompt.PROMPTS["agent-v3d"], prompt.build_user_prompt(NOTE, "agent-v3d"))
 
 
 def test_v3_risk_and_data_rules():

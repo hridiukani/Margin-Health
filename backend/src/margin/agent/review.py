@@ -96,7 +96,7 @@ def review_note(
     version = prompt_version or DEFAULT_PROMPT_VERSION
     system = system_prompt if system_prompt is not None else get_prompt(version)
     raw, result = complete_json(
-        llm, system, build_user_prompt(note), max_tokens=MAX_OUTPUT_TOKENS, tag=tag or note.get("note_id")
+        llm, system, build_user_prompt(note, version), max_tokens=MAX_OUTPUT_TOKENS, tag=tag or note.get("note_id")
     )
     return build_review(note, raw, result.usage_record(), dataset=dataset, prompt_version=version)
 
