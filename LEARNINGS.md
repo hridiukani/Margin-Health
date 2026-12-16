@@ -2,6 +2,12 @@
 
 Short notes on design decisions and surprising results, newest first.
 
+## 2026-12-15: Decision rule for the single test run (set before agent-v3d runs)
+
+- **Rule.** Use agent-v3d for the single held-out test run only if it beats agent-v3c on dev by at least 3 charts net on E/M level accuracy, without a drop in flag recall. Otherwise use agent-v3c.
+- **In numbers.** v3c's saved dev run has 26 of 30 levels correct and flags 14 of 18 error charts. So v3d needs at least 29 of 30 levels correct and at least 14 of 18 error charts flagged, on all 30 dev charts.
+- **Why set it now.** v3d has not been run on any chart. Fixing the rule first means the choice can't be fitted to its results.
+
 ## 2026-12-15: Dev runs finished for v2, v3a, v3b; agent-v3c adds the history rule
 
 - **All four versions now have all 30 dev charts** on qwen3.8-27b, under the frozen labels. One run per version; no test-split calls.
