@@ -38,7 +38,7 @@ Each item below is a drafted code whose diagnosis wording does not match the off
 4. If no listed code fits, return null. Do not pick a code that is only roughly right, and do not return a code that isn't listed.
 
 Return JSON only, in exactly this shape, with one entry per item:
-{{"items": [{{"item": 1, "code": "X00.0 or null", "reason": "under 20 words"}}]}}""".replace("{{", "{").replace("}}", "}")
+{{"items": [{{"item": 1, "code": "X00.0 or null", "reason": "under 20 words"}}]}}"""
 )
 
 
@@ -68,8 +68,9 @@ def _answers(text: str, count: int) -> dict[int, dict[str, Any]]:
     raw = parse_json(text).get("items")
     answers: dict[int, dict[str, Any]] = {}
     for entry in raw if isinstance(raw, list) else []:
-        if isinstance(entry, dict) and entry.get("item") in range(1, count + 1):
-            answers.setdefault(int(entry["item"]), entry)
+        number = str(entry.get("item")) if isinstance(entry, dict) else ""
+        if number.isdigit() and 1 <= int(number) <= count:
+            answers.setdefault(int(number), entry)
     return answers
 
 
