@@ -38,6 +38,10 @@ PROMPT_CHANGES = {
     "agent-v3b": ("Add the data and risk rubrics",
                   "Prescription drug management, including continuing a prescription, is moderate risk. "
                   "Data counts unique tests, with no credit when the note documents none."),
+    "agent-v3c": ("Add the history rule",
+                  "Conditions found only in the history or the medication list are not uncoded diagnoses."),
+    "agent-v3d": ("Describe the billed codes",
+                  "Each billed ICD-10 code is listed with its official description, looked up in code."),
 }
 
 # What each MDM rating means under the 2021 AMA office-visit table. The agent returns

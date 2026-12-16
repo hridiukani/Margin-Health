@@ -156,3 +156,9 @@ def test_incomplete_runs_are_not_the_current_best(runs, tmp_path):
     assert s["history"][1]["change"]["title"] == d.PROMPT_CHANGES["agent-v3b"][0]
     assert s["history"][0]["by_issue_type"]["em_level_too_high"] == {
         "label": "E/M level billed too high", "recall": 2 / 3, "gold": 3, "tp": 2}
+
+
+def test_every_prompt_version_says_what_it_changed():
+    from margin.agent.prompt import PROMPTS
+
+    assert set(d.PROMPT_CHANGES) == set(PROMPTS)
