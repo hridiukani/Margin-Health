@@ -77,13 +77,20 @@ RISK_RUBRIC = """How to rate "risk" (risk of the patient management decided at t
 - high: drug therapy requiring intensive monitoring for toxicity, a decision regarding hospitalization, emergency or major surgery with risk factors, or de-escalation of care.
 Examples: "Continue allopurinol 300 mg daily." = prescription drug management = moderate. "OTC antacids as needed." = low."""
 
+HISTORY_RULE = """Conditions that appear only in history or the medication list:
+A condition that appears only in the past medical history, or is only implied by a drug on the medication list, is NOT an uncoded_chronic_condition. Do not report it and do not add it to icd10. Report uncoded_chronic_condition only when the assessment or plan evaluates, monitors, or treats the condition at this visit and its code is not billed.
+Examples:
+- Past medical history lists gout and the medications list allopurinol, but the assessment and plan do not mention gout = no finding.
+- The assessment says "Gout, no flares. Continue allopurinol." and gout is not billed = uncoded_chronic_condition."""
+
 PROMPTS: dict[str, str] = {
     "agent-v2": _assemble(),
     # Problem complexity rubric only (first used as "agent-v3", fingerprint 0f3c05ee).
     "agent-v3a": _assemble(PROBLEMS_RUBRIC),
     # Adds the data and risk rubrics (first used as "agent-v3", fingerprint 9269076e).
     "agent-v3b": _assemble(PROBLEMS_RUBRIC, DATA_RUBRIC, RISK_RUBRIC),
-    # The next version is agent-v3c.
+    # agent-v3b plus the rule for conditions found only in history or the medication list.
+    "agent-v3c": _assemble(PROBLEMS_RUBRIC, DATA_RUBRIC, RISK_RUBRIC, HISTORY_RULE),
 }
 DEFAULT_PROMPT_VERSION = "agent-v2"
 
