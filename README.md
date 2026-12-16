@@ -101,7 +101,7 @@ Built from [ACI-Bench](https://github.com/wyim/aci-bench) (CC BY 4.0, no real pa
 
 ```bash
 uv run python -m margin.data.aci.source        # 1. download (pinned commit) and extract 207 notes
-uv run python -m margin.data.aci.draft         # 2. LLM drafts E/M level + ICD-10 codes with quotes (verified: false)
+uv run python -m margin.data.aci.draft         # 2. LLM drafts E/M level + ICD-10 codes with quotes, checked against the official code list (verified: false)
 uv run python -m margin.data.aci.review        # 3. step through drafts: verify or fix each one
 uv run python -m margin.data.aci.claims        # 4. build claims (about 40% clean) from verified codings
 ```
