@@ -4,11 +4,11 @@
  "split": "dev",
  "disclaimer": "Synthetic charts only. Margin is a demo, not for clinical or billing use.",
  "run": {
-  "run_key": "stress-all-qwen-qwen3.8-27b-agent-v3a-0f3c05ee",
+  "run_key": "stress-all-qwen-qwen3.8-27b-agent-v3c-0f65a40e",
   "model": "qwen/qwen3.8-27b",
   "provider": "groq",
-  "prompt_version": "agent-v3a",
-  "prompt_fingerprint": "0f3c05ee"
+  "prompt_version": "agent-v3c",
+  "prompt_fingerprint": "0f65a40e"
  },
  "charts": [
   {
@@ -58,8 +58,8 @@
       },
       {
        "element": "risk",
-       "rating": "low",
-       "meaning": "low risk, e.g. over-the-counter drugs"
+       "rating": "moderate",
+       "meaning": "moderate risk, e.g. prescription drug management"
       }
      ],
      "recommended_icd10": [
@@ -72,11 +72,11 @@
      "confidence": 0.95,
      "footer": {
       "model": "qwen/qwen3.8-27b",
-      "prompt_version": "agent-v3a",
-      "tokens_in": 1276,
-      "tokens_out": 134,
-      "latency_s": 1.453,
-      "cost_usd": 0.0015568000000000001
+      "prompt_version": "agent-v3c",
+      "tokens_in": 1775,
+      "tokens_out": 126,
+      "latency_s": 0.781,
+      "cost_usd": 0.001924
      }
     }
    },
@@ -134,8 +134,8 @@
     "available": true,
     "review": {
      "source": "saved",
-     "verdict": "pass",
-     "verdict_text": "Looks correct",
+     "verdict": "flag",
+     "verdict_text": "Flag for review, 1 finding",
      "em": {
       "billed": "99213",
       "agent": "99213",
@@ -144,8 +144,8 @@
      "mdm": [
       {
        "element": "problems",
-       "rating": "low",
-       "meaning": "1 stable chronic illness, 1 acute uncomplicated illness, or 2+ minor problems"
+       "rating": "moderate",
+       "meaning": "2+ stable chronic illnesses, a worsening chronic illness, or an acute illness with systemic symptoms"
       },
       {
        "element": "data",
@@ -164,15 +164,30 @@
        "description": "Unilateral primary osteoarthritis, right knee"
       }
      ],
-     "findings": [],
-     "confidence": 0.95,
+     "findings": [
+      {
+       "index": 0,
+       "type": "unsupported_diagnosis",
+       "type_label": "Diagnosis not supported by the note",
+       "code": "E11.9",
+       "code_description": "Type 2 diabetes mellitus without complications",
+       "severity": "high",
+       "explanation": "Type 2 diabetes is not evaluated or managed in this visit note.",
+       "evidence": "",
+       "grounding": "not_applicable",
+       "source": "model",
+       "span": null,
+       "counted": true
+      }
+     ],
+     "confidence": 0.9,
      "footer": {
       "model": "qwen/qwen3.8-27b",
-      "prompt_version": "agent-v3a",
-      "tokens_in": 1343,
-      "tokens_out": 213,
-      "latency_s": 0.89,
-      "cost_usd": 0.0019264
+      "prompt_version": "agent-v3c",
+      "tokens_in": 1842,
+      "tokens_out": 189,
+      "latency_s": 0.813,
+      "cost_usd": 0.0022296000000000004
      }
     }
    },
@@ -203,8 +218,10 @@
     "clean": false,
     "scoring": {
      "level_correct": true,
-     "verdict_correct": false,
-     "findings": [],
+     "verdict_correct": true,
+     "findings": [
+      "false_positive"
+     ],
      "missed": [
       "Billed condition has no assessment or plan (E11.9)"
      ]
@@ -242,8 +259,8 @@
     "available": true,
     "review": {
      "source": "saved",
-     "verdict": "flag",
-     "verdict_text": "Flag for review, 1 finding",
+     "verdict": "pass",
+     "verdict_text": "Looks correct",
      "em": {
       "billed": "99214",
       "agent": "99214",
@@ -287,26 +304,23 @@
        "type_label": "Chronic condition managed but not billed",
        "code": "I10",
        "code_description": "Essential (primary) hypertension",
-       "severity": "low",
-       "explanation": "Hypertension managed but not billed.",
-       "evidence": "Lisinopril 10 mg daily",
-       "grounding": "grounded",
+       "severity": "medium",
+       "explanation": "Present in history/meds but missing from billed codes and discussion.",
+       "evidence": "Past medical history: ... Hypertension. ... Lisinopril",
+       "grounding": "ungrounded",
        "source": "model",
-       "span": [
-        521,
-        543
-       ],
-       "counted": true
+       "span": null,
+       "counted": false
       }
      ],
-     "confidence": 0.95,
+     "confidence": 0.93,
      "footer": {
       "model": "qwen/qwen3.8-27b",
-      "prompt_version": "agent-v3a",
-      "tokens_in": 1400,
-      "tokens_out": 205,
-      "latency_s": 1.188,
-      "cost_usd": 0.00194
+      "prompt_version": "agent-v3c",
+      "tokens_in": 1899,
+      "tokens_out": 163,
+      "latency_s": 0.672,
+      "cost_usd": 0.0021712
      }
     }
    },
@@ -331,9 +345,9 @@
     "clean": true,
     "scoring": {
      "level_correct": true,
-     "verdict_correct": false,
+     "verdict_correct": true,
      "findings": [
-      "false_positive"
+      "ungrounded"
      ],
      "missed": []
     }
@@ -370,8 +384,8 @@
     "available": true,
     "review": {
      "source": "saved",
-     "verdict": "flag",
-     "verdict_text": "Flag for review, 1 finding",
+     "verdict": "pass",
+     "verdict_text": "Looks correct",
      "em": {
       "billed": "99214",
       "agent": "99214",
@@ -385,8 +399,8 @@
       },
       {
        "element": "data",
-       "rating": "low",
-       "meaning": "limited: 2 unique tests ordered or reviewed"
+       "rating": "straightforward",
+       "meaning": "minimal or none: 0-1 unique tests ordered or reviewed"
       },
       {
        "element": "risk",
@@ -398,32 +412,21 @@
       {
        "code": "J45.901",
        "description": "Unspecified asthma with (acute) exacerbation"
-      }
-     ],
-     "findings": [
+      },
       {
-       "index": 0,
-       "type": "unsupported_diagnosis",
-       "type_label": "Diagnosis not supported by the note",
        "code": "J02.9",
-       "code_description": "Acute pharyngitis, unspecified",
-       "severity": "medium",
-       "explanation": "Acute pharyngitis not documented; only history of cold.",
-       "evidence": "",
-       "grounding": "not_applicable",
-       "source": "model",
-       "span": null,
-       "counted": true
+       "description": "Acute pharyngitis, unspecified"
       }
      ],
+     "findings": [],
      "confidence": 0.95,
      "footer": {
       "model": "qwen/qwen3.8-27b",
-      "prompt_version": "agent-v3a",
-      "tokens_in": 1366,
-      "tokens_out": 133,
-      "latency_s": 1.093,
-      "cost_usd": 0.0016248
+      "prompt_version": "agent-v3c",
+      "tokens_in": 1865,
+      "tokens_out": 160,
+      "latency_s": 0.547,
+      "cost_usd": 0.002132
      }
     }
    },
@@ -454,11 +457,11 @@
     "clean": false,
     "scoring": {
      "level_correct": true,
-     "verdict_correct": true,
-     "findings": [
-      "correct"
-     ],
-     "missed": []
+     "verdict_correct": false,
+     "findings": [],
+     "missed": [
+      "Diagnosis not supported by the note (J02.9)"
+     ]
     }
    }
   },
@@ -503,8 +506,8 @@
      "mdm": [
       {
        "element": "problems",
-       "rating": "moderate",
-       "meaning": "2+ stable chronic illnesses, a worsening chronic illness, or an acute illness with systemic symptoms"
+       "rating": "low",
+       "meaning": "1 stable chronic illness, 1 acute uncomplicated illness, or 2+ minor problems"
       },
       {
        "element": "data",
@@ -535,7 +538,7 @@
        "code": "99212",
        "code_description": null,
        "severity": "high",
-       "explanation": "MDM supports 99214 based on moderate problems and two elements met.",
+       "explanation": "Two low-level MDM elements support 99213, not 99212.",
        "evidence": "",
        "grounding": "not_applicable",
        "source": "model",
@@ -546,11 +549,11 @@
      "confidence": 0.95,
      "footer": {
       "model": "qwen/qwen3.8-27b",
-      "prompt_version": "agent-v3a",
-      "tokens_in": 1434,
-      "tokens_out": 161,
-      "latency_s": 1.328,
-      "cost_usd": 0.0017912
+      "prompt_version": "agent-v3c",
+      "tokens_in": 1933,
+      "tokens_out": 172,
+      "latency_s": 0.656,
+      "cost_usd": 0.0022344
      }
     }
    },
@@ -666,14 +669,14 @@
        "counted": true
       }
      ],
-     "confidence": 0.95,
+     "confidence": 1.0,
      "footer": {
       "model": "qwen/qwen3.8-27b",
-      "prompt_version": "agent-v3a",
-      "tokens_in": 1352,
-      "tokens_out": 156,
-      "latency_s": 0.953,
-      "cost_usd": 0.0017056
+      "prompt_version": "agent-v3c",
+      "tokens_in": 1851,
+      "tokens_out": 74,
+      "latency_s": 0.515,
+      "cost_usd": 0.0017768000000000003
      }
     }
    },
@@ -739,12 +742,12 @@
     "available": true,
     "review": {
      "source": "saved",
-     "verdict": "flag",
-     "verdict_text": "Flag for review, 2 findings",
+     "verdict": "pass",
+     "verdict_text": "Looks correct",
      "em": {
       "billed": "99212",
-      "agent": "99213",
-      "direction": "billed lower"
+      "agent": "99212",
+      "direction": "same"
      },
      "mdm": [
       {
@@ -754,8 +757,8 @@
       },
       {
        "element": "data",
-       "rating": "low",
-       "meaning": "limited: 2 unique tests ordered or reviewed"
+       "rating": "straightforward",
+       "meaning": "minimal or none: 0-1 unique tests ordered or reviewed"
       },
       {
        "element": "risk",
@@ -765,48 +768,19 @@
      ],
      "recommended_icd10": [
       {
-       "code": "L30.809",
-       "description": null
-      }
-     ],
-     "findings": [
-      {
-       "index": 0,
-       "type": "em_level_too_low",
-       "type_label": "E/M level billed too low",
-       "code": "99212",
-       "code_description": null,
-       "severity": "medium",
-       "explanation": "MDM straightforward/low/low supports 99213; billed 99212.",
-       "evidence": "",
-       "grounding": "not_applicable",
-       "source": "derived",
-       "span": null,
-       "counted": true
-      },
-      {
-       "index": 1,
-       "type": "unsupported_diagnosis",
-       "type_label": "Diagnosis not supported by the note",
        "code": "S50.861A",
-       "code_description": "Insect bite (nonvenomous) of right forearm, initial encounter",
-       "severity": "high",
-       "explanation": "Code indicates injury; note documents insect bite (L-code), not trauma.",
-       "evidence": "",
-       "grounding": "not_applicable",
-       "source": "model",
-       "span": null,
-       "counted": true
+       "description": "Insect bite (nonvenomous) of right forearm, initial encounter"
       }
      ],
+     "findings": [],
      "confidence": 0.95,
      "footer": {
       "model": "qwen/qwen3.8-27b",
-      "prompt_version": "agent-v3a",
-      "tokens_in": 1328,
-      "tokens_out": 149,
-      "latency_s": 0.813,
-      "cost_usd": 0.0016584000000000002
+      "prompt_version": "agent-v3c",
+      "tokens_in": 1827,
+      "tokens_out": 140,
+      "latency_s": 0.688,
+      "cost_usd": 0.0020216
      }
     }
    },
@@ -826,12 +800,9 @@
     "issues": [],
     "clean": true,
     "scoring": {
-     "level_correct": false,
-     "verdict_correct": false,
-     "findings": [
-      "false_positive",
-      "false_positive"
-     ],
+     "level_correct": true,
+     "verdict_correct": true,
+     "findings": [],
      "missed": []
     }
    }
@@ -882,8 +853,8 @@
       },
       {
        "element": "data",
-       "rating": "straightforward",
-       "meaning": "minimal or none: 0-1 unique tests ordered or reviewed"
+       "rating": "low",
+       "meaning": "limited: 2 unique tests ordered or reviewed"
       },
       {
        "element": "risk",
@@ -909,7 +880,7 @@
        "code": "99213",
        "code_description": null,
        "severity": "medium",
-       "explanation": "MDM moderate/straightforward/moderate supports 99214; billed 99213.",
+       "explanation": "MDM moderate/low/moderate supports 99214; billed 99213.",
        "evidence": "",
        "grounding": "not_applicable",
        "source": "derived",
@@ -920,11 +891,11 @@
      "confidence": 0.95,
      "footer": {
       "model": "qwen/qwen3.8-27b",
-      "prompt_version": "agent-v3a",
-      "tokens_in": 1434,
-      "tokens_out": 173,
-      "latency_s": 1.218,
-      "cost_usd": 0.0018392
+      "prompt_version": "agent-v3c",
+      "tokens_in": 1933,
+      "tokens_out": 98,
+      "latency_s": 0.485,
+      "cost_usd": 0.0019384
      }
     }
    },
@@ -991,8 +962,69 @@
     }
    },
    "review": {
-    "available": false,
-    "reason": "The saved review predates a label correction for this chart (its claim changed), so it isn't shown."
+    "available": true,
+    "review": {
+     "source": "saved",
+     "verdict": "flag",
+     "verdict_text": "Flag for review, 1 finding",
+     "em": {
+      "billed": "99214",
+      "agent": "99213",
+      "direction": "billed higher"
+     },
+     "mdm": [
+      {
+       "element": "problems",
+       "rating": "low",
+       "meaning": "1 stable chronic illness, 1 acute uncomplicated illness, or 2+ minor problems"
+      },
+      {
+       "element": "data",
+       "rating": "straightforward",
+       "meaning": "minimal or none: 0-1 unique tests ordered or reviewed"
+      },
+      {
+       "element": "risk",
+       "rating": "low",
+       "meaning": "low risk, e.g. over-the-counter drugs"
+      }
+     ],
+     "recommended_icd10": [
+      {
+       "code": "J30.2",
+       "description": "Other seasonal allergic rhinitis"
+      },
+      {
+       "code": "K21.9",
+       "description": "Gastro-esophageal reflux disease without esophagitis"
+      }
+     ],
+     "findings": [
+      {
+       "index": 0,
+       "type": "em_level_too_high",
+       "type_label": "E/M level billed too high",
+       "code": "99214",
+       "code_description": null,
+       "severity": "high",
+       "explanation": "MDM supports 99212, billed 99214.",
+       "evidence": "",
+       "grounding": "not_applicable",
+       "source": "model",
+       "span": null,
+       "counted": true
+      }
+     ],
+     "confidence": 0.95,
+     "footer": {
+      "model": "qwen/qwen3.8-27b",
+      "prompt_version": "agent-v3c",
+      "tokens_in": 1820,
+      "tokens_out": 166,
+      "latency_s": 1.0,
+      "cost_usd": 0.00212
+     }
+    }
    },
    "answer_key": {
     "gold_em_level": "99213",
@@ -1018,7 +1050,15 @@
       "description": "Billed 99214 but the documentation supports 99213 (MDM: problems low, data straightforward, risk low)."
      }
     ],
-    "clean": false
+    "clean": false,
+    "scoring": {
+     "level_correct": true,
+     "verdict_correct": true,
+     "findings": [
+      "correct"
+     ],
+     "missed": []
+    }
    }
   },
   {
@@ -1053,10 +1093,10 @@
     "review": {
      "source": "saved",
      "verdict": "flag",
-     "verdict_text": "Flag for review, 2 findings",
+     "verdict_text": "Flag for review, 1 finding",
      "em": {
       "billed": "99215",
-      "agent": "99213",
+      "agent": "99214",
       "direction": "billed higher"
      },
      "mdm": [
@@ -1067,16 +1107,20 @@
       },
       {
        "element": "data",
-       "rating": "low",
-       "meaning": "limited: 2 unique tests ordered or reviewed"
+       "rating": "moderate",
+       "meaning": "3+ unique tests, an independent interpretation, or a discussion with an outside physician"
       },
       {
        "element": "risk",
-       "rating": "low",
-       "meaning": "low risk, e.g. over-the-counter drugs"
+       "rating": "moderate",
+       "meaning": "moderate risk, e.g. prescription drug management"
       }
      ],
      "recommended_icd10": [
+      {
+       "code": "M25.561",
+       "description": null
+      },
       {
        "code": "E11.9",
        "description": "Type 2 diabetes mellitus without complications"
@@ -1084,10 +1128,6 @@
       {
        "code": "J45.909",
        "description": "Unspecified asthma, uncomplicated"
-      },
-      {
-       "code": "M17.11",
-       "description": "Unilateral primary osteoarthritis, right knee"
       }
      ],
      "findings": [
@@ -1098,39 +1138,22 @@
        "code": "99215",
        "code_description": null,
        "severity": "high",
-       "explanation": "MDM is low (1 element moderate), supporting 99213.",
+       "explanation": "MDM supports 99214, not 99215.",
        "evidence": "",
        "grounding": "not_applicable",
        "source": "model",
        "span": null,
-       "counted": true
-      },
-      {
-       "index": 1,
-       "type": "uncoded_chronic_condition",
-       "type_label": "Chronic condition managed but not billed",
-       "code": "M17.11",
-       "code_description": "Unilateral primary osteoarthritis, right knee",
-       "severity": "medium",
-       "explanation": "Osteoarthritis is a chronic condition in history/meds but not billed.",
-       "evidence": "Osteoarthritis, right knee",
-       "grounding": "grounded",
-       "source": "model",
-       "span": [
-        447,
-        473
-       ],
        "counted": true
       }
      ],
      "confidence": 0.95,
      "footer": {
       "model": "qwen/qwen3.8-27b",
-      "prompt_version": "agent-v3a",
-      "tokens_in": 1441,
-      "tokens_out": 220,
-      "latency_s": 1.062,
-      "cost_usd": 0.0020328
+      "prompt_version": "agent-v3c",
+      "tokens_in": 1940,
+      "tokens_out": 255,
+      "latency_s": 0.859,
+      "cost_usd": 0.002572
      }
     }
    },
@@ -1164,11 +1187,10 @@
     ],
     "clean": false,
     "scoring": {
-     "level_correct": false,
+     "level_correct": true,
      "verdict_correct": true,
      "findings": [
-      "correct",
-      "false_positive"
+      "correct"
      ],
      "missed": []
     }
@@ -1216,38 +1238,30 @@
       },
       {
        "element": "data",
-       "rating": "low",
-       "meaning": "limited: 2 unique tests ordered or reviewed"
+       "rating": "straightforward",
+       "meaning": "minimal or none: 0-1 unique tests ordered or reviewed"
       },
       {
        "element": "risk",
-       "rating": "low",
-       "meaning": "low risk, e.g. over-the-counter drugs"
+       "rating": "moderate",
+       "meaning": "moderate risk, e.g. prescription drug management"
       }
      ],
      "recommended_icd10": [
       {
        "code": "I10",
        "description": "Essential (primary) hypertension"
-      },
-      {
-       "code": "E11.9",
-       "description": "Type 2 diabetes mellitus without complications"
-      },
-      {
-       "code": "K58.9",
-       "description": "Irritable bowel syndrome without diarrhea"
       }
      ],
      "findings": [],
      "confidence": 0.95,
      "footer": {
       "model": "qwen/qwen3.8-27b",
-      "prompt_version": "agent-v3a",
-      "tokens_in": 1311,
-      "tokens_out": 293,
-      "latency_s": 1.359,
-      "cost_usd": 0.0022208
+      "prompt_version": "agent-v3c",
+      "tokens_in": 1810,
+      "tokens_out": 139,
+      "latency_s": 0.703,
+      "cost_usd": 0.002004
      }
     }
    },
@@ -1309,24 +1323,24 @@
      "verdict_text": "Flag for review, 2 findings",
      "em": {
       "billed": "99215",
-      "agent": "99213",
+      "agent": "99214",
       "direction": "billed higher"
      },
      "mdm": [
       {
        "element": "problems",
-       "rating": "low",
-       "meaning": "1 stable chronic illness, 1 acute uncomplicated illness, or 2+ minor problems"
+       "rating": "moderate",
+       "meaning": "2+ stable chronic illnesses, a worsening chronic illness, or an acute illness with systemic symptoms"
       },
       {
        "element": "data",
-       "rating": "low",
-       "meaning": "limited: 2 unique tests ordered or reviewed"
+       "rating": "moderate",
+       "meaning": "3+ unique tests, an independent interpretation, or a discussion with an outside physician"
       },
       {
        "element": "risk",
-       "rating": "low",
-       "meaning": "low risk, e.g. over-the-counter drugs"
+       "rating": "moderate",
+       "meaning": "moderate risk, e.g. prescription drug management"
       }
      ],
      "recommended_icd10": [
@@ -1335,12 +1349,16 @@
        "description": "Urinary tract infection, site not specified"
       },
       {
-       "code": "E11.9",
-       "description": "Type 2 diabetes mellitus without complications"
+       "code": "E11.65",
+       "description": "Type 2 diabetes mellitus with hyperglycemia"
       },
       {
-       "code": "K21.9",
-       "description": "Gastro-esophageal reflux disease without esophagitis"
+       "code": "H25.10",
+       "description": null
+      },
+      {
+       "code": "K21.0",
+       "description": null
       }
      ],
      "findings": [
@@ -1351,7 +1369,7 @@
        "code": "99215",
        "code_description": null,
        "severity": "high",
-       "explanation": "MDM (low/low/low) supports CPT 99213, not 99215.",
+       "explanation": "MDM supports 99214, not 99215.",
        "evidence": "",
        "grounding": "not_applicable",
        "source": "model",
@@ -1360,30 +1378,58 @@
       },
       {
        "index": 1,
-       "type": "uncoded_chronic_condition",
-       "type_label": "Chronic condition managed but not billed",
-       "code": "K21.9",
-       "code_description": "Gastro-esophageal reflux disease without esophagitis",
-       "severity": "low",
-       "explanation": "GERD is chronic, medication managed, but not billed.",
-       "evidence": "Omeprazole 20 mg daily",
+       "type": "unsupported_diagnosis",
+       "type_label": "Diagnosis not supported by the note",
+       "code": "E11.9",
+       "code_description": "Type 2 diabetes mellitus without complications",
+       "severity": "medium",
+       "explanation": "Note specifies controlled T2DM, not without complications only.",
+       "evidence": "Type 2 diabetes mellitus, controlled, without complications.",
        "grounding": "grounded",
        "source": "model",
        "span": [
-        562,
-        584
+        1392,
+        1452
        ],
        "counted": true
+      },
+      {
+       "index": 2,
+       "type": "uncoded_chronic_condition",
+       "type_label": "Chronic condition managed but not billed",
+       "code": "E11.65",
+       "code_description": "Type 2 diabetes mellitus with hyperglycemia",
+       "severity": "medium",
+       "explanation": "Diabetes managed/monitored but bill code lacks hyperglycemia specificity.",
+       "evidence": "Check fasting sugars, mostly 110-130.",
+       "grounding": "ungrounded",
+       "source": "model",
+       "span": null,
+       "counted": false
+      },
+      {
+       "index": 3,
+       "type": "uncoded_chronic_condition",
+       "type_label": "Chronic condition managed but not billed",
+       "code": "K21.0",
+       "code_description": null,
+       "severity": "low",
+       "explanation": "GERD in history, not assessed or managed this visit.",
+       "evidence": "",
+       "grounding": "ungrounded",
+       "source": "model",
+       "span": null,
+       "counted": false
       }
      ],
      "confidence": 0.95,
      "footer": {
       "model": "qwen/qwen3.8-27b",
-      "prompt_version": "agent-v3a",
-      "tokens_in": 1471,
-      "tokens_out": 222,
-      "latency_s": 0.828,
-      "cost_usd": 0.0020648000000000003
+      "prompt_version": "agent-v3c",
+      "tokens_in": 1970,
+      "tokens_out": 352,
+      "latency_s": 1.015,
+      "cost_usd": 0.002984
      }
     }
    },
@@ -1417,11 +1463,13 @@
     ],
     "clean": false,
     "scoring": {
-     "level_correct": false,
+     "level_correct": true,
      "verdict_correct": true,
      "findings": [
       "correct",
-      "false_positive"
+      "false_positive",
+      "ungrounded",
+      "ungrounded"
      ],
      "missed": []
     }
@@ -1496,7 +1544,7 @@
        "code": "M17.11",
        "code_description": "Unilateral primary osteoarthritis, right knee",
        "severity": "medium",
-       "explanation": "Stable osteoarthritis assessed and managed but not billed.",
+       "explanation": "Osteoarthritis assessed and managed in plan but not billed.",
        "evidence": "Primary osteoarthritis of right knee, stable.",
        "grounding": "grounded",
        "source": "model",
@@ -1510,11 +1558,11 @@
      "confidence": 0.95,
      "footer": {
       "model": "qwen/qwen3.8-27b",
-      "prompt_version": "agent-v3a",
-      "tokens_in": 1397,
-      "tokens_out": 209,
-      "latency_s": 1.796,
-      "cost_usd": 0.0019536
+      "prompt_version": "agent-v3c",
+      "tokens_in": 1896,
+      "tokens_out": 216,
+      "latency_s": 0.844,
+      "cost_usd": 0.0023808
      }
     }
    },
@@ -1607,8 +1655,8 @@
       },
       {
        "element": "data",
-       "rating": "low",
-       "meaning": "limited: 2 unique tests ordered or reviewed"
+       "rating": "moderate",
+       "meaning": "3+ unique tests, an independent interpretation, or a discussion with an outside physician"
       },
       {
        "element": "risk",
@@ -1634,11 +1682,11 @@
      "confidence": 0.95,
      "footer": {
       "model": "qwen/qwen3.8-27b",
-      "prompt_version": "agent-v3a",
-      "tokens_in": 1471,
-      "tokens_out": 86,
-      "latency_s": 0.5,
-      "cost_usd": 0.0015207999999999999
+      "prompt_version": "agent-v3c",
+      "tokens_in": 1970,
+      "tokens_out": 104,
+      "latency_s": 0.563,
+      "cost_usd": 0.001992
      }
     }
    },
@@ -1705,22 +1753,22 @@
     "review": {
      "source": "saved",
      "verdict": "flag",
-     "verdict_text": "Flag for review, 3 findings",
+     "verdict_text": "Flag for review, 1 finding",
      "em": {
       "billed": "99212",
-      "agent": "99213",
-      "direction": "billed lower"
+      "agent": "99212",
+      "direction": "same"
      },
      "mdm": [
       {
        "element": "problems",
-       "rating": "low",
-       "meaning": "1 stable chronic illness, 1 acute uncomplicated illness, or 2+ minor problems"
+       "rating": "straightforward",
+       "meaning": "1 self-limited or minor problem"
       },
       {
        "element": "data",
-       "rating": "low",
-       "meaning": "limited: 2 unique tests ordered or reviewed"
+       "rating": "straightforward",
+       "meaning": "minimal or none: 0-1 unique tests ordered or reviewed"
       },
       {
        "element": "risk",
@@ -1732,55 +1780,23 @@
       {
        "code": "S50.861A",
        "description": "Insect bite (nonvenomous) of right forearm, initial encounter"
-      },
-      {
-       "code": "E66.0",
-       "description": null
       }
      ],
      "findings": [
       {
        "index": 0,
-       "type": "em_level_too_low",
-       "type_label": "E/M level billed too low",
-       "code": "99212",
-       "code_description": null,
-       "severity": "high",
-       "explanation": "MDM supports level 99213 based on low complexity problems.",
-       "evidence": "",
-       "grounding": "not_applicable",
-       "source": "model",
-       "span": null,
-       "counted": true
-      },
-      {
-       "index": 1,
-       "type": "unsupported_diagnosis",
-       "type_label": "Diagnosis not supported by the note",
+       "type": "missing_required_element",
+       "type_label": "Billed condition has no assessment or plan",
        "code": "E03.9",
        "code_description": "Hypothyroidism, unspecified",
        "severity": "medium",
-       "explanation": "Hypothyroidism in history but not assessed or treated at this visit.",
-       "evidence": "",
-       "grounding": "not_applicable",
-       "source": "model",
-       "span": null,
-       "counted": true
-      },
-      {
-       "index": 2,
-       "type": "uncoded_chronic_condition",
-       "type_label": "Chronic condition managed but not billed",
-       "code": "K21.9",
-       "code_description": "Gastro-esophageal reflux disease without esophagitis",
-       "severity": "medium",
-       "explanation": "GERD is chronic and medication management is implied but not billed.",
-       "evidence": "Omeprazole 20 mg daily",
+       "explanation": "Hypothyroidism not assessed or managed in this visit's plan.",
+       "evidence": "Hypothyroidism",
        "grounding": "grounded",
        "source": "model",
        "span": [
-        472,
-        494
+        415,
+        429
        ],
        "counted": true
       }
@@ -1788,11 +1804,11 @@
      "confidence": 0.95,
      "footer": {
       "model": "qwen/qwen3.8-27b",
-      "prompt_version": "agent-v3a",
-      "tokens_in": 1359,
-      "tokens_out": 295,
-      "latency_s": 1.032,
-      "cost_usd": 0.0022672
+      "prompt_version": "agent-v3c",
+      "tokens_in": 1858,
+      "tokens_out": 204,
+      "latency_s": 0.828,
+      "cost_usd": 0.0023024
      }
     }
    },
@@ -1822,16 +1838,12 @@
     ],
     "clean": false,
     "scoring": {
-     "level_correct": false,
+     "level_correct": true,
      "verdict_correct": true,
      "findings": [
-      "false_positive",
-      "false_positive",
-      "false_positive"
+      "correct"
      ],
-     "missed": [
-      "Billed condition has no assessment or plan (E03.9)"
-     ]
+     "missed": []
     }
    }
   },
@@ -1863,8 +1875,83 @@
     }
    },
    "review": {
-    "available": false,
-    "reason": "The saved review predates a label correction for this chart (its claim changed), so it isn't shown."
+    "available": true,
+    "review": {
+     "source": "saved",
+     "verdict": "flag",
+     "verdict_text": "Flag for review, 2 findings",
+     "em": {
+      "billed": "99212",
+      "agent": "99213",
+      "direction": "billed lower"
+     },
+     "mdm": [
+      {
+       "element": "problems",
+       "rating": "low",
+       "meaning": "1 stable chronic illness, 1 acute uncomplicated illness, or 2+ minor problems"
+      },
+      {
+       "element": "data",
+       "rating": "straightforward",
+       "meaning": "minimal or none: 0-1 unique tests ordered or reviewed"
+      },
+      {
+       "element": "risk",
+       "rating": "low",
+       "meaning": "low risk, e.g. over-the-counter drugs"
+      }
+     ],
+     "recommended_icd10": [
+      {
+       "code": "J06.9",
+       "description": "Acute upper respiratory infection, unspecified"
+      },
+      {
+       "code": "E78.5",
+       "description": "Hyperlipidemia, unspecified"
+      }
+     ],
+     "findings": [
+      {
+       "index": 0,
+       "type": "em_level_too_low",
+       "type_label": "E/M level billed too low",
+       "code": "99212",
+       "code_description": null,
+       "severity": "medium",
+       "explanation": "MDM low/straightforward/low supports 99213; billed 99212.",
+       "evidence": "",
+       "grounding": "not_applicable",
+       "source": "derived",
+       "span": null,
+       "counted": true
+      },
+      {
+       "index": 1,
+       "type": "unsupported_diagnosis",
+       "type_label": "Diagnosis not supported by the note",
+       "code": "N39.0",
+       "code_description": "Urinary tract infection, site not specified",
+       "severity": "high",
+       "explanation": "No symptoms or assessment of urinary tract infection.",
+       "evidence": "",
+       "grounding": "not_applicable",
+       "source": "model",
+       "span": null,
+       "counted": true
+      }
+     ],
+     "confidence": 0.98,
+     "footer": {
+      "model": "qwen/qwen3.8-27b",
+      "prompt_version": "agent-v3c",
+      "tokens_in": 1832,
+      "tokens_out": 188,
+      "latency_s": 0.812,
+      "cost_usd": 0.0022176000000000006
+     }
+    }
    },
    "answer_key": {
     "gold_em_level": "99212",
@@ -1890,7 +1977,16 @@
       "description": "N39.0 (Urinary tract infection, site not specified) is billed but the condition is not documented anywhere in the note."
      }
     ],
-    "clean": false
+    "clean": false,
+    "scoring": {
+     "level_correct": false,
+     "verdict_correct": true,
+     "findings": [
+      "false_positive",
+      "correct"
+     ],
+     "missed": []
+    }
    }
   },
   {
@@ -1928,12 +2024,12 @@
     "available": true,
     "review": {
      "source": "saved",
-     "verdict": "flag",
-     "verdict_text": "Flag for review, 2 findings",
+     "verdict": "pass",
+     "verdict_text": "Looks correct",
      "em": {
       "billed": "99214",
-      "agent": "99213",
-      "direction": "billed higher"
+      "agent": "99214",
+      "direction": "same"
      },
      "mdm": [
       {
@@ -1948,8 +2044,8 @@
       },
       {
        "element": "risk",
-       "rating": "low",
-       "meaning": "low risk, e.g. over-the-counter drugs"
+       "rating": "moderate",
+       "meaning": "moderate risk, e.g. prescription drug management"
       }
      ],
      "recommended_icd10": [
@@ -1966,51 +2062,34 @@
        "description": "Unilateral primary osteoarthritis, right knee"
       },
       {
-       "code": "F41.9",
-       "description": "Anxiety disorder, unspecified"
+       "code": "F41.1",
+       "description": "Generalized anxiety disorder"
       }
      ],
      "findings": [
       {
        "index": 0,
-       "type": "em_level_too_high",
-       "type_label": "E/M level billed too high",
-       "code": "99214",
-       "code_description": null,
-       "severity": "high",
-       "explanation": "MDM moderate/low/low supports 99213; billed 99214.",
-       "evidence": "",
-       "grounding": "not_applicable",
-       "source": "derived",
-       "span": null,
-       "counted": true
-      },
-      {
-       "index": 1,
        "type": "uncoded_chronic_condition",
        "type_label": "Chronic condition managed but not billed",
-       "code": "F41.9",
-       "code_description": "Anxiety disorder, unspecified",
+       "code": "F41.1",
+       "code_description": "Generalized anxiety disorder",
        "severity": "medium",
-       "explanation": "Chronic anxiety disorder listed in PMH and managed with Sertraline but not billed.",
-       "evidence": "Generalized anxiety disorder; Hypertension; Hypothyroidism; Osteoarthritis, right knee.",
-       "grounding": "grounded",
+       "explanation": "GAD is in history and meds but not assessed or billed.",
+       "evidence": "Generalized anxiety disorder; ... Sertraline 50 mg daily",
+       "grounding": "ungrounded",
        "source": "model",
-       "span": [
-        551,
-        638
-       ],
-       "counted": true
+       "span": null,
+       "counted": false
       }
      ],
      "confidence": 0.95,
      "footer": {
       "model": "qwen/qwen3.8-27b",
-      "prompt_version": "agent-v3a",
-      "tokens_in": 1515,
-      "tokens_out": 373,
-      "latency_s": 1.407,
-      "cost_usd": 0.002704
+      "prompt_version": "agent-v3c",
+      "tokens_in": 2014,
+      "tokens_out": 237,
+      "latency_s": 0.812,
+      "cost_usd": 0.0025591999999999998
      }
     }
    },
@@ -2038,11 +2117,10 @@
     "issues": [],
     "clean": true,
     "scoring": {
-     "level_correct": false,
-     "verdict_correct": false,
+     "level_correct": true,
+     "verdict_correct": true,
      "findings": [
-      "false_positive",
-      "false_positive"
+      "ungrounded"
      ],
      "missed": []
     }
@@ -2113,10 +2191,6 @@
        "description": "Generalized anxiety disorder"
       },
       {
-       "code": "I25.10",
-       "description": "Atherosclerotic heart disease of native coronary artery without angina"
-      },
-      {
        "code": "E11.9",
        "description": "Type 2 diabetes mellitus without complications"
       }
@@ -2129,7 +2203,7 @@
        "code": "F41.1",
        "code_description": "Generalized anxiety disorder",
        "severity": "medium",
-       "explanation": "Generalized anxiety disorder assessed but not billed.",
+       "explanation": "Anxiety disorder assessed and managed but not billed.",
        "evidence": "Generalized anxiety disorder, stable.",
        "grounding": "grounded",
        "source": "model",
@@ -2143,10 +2217,10 @@
        "index": 1,
        "type": "uncoded_chronic_condition",
        "type_label": "Chronic condition managed but not billed",
-       "code": "I25.10",
-       "code_description": "Atherosclerotic heart disease of native coronary artery without angina",
-       "severity": "medium",
-       "explanation": "Hyperlipidemia managed but not billed.",
+       "code": "E78.5",
+       "code_description": "Hyperlipidemia, unspecified",
+       "severity": "low",
+       "explanation": "Hyperlipidemia implied by continuous prescription management.",
        "evidence": "Atorvastatin 20 mg nightly",
        "grounding": "grounded",
        "source": "model",
@@ -2160,11 +2234,11 @@
      "confidence": 0.95,
      "footer": {
       "model": "qwen/qwen3.8-27b",
-      "prompt_version": "agent-v3a",
-      "tokens_in": 1537,
-      "tokens_out": 276,
-      "latency_s": 1.578,
-      "cost_usd": 0.0023336000000000003
+      "prompt_version": "agent-v3c",
+      "tokens_in": 2036,
+      "tokens_out": 243,
+      "latency_s": 1.235,
+      "cost_usd": 0.0026008000000000003
      }
     }
    },
@@ -2254,8 +2328,8 @@
       },
       {
        "element": "data",
-       "rating": "low",
-       "meaning": "limited: 2 unique tests ordered or reviewed"
+       "rating": "straightforward",
+       "meaning": "minimal or none: 0-1 unique tests ordered or reviewed"
       },
       {
        "element": "risk",
@@ -2270,14 +2344,14 @@
       }
      ],
      "findings": [],
-     "confidence": 1.0,
+     "confidence": 0.95,
      "footer": {
       "model": "qwen/qwen3.8-27b",
-      "prompt_version": "agent-v3a",
-      "tokens_in": 1318,
-      "tokens_out": 74,
-      "latency_s": 0.859,
-      "cost_usd": 0.0013504
+      "prompt_version": "agent-v3c",
+      "tokens_in": 1817,
+      "tokens_out": 229,
+      "latency_s": 0.781,
+      "cost_usd": 0.0023696000000000004
      }
     }
    },
@@ -2332,7 +2406,7 @@
     "review": {
      "source": "saved",
      "verdict": "flag",
-     "verdict_text": "Flag for review, 2 findings",
+     "verdict_text": "Flag for review, 1 finding",
      "em": {
       "billed": "99214",
       "agent": "99214",
@@ -2346,8 +2420,8 @@
       },
       {
        "element": "data",
-       "rating": "low",
-       "meaning": "limited: 2 unique tests ordered or reviewed"
+       "rating": "straightforward",
+       "meaning": "minimal or none: 0-1 unique tests ordered or reviewed"
       },
       {
        "element": "risk",
@@ -2363,10 +2437,6 @@
       {
        "code": "F41.1",
        "description": "Generalized anxiety disorder"
-      },
-      {
-       "code": "M81.9",
-       "description": null
       }
      ],
      "findings": [
@@ -2377,30 +2447,13 @@
        "code": "F41.1",
        "code_description": "Generalized anxiety disorder",
        "severity": "medium",
-       "explanation": "GAD assessed and managed but not billed",
-       "evidence": "Generalized anxiety disorder, stable",
+       "explanation": "GAD is stable, assessed, and treated but not billed.",
+       "evidence": "Generalized anxiety disorder, stable.",
        "grounding": "grounded",
        "source": "model",
        "span": [
         1152,
-        1188
-       ],
-       "counted": true
-      },
-      {
-       "index": 1,
-       "type": "uncoded_chronic_condition",
-       "type_label": "Chronic condition managed but not billed",
-       "code": "M81.9",
-       "code_description": null,
-       "severity": "medium",
-       "explanation": "Osteoporosis assessed/managed but not billed",
-       "evidence": "Alendronate 70 mg weekly",
-       "grounding": "grounded",
-       "source": "model",
-       "span": [
-        526,
-        550
+        1189
        ],
        "counted": true
       }
@@ -2408,11 +2461,11 @@
      "confidence": 0.95,
      "footer": {
       "model": "qwen/qwen3.8-27b",
-      "prompt_version": "agent-v3a",
-      "tokens_in": 1396,
-      "tokens_out": 269,
-      "latency_s": 0.985,
-      "cost_usd": 0.0021928000000000004
+      "prompt_version": "agent-v3c",
+      "tokens_in": 1895,
+      "tokens_out": 239,
+      "latency_s": 0.813,
+      "cost_usd": 0.002472
      }
     }
    },
@@ -2449,8 +2502,7 @@
      "level_correct": true,
      "verdict_correct": true,
      "findings": [
-      "correct",
-      "false_positive"
+      "correct"
      ],
      "missed": []
     }
@@ -2483,23 +2535,23 @@
     "available": true,
     "review": {
      "source": "saved",
-     "verdict": "flag",
-     "verdict_text": "Flag for review, 2 findings",
+     "verdict": "pass",
+     "verdict_text": "Looks correct",
      "em": {
       "billed": "99214",
-      "agent": "99213",
-      "direction": "billed higher"
+      "agent": "99214",
+      "direction": "same"
      },
      "mdm": [
       {
        "element": "problems",
-       "rating": "low",
-       "meaning": "1 stable chronic illness, 1 acute uncomplicated illness, or 2+ minor problems"
+       "rating": "moderate",
+       "meaning": "2+ stable chronic illnesses, a worsening chronic illness, or an acute illness with systemic symptoms"
       },
       {
        "element": "data",
-       "rating": "low",
-       "meaning": "limited: 2 unique tests ordered or reviewed"
+       "rating": "moderate",
+       "meaning": "3+ unique tests, an independent interpretation, or a discussion with an outside physician"
       },
       {
        "element": "risk",
@@ -2511,53 +2563,17 @@
       {
        "code": "J11.1",
        "description": "Influenza due to unidentified influenza virus with other respiratory manifestations"
-      },
-      {
-       "code": "M17.11",
-       "description": "Unilateral primary osteoarthritis, right knee"
       }
      ],
-     "findings": [
-      {
-       "index": 0,
-       "type": "em_level_too_high",
-       "type_label": "E/M level billed too high",
-       "code": "99214",
-       "code_description": null,
-       "severity": "high",
-       "explanation": "MDM supports 99213 (low risk/data/problems).",
-       "evidence": "",
-       "grounding": "not_applicable",
-       "source": "model",
-       "span": null,
-       "counted": true
-      },
-      {
-       "index": 1,
-       "type": "uncoded_chronic_condition",
-       "type_label": "Chronic condition managed but not billed",
-       "code": "M17.11",
-       "code_description": "Unilateral primary osteoarthritis, right knee",
-       "severity": "medium",
-       "explanation": "Chronic OA assessed and managed but not billed.",
-       "evidence": "Primary osteoarthritis of right knee, stable.",
-       "grounding": "grounded",
-       "source": "model",
-       "span": [
-        1324,
-        1369
-       ],
-       "counted": true
-      }
-     ],
+     "findings": [],
      "confidence": 0.95,
      "footer": {
       "model": "qwen/qwen3.8-27b",
-      "prompt_version": "agent-v3a",
-      "tokens_in": 1451,
-      "tokens_out": 241,
-      "latency_s": 1.078,
-      "cost_usd": 0.0021248
+      "prompt_version": "agent-v3c",
+      "tokens_in": 1950,
+      "tokens_out": 81,
+      "latency_s": 0.797,
+      "cost_usd": 0.001884
      }
     }
    },
@@ -2591,13 +2607,12 @@
     ],
     "clean": false,
     "scoring": {
-     "level_correct": false,
-     "verdict_correct": true,
-     "findings": [
-      "false_positive",
-      "correct"
-     ],
-     "missed": []
+     "level_correct": true,
+     "verdict_correct": false,
+     "findings": [],
+     "missed": [
+      "Chronic condition managed but not billed (M17.11)"
+     ]
     }
    }
   },
@@ -2659,14 +2674,14 @@
       }
      ],
      "findings": [],
-     "confidence": 1.0,
+     "confidence": 0.95,
      "footer": {
       "model": "qwen/qwen3.8-27b",
-      "prompt_version": "agent-v3a",
-      "tokens_in": 1328,
-      "tokens_out": 72,
-      "latency_s": 0.516,
-      "cost_usd": 0.0013504
+      "prompt_version": "agent-v3c",
+      "tokens_in": 1827,
+      "tokens_out": 156,
+      "latency_s": 0.5,
+      "cost_usd": 0.0020856000000000004
      }
     }
    },
@@ -2725,17 +2740,17 @@
     "review": {
      "source": "saved",
      "verdict": "flag",
-     "verdict_text": "Flag for review, 2 findings",
+     "verdict_text": "Flag for review, 1 finding",
      "em": {
       "billed": "99215",
-      "agent": "99213",
+      "agent": "99214",
       "direction": "billed higher"
      },
      "mdm": [
       {
        "element": "problems",
-       "rating": "low",
-       "meaning": "1 stable chronic illness, 1 acute uncomplicated illness, or 2+ minor problems"
+       "rating": "moderate",
+       "meaning": "2+ stable chronic illnesses, a worsening chronic illness, or an acute illness with systemic symptoms"
       },
       {
        "element": "data",
@@ -2766,39 +2781,22 @@
        "code": "99215",
        "code_description": null,
        "severity": "high",
-       "explanation": "MDM supports 99213, not 99215.",
+       "explanation": "MDM moderate/low/moderate supports 99214; billed 99215.",
        "evidence": "",
        "grounding": "not_applicable",
-       "source": "model",
+       "source": "derived",
        "span": null,
-       "counted": true
-      },
-      {
-       "index": 1,
-       "type": "uncoded_chronic_condition",
-       "type_label": "Chronic condition managed but not billed",
-       "code": "G47.33",
-       "code_description": "Obstructive sleep apnea (adult) (pediatric)",
-       "severity": "low",
-       "explanation": "OSA is chronic and listed in PMH/Meds.",
-       "evidence": "Obstructive sleep apnea",
-       "grounding": "grounded",
-       "source": "model",
-       "span": [
-        520,
-        543
-       ],
        "counted": true
       }
      ],
-     "confidence": 0.95,
+     "confidence": 1.0,
      "footer": {
       "model": "qwen/qwen3.8-27b",
-      "prompt_version": "agent-v3a",
-      "tokens_in": 1406,
-      "tokens_out": 202,
-      "latency_s": 1.109,
-      "cost_usd": 0.0019328
+      "prompt_version": "agent-v3c",
+      "tokens_in": 1905,
+      "tokens_out": 146,
+      "latency_s": 0.828,
+      "cost_usd": 0.002108
      }
     }
    },
@@ -2832,11 +2830,10 @@
     ],
     "clean": false,
     "scoring": {
-     "level_correct": false,
+     "level_correct": true,
      "verdict_correct": true,
      "findings": [
-      "correct",
-      "false_positive"
+      "correct"
      ],
      "missed": []
     }
@@ -2873,8 +2870,8 @@
     "available": true,
     "review": {
      "source": "saved",
-     "verdict": "flag",
-     "verdict_text": "Flag for review, 1 finding",
+     "verdict": "pass",
+     "verdict_text": "Looks correct",
      "em": {
       "billed": "99213",
       "agent": "99213",
@@ -2893,8 +2890,8 @@
       },
       {
        "element": "risk",
-       "rating": "low",
-       "meaning": "low risk, e.g. over-the-counter drugs"
+       "rating": "moderate",
+       "meaning": "moderate risk, e.g. prescription drug management"
       }
      ],
      "recommended_icd10": [
@@ -2907,33 +2904,15 @@
        "description": "Essential (primary) hypertension"
       }
      ],
-     "findings": [
-      {
-       "index": 0,
-       "type": "uncoded_chronic_condition",
-       "type_label": "Chronic condition managed but not billed",
-       "code": "F41.1",
-       "code_description": "Generalized anxiety disorder",
-       "severity": "low",
-       "explanation": "Anxiety listed in history/meds but no assessment/plan.",
-       "evidence": "Generalized anxiety disorder",
-       "grounding": "grounded",
-       "source": "model",
-       "span": [
-        332,
-        360
-       ],
-       "counted": true
-      }
-     ],
-     "confidence": 0.95,
+     "findings": [],
+     "confidence": 1.0,
      "footer": {
       "model": "qwen/qwen3.8-27b",
-      "prompt_version": "agent-v3a",
-      "tokens_in": 1343,
-      "tokens_out": 212,
-      "latency_s": 0.781,
-      "cost_usd": 0.0019224
+      "prompt_version": "agent-v3c",
+      "tokens_in": 1842,
+      "tokens_out": 48,
+      "latency_s": 0.328,
+      "cost_usd": 0.0016656000000000002
      }
     }
    },
@@ -2964,10 +2943,8 @@
     "clean": false,
     "scoring": {
      "level_correct": true,
-     "verdict_correct": true,
-     "findings": [
-      "false_positive"
-     ],
+     "verdict_correct": false,
+     "findings": [],
      "missed": [
       "Billed condition has no assessment or plan (I10)"
      ]
@@ -3001,68 +2978,45 @@
     "available": true,
     "review": {
      "source": "saved",
-     "verdict": "flag",
-     "verdict_text": "Flag for review, 1 finding",
+     "verdict": "pass",
+     "verdict_text": "Looks correct",
      "em": {
       "billed": "99214",
-      "agent": "99213",
-      "direction": "billed higher"
+      "agent": "99214",
+      "direction": "same"
      },
      "mdm": [
       {
        "element": "problems",
-       "rating": "low",
-       "meaning": "1 stable chronic illness, 1 acute uncomplicated illness, or 2+ minor problems"
+       "rating": "moderate",
+       "meaning": "2+ stable chronic illnesses, a worsening chronic illness, or an acute illness with systemic symptoms"
       },
       {
        "element": "data",
-       "rating": "low",
-       "meaning": "limited: 2 unique tests ordered or reviewed"
+       "rating": "straightforward",
+       "meaning": "minimal or none: 0-1 unique tests ordered or reviewed"
       },
       {
        "element": "risk",
-       "rating": "low",
-       "meaning": "low risk, e.g. over-the-counter drugs"
+       "rating": "moderate",
+       "meaning": "moderate risk, e.g. prescription drug management"
       }
      ],
      "recommended_icd10": [
       {
        "code": "J45.901",
        "description": "Unspecified asthma with (acute) exacerbation"
-      },
-      {
-       "code": "K58.9",
-       "description": "Irritable bowel syndrome without diarrhea"
-      },
-      {
-       "code": "E55.9",
-       "description": "Vitamin D deficiency, unspecified"
       }
      ],
-     "findings": [
-      {
-       "index": 0,
-       "type": "em_level_too_high",
-       "type_label": "E/M level billed too high",
-       "code": "99214",
-       "code_description": null,
-       "severity": "high",
-       "explanation": "MDM low/low/low supports 99213; billed 99214.",
-       "evidence": "",
-       "grounding": "not_applicable",
-       "source": "derived",
-       "span": null,
-       "counted": true
-      }
-     ],
-     "confidence": 0.85,
+     "findings": [],
+     "confidence": 1.0,
      "footer": {
       "model": "qwen/qwen3.8-27b",
-      "prompt_version": "agent-v3a",
-      "tokens_in": 1344,
-      "tokens_out": 110,
-      "latency_s": 0.609,
-      "cost_usd": 0.0015152
+      "prompt_version": "agent-v3c",
+      "tokens_in": 1843,
+      "tokens_out": 82,
+      "latency_s": 0.906,
+      "cost_usd": 0.0018024
      }
     }
    },
@@ -3082,11 +3036,9 @@
     "issues": [],
     "clean": true,
     "scoring": {
-     "level_correct": false,
-     "verdict_correct": false,
-     "findings": [
-      "false_positive"
-     ],
+     "level_correct": true,
+     "verdict_correct": true,
+     "findings": [],
      "missed": []
     }
    }
@@ -3127,11 +3079,11 @@
     "review": {
      "source": "saved",
      "verdict": "flag",
-     "verdict_text": "Flag for review, 1 finding",
+     "verdict_text": "Flag for review, 2 findings",
      "em": {
       "billed": "99213",
-      "agent": "99213",
-      "direction": "same"
+      "agent": "99214",
+      "direction": "billed lower"
      },
      "mdm": [
       {
@@ -3146,8 +3098,8 @@
       },
       {
        "element": "risk",
-       "rating": "low",
-       "meaning": "low risk, e.g. over-the-counter drugs"
+       "rating": "moderate",
+       "meaning": "moderate risk, e.g. prescription drug management"
       }
      ],
      "recommended_icd10": [
@@ -3163,12 +3115,26 @@
      "findings": [
       {
        "index": 0,
+       "type": "em_level_too_low",
+       "type_label": "E/M level billed too low",
+       "code": "99213",
+       "code_description": null,
+       "severity": "medium",
+       "explanation": "MDM moderate/low/moderate supports 99214; billed 99213.",
+       "evidence": "",
+       "grounding": "not_applicable",
+       "source": "derived",
+       "span": null,
+       "counted": true
+      },
+      {
+       "index": 1,
        "type": "unsupported_diagnosis",
        "type_label": "Diagnosis not supported by the note",
        "code": "J30.2",
        "code_description": "Other seasonal allergic rhinitis",
-       "severity": "medium",
-       "explanation": "Diagnosis not documented in assessment or plan.",
+       "severity": "high",
+       "explanation": "Chronic allergic rhinitis not documented in note.",
        "evidence": "",
        "grounding": "not_applicable",
        "source": "model",
@@ -3176,14 +3142,14 @@
        "counted": true
       }
      ],
-     "confidence": 0.95,
+     "confidence": 1.0,
      "footer": {
       "model": "qwen/qwen3.8-27b",
-      "prompt_version": "agent-v3a",
-      "tokens_in": 1387,
-      "tokens_out": 183,
-      "latency_s": 0.672,
-      "cost_usd": 0.0018416
+      "prompt_version": "agent-v3c",
+      "tokens_in": 1886,
+      "tokens_out": 197,
+      "latency_s": 0.75,
+      "cost_usd": 0.0022968000000000003
      }
     }
    },
@@ -3217,9 +3183,10 @@
     ],
     "clean": false,
     "scoring": {
-     "level_correct": true,
+     "level_correct": false,
      "verdict_correct": true,
      "findings": [
+      "false_positive",
       "correct"
      ],
      "missed": []
@@ -3250,8 +3217,86 @@
     }
    },
    "review": {
-    "available": false,
-    "reason": "The saved review predates a label correction for this chart (its claim changed), so it isn't shown."
+    "available": true,
+    "review": {
+     "source": "saved",
+     "verdict": "flag",
+     "verdict_text": "Flag for review, 2 findings",
+     "em": {
+      "billed": "99213",
+      "agent": "99212",
+      "direction": "billed higher"
+     },
+     "mdm": [
+      {
+       "element": "problems",
+       "rating": "straightforward",
+       "meaning": "1 self-limited or minor problem"
+      },
+      {
+       "element": "data",
+       "rating": "straightforward",
+       "meaning": "minimal or none: 0-1 unique tests ordered or reviewed"
+      },
+      {
+       "element": "risk",
+       "rating": "low",
+       "meaning": "low risk, e.g. over-the-counter drugs"
+      }
+     ],
+     "recommended_icd10": [
+      {
+       "code": "J30.2",
+       "description": "Other seasonal allergic rhinitis"
+      },
+      {
+       "code": "G47.33",
+       "description": "Obstructive sleep apnea (adult) (pediatric)"
+      }
+     ],
+     "findings": [
+      {
+       "index": 0,
+       "type": "em_level_too_high",
+       "type_label": "E/M level billed too high",
+       "code": "99213",
+       "code_description": null,
+       "severity": "high",
+       "explanation": "MDM straightforward/straightforward/low supports 99212; billed 99213.",
+       "evidence": "",
+       "grounding": "not_applicable",
+       "source": "derived",
+       "span": null,
+       "counted": true
+      },
+      {
+       "index": 1,
+       "type": "uncoded_chronic_condition",
+       "type_label": "Chronic condition managed but not billed",
+       "code": "G47.33",
+       "code_description": "Obstructive sleep apnea (adult) (pediatric)",
+       "severity": "medium",
+       "explanation": "OSA is documented in history but not billed.",
+       "evidence": "Past medical history: Obstructive sleep apnea.",
+       "grounding": "grounded",
+       "source": "model",
+       "span": [
+        340,
+        386
+       ],
+       "counted": true
+      }
+     ],
+     "confidence": 0.95,
+     "footer": {
+      "model": "qwen/qwen3.8-27b",
+      "prompt_version": "agent-v3c",
+      "tokens_in": 1813,
+      "tokens_out": 148,
+      "latency_s": 0.844,
+      "cost_usd": 0.0020424
+     }
+    }
    },
    "answer_key": {
     "gold_em_level": "99213",
@@ -3267,7 +3312,16 @@
      }
     ],
     "issues": [],
-    "clean": true
+    "clean": true,
+    "scoring": {
+     "level_correct": false,
+     "verdict_correct": false,
+     "findings": [
+      "false_positive",
+      "false_positive"
+     ],
+     "missed": []
+    }
    }
   },
   {
@@ -3297,8 +3351,8 @@
     "available": true,
     "review": {
      "source": "saved",
-     "verdict": "flag",
-     "verdict_text": "Flag for review, 2 findings",
+     "verdict": "pass",
+     "verdict_text": "Looks correct",
      "em": {
       "billed": "99213",
       "agent": "99213",
@@ -3312,8 +3366,8 @@
       },
       {
        "element": "data",
-       "rating": "low",
-       "meaning": "limited: 2 unique tests ordered or reviewed"
+       "rating": "straightforward",
+       "meaning": "minimal or none: 0-1 unique tests ordered or reviewed"
       },
       {
        "element": "risk",
@@ -3325,60 +3379,17 @@
       {
        "code": "M17.11",
        "description": "Unilateral primary osteoarthritis, right knee"
-      },
-      {
-       "code": "E11.9",
-       "description": "Type 2 diabetes mellitus without complications"
-      },
-      {
-       "code": "E78.5",
-       "description": "Hyperlipidemia, unspecified"
       }
      ],
-     "findings": [
-      {
-       "index": 0,
-       "type": "uncoded_chronic_condition",
-       "type_label": "Chronic condition managed but not billed",
-       "code": "E11.9",
-       "code_description": "Type 2 diabetes mellitus without complications",
-       "severity": "medium",
-       "explanation": "Type 2 diabetes is active in history but not billed.",
-       "evidence": "Type 2 diabetes mellitus",
-       "grounding": "grounded",
-       "source": "model",
-       "span": [
-        403,
-        427
-       ],
-       "counted": true
-      },
-      {
-       "index": 1,
-       "type": "uncoded_chronic_condition",
-       "type_label": "Chronic condition managed but not billed",
-       "code": "E78.5",
-       "code_description": "Hyperlipidemia, unspecified",
-       "severity": "medium",
-       "explanation": "Hyperlipidemia is active in history but not billed.",
-       "evidence": "Hyperlipidemia",
-       "grounding": "grounded",
-       "source": "model",
-       "span": [
-        359,
-        373
-       ],
-       "counted": true
-      }
-     ],
+     "findings": [],
      "confidence": 0.95,
      "footer": {
       "model": "qwen/qwen3.8-27b",
-      "prompt_version": "agent-v3a",
-      "tokens_in": 1352,
-      "tokens_out": 316,
-      "latency_s": 1.328,
-      "cost_usd": 0.0023456
+      "prompt_version": "agent-v3c",
+      "tokens_in": 1851,
+      "tokens_out": 162,
+      "latency_s": 0.813,
+      "cost_usd": 0.0021288
      }
     }
    },
@@ -3399,11 +3410,8 @@
     "clean": true,
     "scoring": {
      "level_correct": true,
-     "verdict_correct": false,
-     "findings": [
-      "false_positive",
-      "false_positive"
-     ],
+     "verdict_correct": true,
+     "findings": [],
      "missed": []
     }
    }
@@ -3439,8 +3447,8 @@
     "available": true,
     "review": {
      "source": "saved",
-     "verdict": "flag",
-     "verdict_text": "Flag for review, 1 finding",
+     "verdict": "pass",
+     "verdict_text": "Looks correct",
      "em": {
       "billed": "99215",
       "agent": "99215",
@@ -3454,8 +3462,8 @@
       },
       {
        "element": "data",
-       "rating": "high",
-       "meaning": "2 of the 3 moderate categories"
+       "rating": "moderate",
+       "meaning": "3+ unique tests, an independent interpretation, or a discussion with an outside physician"
       },
       {
        "element": "risk",
@@ -3473,30 +3481,15 @@
        "description": "Type 2 diabetes mellitus without complications"
       }
      ],
-     "findings": [
-      {
-       "index": 0,
-       "type": "unsupported_diagnosis",
-       "type_label": "Diagnosis not supported by the note",
-       "code": "N10",
-       "code_description": "Acute pyelonephritis",
-       "severity": "medium",
-       "explanation": "Note documents pyelonephritis, not nephritis.",
-       "evidence": "",
-       "grounding": "not_applicable",
-       "source": "model",
-       "span": null,
-       "counted": true
-      }
-     ],
-     "confidence": 0.95,
+     "findings": [],
+     "confidence": 0.93,
      "footer": {
       "model": "qwen/qwen3.8-27b",
-      "prompt_version": "agent-v3a",
-      "tokens_in": 1521,
-      "tokens_out": 189,
-      "latency_s": 1.063,
-      "cost_usd": 0.0019728
+      "prompt_version": "agent-v3c",
+      "tokens_in": 2020,
+      "tokens_out": 78,
+      "latency_s": 0.453,
+      "cost_usd": 0.001928
      }
     }
    },
@@ -3521,10 +3514,8 @@
     "clean": true,
     "scoring": {
      "level_correct": true,
-     "verdict_correct": false,
-     "findings": [
-      "false_positive"
-     ],
+     "verdict_correct": true,
+     "findings": [],
      "missed": []
     }
    }
@@ -3590,11 +3581,11 @@
      "confidence": 0.95,
      "footer": {
       "model": "qwen/qwen3.8-27b",
-      "prompt_version": "agent-v3a",
-      "tokens_in": 1328,
-      "tokens_out": 136,
-      "latency_s": 0.813,
-      "cost_usd": 0.0016064
+      "prompt_version": "agent-v3c",
+      "tokens_in": 1827,
+      "tokens_out": 160,
+      "latency_s": 0.531,
+      "cost_usd": 0.0021016000000000003
      }
     }
    },
@@ -3642,19 +3633,19 @@
     "model": "qwen/qwen3.8-27b",
     "prompt_version": "agent-v2",
     "prompt_fingerprint": "3fbfdd4e",
-    "generated_at": "2026-12-14T23:43:17+00:00",
+    "generated_at": "2026-12-16T03:54:05+00:00",
     "charts": {
-     "scored": 27,
+     "scored": 30,
      "selected": 30,
-     "stale": 3
+     "stale": 0
     },
     "complete": true,
     "by_issue_type": {
      "em_level_too_high": {
       "label": "E/M level billed too high",
       "recall": 1.0,
-      "gold": 3,
-      "tp": 3
+      "gold": 4,
+      "tp": 4
      },
      "em_level_too_low": {
       "label": "E/M level billed too low",
@@ -3664,9 +3655,9 @@
      },
      "unsupported_diagnosis": {
       "label": "Diagnosis not supported by the note",
-      "recall": 0.5,
-      "gold": 2,
-      "tp": 1
+      "recall": 0.6666666666666666,
+      "gold": 3,
+      "tp": 2
      },
      "uncoded_chronic_condition": {
       "label": "Chronic condition managed but not billed",
@@ -3682,41 +3673,41 @@
      }
     },
     "metrics": {
-     "flag_precision": 0.5909090909090909,
-     "flag_recall": 0.8125,
-     "flag_f1": 0.6842105263157896,
-     "clean_flagged": 9,
-     "clean_charts": 11,
-     "level_accuracy": 0.37037037037037035,
-     "level_correct": 10,
-     "level_total": 27,
-     "icd_precision": 0.7090909090909091,
-     "icd_recall": 0.8863636363636364,
+     "flag_precision": 0.6,
+     "flag_recall": 0.8333333333333334,
+     "flag_f1": 0.6976744186046512,
+     "clean_flagged": 10,
+     "clean_charts": 12,
+     "level_accuracy": 0.4,
+     "level_correct": 12,
+     "level_total": 30,
+     "icd_precision": 0.7241379310344828,
+     "icd_recall": 0.8936170212765957,
      "grounding_rate": 0.9090909090909091,
-     "tokens_per_chart": 1222.3333333333333,
-     "latency_p50_s": 0.875,
-     "cost_per_chart_usd": 0.0015103703703703703
+     "tokens_per_chart": 1328.3666666666666,
+     "latency_p50_s": 0.8905000000000001,
+     "cost_per_chart_usd": 0.0016415733333333333
     }
    },
    {
     "title": "Current best (dev)",
     "split": "dev",
     "model": "qwen/qwen3.8-27b",
-    "prompt_version": "agent-v3a",
-    "prompt_fingerprint": "0f3c05ee",
-    "generated_at": "2026-12-14T23:43:18+00:00",
+    "prompt_version": "agent-v3c",
+    "prompt_fingerprint": "0f65a40e",
+    "generated_at": "2026-12-16T04:18:50+00:00",
     "charts": {
-     "scored": 27,
+     "scored": 30,
      "selected": 30,
-     "stale": 3
+     "stale": 0
     },
     "complete": true,
     "by_issue_type": {
      "em_level_too_high": {
       "label": "E/M level billed too high",
       "recall": 1.0,
-      "gold": 3,
-      "tp": 3
+      "gold": 4,
+      "tp": 4
      },
      "em_level_too_low": {
       "label": "E/M level billed too low",
@@ -3726,38 +3717,38 @@
      },
      "unsupported_diagnosis": {
       "label": "Diagnosis not supported by the note",
-      "recall": 1.0,
-      "gold": 2,
+      "recall": 0.6666666666666666,
+      "gold": 3,
       "tp": 2
      },
      "uncoded_chronic_condition": {
       "label": "Chronic condition managed but not billed",
-      "recall": 1.0,
+      "recall": 0.75,
       "gold": 4,
-      "tp": 4
+      "tp": 3
      },
      "missing_required_element": {
       "label": "Billed condition has no assessment or plan",
-      "recall": 0.0,
+      "recall": 0.3333333333333333,
       "gold": 3,
-      "tp": 0
+      "tp": 1
      }
     },
     "metrics": {
-     "flag_precision": 0.7,
-     "flag_recall": 0.875,
-     "flag_f1": 0.7777777777777777,
-     "clean_flagged": 6,
-     "clean_charts": 11,
-     "level_accuracy": 0.6666666666666666,
-     "level_correct": 18,
-     "level_total": 27,
-     "icd_precision": 0.7413793103448276,
-     "icd_recall": 0.9772727272727273,
-     "grounding_rate": 1.0,
-     "tokens_per_chart": 1589.2962962962963,
-     "latency_p50_s": 1.062,
-     "cost_per_chart_usd": 0.0018998222222222222
+     "flag_precision": 0.9333333333333333,
+     "flag_recall": 0.7777777777777778,
+     "flag_f1": 0.8484848484848485,
+     "clean_flagged": 1,
+     "clean_charts": 12,
+     "level_accuracy": 0.8666666666666667,
+     "level_correct": 26,
+     "level_total": 30,
+     "icd_precision": 0.8035714285714286,
+     "icd_recall": 0.9574468085106383,
+     "grounding_rate": 0.6363636363636364,
+     "tokens_per_chart": 2049.9666666666667,
+     "latency_p50_s": 0.789,
+     "cost_per_chart_usd": 0.002168186666666667
     }
    }
   ],
@@ -3768,19 +3759,19 @@
     "model": "qwen/qwen3.8-27b",
     "prompt_version": "agent-v2",
     "prompt_fingerprint": "3fbfdd4e",
-    "generated_at": "2026-12-14T23:43:17+00:00",
+    "generated_at": "2026-12-16T03:54:05+00:00",
     "charts": {
-     "scored": 27,
+     "scored": 30,
      "selected": 30,
-     "stale": 3
+     "stale": 0
     },
     "complete": true,
     "by_issue_type": {
      "em_level_too_high": {
       "label": "E/M level billed too high",
       "recall": 1.0,
-      "gold": 3,
-      "tp": 3
+      "gold": 4,
+      "tp": 4
      },
      "em_level_too_low": {
       "label": "E/M level billed too low",
@@ -3790,9 +3781,9 @@
      },
      "unsupported_diagnosis": {
       "label": "Diagnosis not supported by the note",
-      "recall": 0.5,
-      "gold": 2,
-      "tp": 1
+      "recall": 0.6666666666666666,
+      "gold": 3,
+      "tp": 2
      },
      "uncoded_chronic_condition": {
       "label": "Chronic condition managed but not billed",
@@ -3808,20 +3799,20 @@
      }
     },
     "metrics": {
-     "flag_precision": 0.5909090909090909,
-     "flag_recall": 0.8125,
-     "flag_f1": 0.6842105263157896,
-     "clean_flagged": 9,
-     "clean_charts": 11,
-     "level_accuracy": 0.37037037037037035,
-     "level_correct": 10,
-     "level_total": 27,
-     "icd_precision": 0.7090909090909091,
-     "icd_recall": 0.8863636363636364,
+     "flag_precision": 0.6,
+     "flag_recall": 0.8333333333333334,
+     "flag_f1": 0.6976744186046512,
+     "clean_flagged": 10,
+     "clean_charts": 12,
+     "level_accuracy": 0.4,
+     "level_correct": 12,
+     "level_total": 30,
+     "icd_precision": 0.7241379310344828,
+     "icd_recall": 0.8936170212765957,
      "grounding_rate": 0.9090909090909091,
-     "tokens_per_chart": 1222.3333333333333,
-     "latency_p50_s": 0.875,
-     "cost_per_chart_usd": 0.0015103703703703703
+     "tokens_per_chart": 1328.3666666666666,
+     "latency_p50_s": 0.8905000000000001,
+     "cost_per_chart_usd": 0.0016415733333333333
     },
     "change": {
      "title": "Baseline review prompt",
@@ -3834,19 +3825,19 @@
     "model": "qwen/qwen3.8-27b",
     "prompt_version": "agent-v3a",
     "prompt_fingerprint": "0f3c05ee",
-    "generated_at": "2026-12-14T23:43:18+00:00",
+    "generated_at": "2026-12-16T03:53:08+00:00",
     "charts": {
-     "scored": 27,
+     "scored": 30,
      "selected": 30,
-     "stale": 3
+     "stale": 0
     },
     "complete": true,
     "by_issue_type": {
      "em_level_too_high": {
       "label": "E/M level billed too high",
       "recall": 1.0,
-      "gold": 3,
-      "tp": 3
+      "gold": 4,
+      "tp": 4
      },
      "em_level_too_low": {
       "label": "E/M level billed too low",
@@ -3857,8 +3848,8 @@
      "unsupported_diagnosis": {
       "label": "Diagnosis not supported by the note",
       "recall": 1.0,
-      "gold": 2,
-      "tp": 2
+      "gold": 3,
+      "tp": 3
      },
      "uncoded_chronic_condition": {
       "label": "Chronic condition managed but not billed",
@@ -3874,20 +3865,20 @@
      }
     },
     "metrics": {
-     "flag_precision": 0.7,
-     "flag_recall": 0.875,
-     "flag_f1": 0.7777777777777777,
-     "clean_flagged": 6,
-     "clean_charts": 11,
+     "flag_precision": 0.6956521739130435,
+     "flag_recall": 0.8888888888888888,
+     "flag_f1": 0.7804878048780488,
+     "clean_flagged": 7,
+     "clean_charts": 12,
      "level_accuracy": 0.6666666666666666,
-     "level_correct": 18,
-     "level_total": 27,
-     "icd_precision": 0.7413793103448276,
-     "icd_recall": 0.9772727272727273,
+     "level_correct": 20,
+     "level_total": 30,
+     "icd_precision": 0.7076923076923077,
+     "icd_recall": 0.9787234042553191,
      "grounding_rate": 1.0,
-     "tokens_per_chart": 1589.2962962962963,
-     "latency_p50_s": 1.062,
-     "cost_per_chart_usd": 0.0018998222222222222
+     "tokens_per_chart": 1734.5666666666666,
+     "latency_p50_s": 1.0705,
+     "cost_per_chart_usd": 0.0020801333333333337
     },
     "change": {
      "title": "Add the problem complexity rubric",
@@ -3900,64 +3891,130 @@
     "model": "qwen/qwen3.8-27b",
     "prompt_version": "agent-v3b",
     "prompt_fingerprint": "9269076e",
-    "generated_at": "2026-12-14T23:43:18+00:00",
+    "generated_at": "2026-12-16T04:04:46+00:00",
     "charts": {
-     "scored": 8,
+     "scored": 30,
      "selected": 30,
-     "stale": 1
+     "stale": 0
     },
-    "complete": false,
+    "complete": true,
     "by_issue_type": {
      "em_level_too_high": {
       "label": "E/M level billed too high",
-      "recall": null,
-      "gold": 0,
-      "tp": 0
+      "recall": 1.0,
+      "gold": 4,
+      "tp": 4
      },
      "em_level_too_low": {
       "label": "E/M level billed too low",
       "recall": 1.0,
-      "gold": 3,
-      "tp": 3
+      "gold": 4,
+      "tp": 4
      },
      "unsupported_diagnosis": {
       "label": "Diagnosis not supported by the note",
       "recall": 1.0,
-      "gold": 1,
-      "tp": 1
+      "gold": 3,
+      "tp": 3
      },
      "uncoded_chronic_condition": {
       "label": "Chronic condition managed but not billed",
-      "recall": null,
-      "gold": 0,
-      "tp": 0
+      "recall": 0.75,
+      "gold": 4,
+      "tp": 3
      },
      "missing_required_element": {
       "label": "Billed condition has no assessment or plan",
       "recall": 0.0,
-      "gold": 1,
+      "gold": 3,
       "tp": 0
      }
     },
     "metrics": {
-     "flag_precision": 0.8,
-     "flag_recall": 0.8,
-     "flag_f1": 0.8000000000000002,
-     "clean_flagged": 1,
-     "clean_charts": 3,
-     "level_accuracy": 0.75,
-     "level_correct": 6,
-     "level_total": 8,
-     "icd_precision": 0.9090909090909091,
-     "icd_recall": 0.9090909090909091,
-     "grounding_rate": 1.0,
-     "tokens_per_chart": 1879.25,
-     "latency_p50_s": 0.9455,
-     "cost_per_chart_usd": 0.0020366000000000004
+     "flag_precision": 0.8333333333333334,
+     "flag_recall": 0.8333333333333334,
+     "flag_f1": 0.8333333333333334,
+     "clean_flagged": 3,
+     "clean_charts": 12,
+     "level_accuracy": 0.8,
+     "level_correct": 24,
+     "level_total": 30,
+     "icd_precision": 0.711864406779661,
+     "icd_recall": 0.8936170212765957,
+     "grounding_rate": 0.8181818181818182,
+     "tokens_per_chart": 1966.0333333333333,
+     "latency_p50_s": 0.7344999999999999,
+     "cost_per_chart_usd": 0.00214424
     },
     "change": {
      "title": "Add the data and risk rubrics",
      "detail": "Prescription drug management, including continuing a prescription, is moderate risk. Data counts unique tests, with no credit when the note documents none."
+    }
+   },
+   {
+    "title": "agent-v3c",
+    "split": "dev",
+    "model": "qwen/qwen3.8-27b",
+    "prompt_version": "agent-v3c",
+    "prompt_fingerprint": "0f65a40e",
+    "generated_at": "2026-12-16T04:18:50+00:00",
+    "charts": {
+     "scored": 30,
+     "selected": 30,
+     "stale": 0
+    },
+    "complete": true,
+    "by_issue_type": {
+     "em_level_too_high": {
+      "label": "E/M level billed too high",
+      "recall": 1.0,
+      "gold": 4,
+      "tp": 4
+     },
+     "em_level_too_low": {
+      "label": "E/M level billed too low",
+      "recall": 0.75,
+      "gold": 4,
+      "tp": 3
+     },
+     "unsupported_diagnosis": {
+      "label": "Diagnosis not supported by the note",
+      "recall": 0.6666666666666666,
+      "gold": 3,
+      "tp": 2
+     },
+     "uncoded_chronic_condition": {
+      "label": "Chronic condition managed but not billed",
+      "recall": 0.75,
+      "gold": 4,
+      "tp": 3
+     },
+     "missing_required_element": {
+      "label": "Billed condition has no assessment or plan",
+      "recall": 0.3333333333333333,
+      "gold": 3,
+      "tp": 1
+     }
+    },
+    "metrics": {
+     "flag_precision": 0.9333333333333333,
+     "flag_recall": 0.7777777777777778,
+     "flag_f1": 0.8484848484848485,
+     "clean_flagged": 1,
+     "clean_charts": 12,
+     "level_accuracy": 0.8666666666666667,
+     "level_correct": 26,
+     "level_total": 30,
+     "icd_precision": 0.8035714285714286,
+     "icd_recall": 0.9574468085106383,
+     "grounding_rate": 0.6363636363636364,
+     "tokens_per_chart": 2049.9666666666667,
+     "latency_p50_s": 0.789,
+     "cost_per_chart_usd": 0.002168186666666667
+    },
+    "change": {
+     "title": "Add the history rule",
+     "detail": "Conditions found only in the history or the medication list are not uncoded diagnoses."
     }
    }
   ],
