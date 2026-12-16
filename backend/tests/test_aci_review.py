@@ -141,3 +141,16 @@ def test_warning_clears_once_the_code_is_fixed_and_never_blocks_verify(session):
     rec = _record()
     rec["codes"][0].update(code="R51", description="Headache")
     assert session(["v"], [rec])[0][0]["verified"]
+
+
+def test_shows_what_the_drafting_check_changed(session):
+    rec = _record()
+    rec["codes"][0].update(code="Q60.3", description="Renal hypoplasia, unilateral")
+    rec["history_only"] = [{"code": "R51", "description": "Headache", "quote": "History of gout.", "quote_found": True}]
+    rec["draft"]["validation"] = {"changes": [
+        {"section": "codes", "from": "Q63.2", "drafted_description": "Renal hypoplasia", "action": "replaced", "to": "Q60.3", "reason": "one side"},
+        {"section": "history_only", "from": "R51", "drafted_description": "Headache", "action": "unresolved", "to": None, "reason": "", "not_offered": "I10"},
+    ]}
+    _, out = session(["s"], [rec])
+    assert '~~ replaced: first drafted as Q63.2 "Renal hypoplasia" (one side)' in out
+    assert "~~ unresolved: the model found no fitting code, suggested I10" in out

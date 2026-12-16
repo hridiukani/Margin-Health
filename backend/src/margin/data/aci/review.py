@@ -7,6 +7,7 @@ saved immediately; `v` marks the coding verified.
 
 `!!` marks a code that isn't in the official ICD-10-CM list, or a description that
 isn't the code's official one. It is a prompt to look, and doesn't block verifying.
+`~~` shows what the drafting check did with a code it questioned (margin.data.aci.validate).
 
 Usage:
     uv run python -m margin.data.aci.review           # next unverified notes
@@ -94,7 +95,7 @@ class Reviewer:
             chronic = " [chronic]" if c.get("chronic") else ""
             self.say(f"  {i}. {c['code']}  {c['description']}{chronic}")
             self.say(f"       {flag}\"{c['quote']}\"")
-            self._warn(c)
+            self._warn(rec, c)
         self.say("HISTORY ONLY (mentioned, not addressed):")
         if not rec["history_only"]:
             self.say("  (none)")
@@ -102,17 +103,26 @@ class Reviewer:
             flag = "ok " if h["quote_found"] else "?? "
             self.say(f"  {i}. {h['code']}  {h['description']}")
             self.say(f"       {flag}\"{h['quote']}\"")
-            self._warn(h)
+            self._warn(rec, h)
         warnings = (rec.get("draft") or {}).get("warnings") or []
         if warnings and rec.get("review") is None:
             self.say("DRAFT WARNINGS: " + "; ".join(warnings))
         self.say("('??' = quote not found verbatim in the note)")
 
-    def _warn(self, item: dict[str, Any]) -> None:
-        """Flag a code that isn't official, or a description that isn't that code's."""
+    def _warn(self, rec: dict[str, Any], item: dict[str, Any]) -> None:
+        """Flag a code that isn't official, or a description that isn't that code's, and
+        show what the drafting check did (its stored description hides the first draft)."""
         warning = code_warning(item["code"], item["description"])
         if warning:
             self.say(f"       !! {warning}")
+        validation = (rec.get("draft") or {}).get("validation") or {}
+        for c in validation.get("changes", []):
+            if item["code"] != (c["to"] or c["from"]):
+                continue
+            first = f"first drafted as {c['from']} \"{c['drafted_description']}\""
+            if c["action"] == "unresolved":
+                first = "the model found no fitting code" + (f", suggested {c['not_offered']}" if c.get("not_offered") else "")
+            self.say(f"       ~~ {c['action']}: {first}" + (f" ({c['reason']})" if c["reason"] else ""))
 
     # --- prompts --------------------------------------------------------
 
