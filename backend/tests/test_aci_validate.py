@@ -4,7 +4,7 @@ import json
 
 import pytest
 
-from margin.data.aci.validate import SYSTEM_PROMPT, build_user_prompt, flagged, offered_codes, validate_record
+from margin.data.aci.validate import SYSTEM_PROMPT, build_user_prompt, flagged, offered_codes, recheck_record, validate_record
 from margin.llm.provider import BaseProvider, Usage
 
 NOTE = "ASSESSMENT\nLow back pain. Small left kidney since birth. Hypertension.\n"
@@ -116,3 +116,40 @@ def test_prompt_allows_untreated_history_and_forbids_inferred_detail():
 def test_unspecified_code_named_by_the_quote_is_offered():
     item = {"code": "F33.9", "description": "Major depressive disorder, unspecified", "quote": "Depression. Doing well."}
     assert "F32.A" in offered_codes(item)
+
+
+def _checked():
+    rec = _record([_item("G43.909", "Migraine, not acute")], [_item("M19.9", "Arthritis, unspecified")])
+    return validate_record(FakeLLM([{"item": 1, "code": "G43.009"}, {"item": 2, "code": None, "reason": "not treated"}]), rec, NOTE)
+
+
+def test_recheck_asks_from_the_first_draft_and_keeps_the_earlier_answer():
+    before = _checked()
+    llm = FakeLLM([{"item": 1, "code": "G43.909", "reason": "aura not stated"}])
+    after = recheck_record(llm, before, NOTE, ["G43.909"])
+    assert "Drafted code: G43.909" in llm.prompts[0] and "Drafted code: M19.9" not in llm.prompts[0]
+    assert after["codes"][0]["description"] == "Migraine, unspecified, not intractable, without status migrainosus"
+    assert after["draft"]["codes"] == ["G43.909"]
+    assert after["draft"]["warnings"] == ["quote for G43.909 not found verbatim in note"]
+    validation = after["draft"]["validation"]
+    assert [c["action"] for c in validation["changes"]] == ["confirmed", "unresolved"]
+    assert validation["rechecks"][0]["earlier"][0]["to"] == "G43.009"
+    assert after["verified"] is False and after["history_only"] == before["history_only"]
+
+
+def test_recheck_settles_a_history_code():
+    after = recheck_record(FakeLLM([{"item": 1, "code": "M19.90"}]), _checked(), NOTE, ["M19.9"])
+    assert after["history_only"][0]["code"] == "M19.90" and flagged(after) == []
+
+
+def test_recheck_with_no_fitting_code_brings_back_the_first_draft():
+    after = recheck_record(FakeLLM([{"item": 1, "code": None}]), _checked(), NOTE, ["G43.909"])
+    assert after["codes"][0]["description"] == "Migraine, not acute"
+    assert [c["code"] for _, c in flagged(after)] == ["G43.909", "M19.9"]
+
+
+def test_recheck_refuses_unknown_codes_and_verified_codings():
+    with pytest.raises(ValueError):
+        recheck_record(FakeLLM(), _checked(), NOTE, ["I10"])
+    with pytest.raises(ValueError):
+        recheck_record(FakeLLM(), {**_checked(), "verified": True}, NOTE, ["G43.909"])

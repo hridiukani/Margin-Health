@@ -240,3 +240,28 @@ def test_validate_all_asks_once_and_skips_clean_and_verified(tmp_path):
     assert draft.validate_all(llm, notes, out, log=lambda *_: None)["to_check"] == 0  # still flagged, but already asked
     assert llm.calls == 1
     assert read_jsonl(out)[1:] == records[1:]
+
+
+def test_recheck_all_stops_before_the_token_budget(tmp_path):
+    out = tmp_path / "rc.jsonl"
+    notes = [_note("D2N001"), _note("D2N002")]
+    none_fits = {"items": [{"item": 1, "code": None}]}
+    draft.draft_all(FakeLLM([UNOFFICIAL, none_fits] * 2), notes, out, log=lambda *_: None)
+    targets = {"D2N001": ["M54.5"], "D2N002": ["M54.5"]}
+    llm = FakeLLM([FIX, FIX])
+    stats = draft.recheck_all(llm, notes, targets, out, token_budget=draft.RECHECK_TOKEN_RESERVE, log=lambda *_: None)
+    assert (stats["checked"], stats["stopped"], llm.calls) == (1, "token_budget", 1)
+    assert [r["codes"][0]["code"] for r in read_jsonl(out)] == ["M54.50", "M54.5"]
+
+
+def test_tokens_last_24h_counts_only_this_model_and_window(tmp_path):
+    from datetime import datetime, timedelta, timezone
+
+    now = datetime.now(timezone.utc)
+    log = tmp_path / "calls.jsonl"
+    write_jsonl(log, [
+        {"time": now.isoformat(), "model": "a", "total_tokens": 5},
+        {"time": now.isoformat(), "model": "b", "total_tokens": 7},
+        {"time": (now - timedelta(hours=25)).isoformat(), "model": "a", "total_tokens": 11},
+    ])
+    assert draft.tokens_last_24h(log, "a") == 5

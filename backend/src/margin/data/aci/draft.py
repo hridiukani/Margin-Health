@@ -19,19 +19,22 @@ Usage:
     uv run python -m margin.data.aci.draft --limit 5
     uv run python -m margin.data.aci.draft --eval-subset     # the fixed 50-chart subset first
     uv run python -m margin.data.aci.draft --validate        # only check existing drafts, no redrafting
+    uv run python -m margin.data.aci.draft --recheck D2N169:G43.909   # ask again about one checked code, as first drafted
     uv run python -m margin.data.aci.draft --model openai/gpt-oss-20b --reasoning-effort medium
 """
 
 from __future__ import annotations
 
 import argparse
+import json
 import sys
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import Any
 
 from margin.data.aci.source import ACI_DIR, SOURCE_NOTES
 from margin.data.aci.subset import load_eval_subset
-from margin.data.aci.validate import flagged, validate_record
+from margin.data.aci.validate import flagged, recheck_record, validate_record
 from margin.coding_rules import ICD10_RULES, MDM_RULES
 from margin.data.jsonl import read_jsonl, write_jsonl
 from margin.data.mdm import EM_CODE_BY_LEVEL, EM_CODES, MDMLevel, mdm_level
@@ -41,6 +44,8 @@ from margin.llm.provider import REASONING_EFFORTS, DailyLimitError, LLMError, Pr
 
 REFERENCE_CODING = ACI_DIR / "reference_coding.jsonl"
 PROMPT_VERSION = "draft-v1"
+DAILY_TOKEN_LIMIT = 200_000  # Groq free plan, per model
+RECHECK_TOKEN_RESERVE = 10_000  # more than any one checking request has used
 
 SYSTEM_PROMPT = (
     """You are a certified professional outpatient coder (CPC) creating a reference coding for an evaluation dataset.
@@ -268,12 +273,66 @@ def validate_all(
     return stats
 
 
+def tokens_last_24h(call_log: Path, model: str) -> int:
+    """Tokens this project used on `model` in the last 24 hours, from the call log."""
+    if not call_log.exists():
+        return 0
+    since = datetime.now(timezone.utc) - timedelta(hours=24)
+    return sum(
+        r["total_tokens"] for r in map(json.loads, call_log.read_text(encoding="utf-8").splitlines())
+        if r["model"] == model and datetime.fromisoformat(r["time"]) >= since
+    )
+
+
+def recheck_all(
+    llm: Provider,
+    notes: list[dict[str, Any]],
+    targets: dict[str, list[str]],
+    out_path: Path = REFERENCE_CODING,
+    *,
+    token_budget: int | None = None,
+    log=print,
+) -> dict[str, Any]:
+    """Ask again about chosen codes, {note_id: codes as first drafted}, saving after each chart.
+
+    Stops before a chart that might take the run past `token_budget`.
+    """
+    records = read_jsonl(out_path)
+    text = {n["note_id"]: n["note_text"] for n in notes}
+    index = {r["note_id"]: i for i, r in enumerate(records)}
+    stats: dict[str, Any] = {"to_check": len(targets), "checked": 0, "failed": 0, "tokens": 0}
+    for note_id, codes in targets.items():
+        if token_budget is not None and stats["tokens"] + RECHECK_TOKEN_RESERVE > token_budget:
+            stats["stopped"] = "token_budget"
+            log(f"Stopped before {note_id}: too close to the daily token limit.")
+            break
+        try:
+            rec = recheck_record(llm, records[index[note_id]], text[note_id], codes)
+        except DailyLimitError as e:
+            stats["stopped"] = "daily_limit"
+            log(f"Daily limit reached at {note_id}: {e}")
+            break
+        except LLMError as e:
+            stats["failed"] += 1
+            log(f"FAILED {note_id}: {e}")
+            continue
+        records[index[note_id]] = rec
+        write_jsonl(out_path, records)
+        last = rec["draft"]["validation"]["rechecks"][-1]
+        stats["checked"] += 1
+        stats["tokens"] += last["usage"]["total_tokens"]
+        now = {c["from"]: c["to"] for c in rec["draft"]["validation"]["changes"]}
+        log(f"rechecked {note_id}: " + ", ".join(f"{e['from']}: {e['to']} -> {now[e['from']]}" for e in last["earlier"]))
+    return stats
+
+
 def main(argv: list[str] | None = None) -> None:
     parser = argparse.ArgumentParser(description="Draft reference codings for ACI-Bench notes with the LLM.")
     parser.add_argument("--limit", type=int, help="draft at most this many notes")
     parser.add_argument("--ids", nargs="*", help="only these note IDs (e.g. D2N001 D2N002)")
     parser.add_argument("--redraft", action="store_true", help="redraft unverified codings that already exist")
     parser.add_argument("--validate", action="store_true", help="check existing drafts against the official code list instead of drafting")
+    parser.add_argument("--recheck", nargs="+", metavar="NOTE:CODE", help="ask again about checked codes, named as first drafted")
     parser.add_argument("--eval-subset", action="store_true", help="only the fixed 50-chart eval subset")
     parser.add_argument("--model", help="override DRAFT_MODEL / LLM_MODEL for this run")
     parser.add_argument("--reasoning-effort", choices=REASONING_EFFORTS, help="gpt-oss reasoning effort (default: low)")
@@ -287,12 +346,24 @@ def main(argv: list[str] | None = None) -> None:
         sys.exit(f"error: {e}")
     notes = read_jsonl(SOURCE_NOTES)
     effort = f", reasoning effort {llm.effective_reasoning_effort}" if llm.effective_reasoning_effort else ""
-    print(f"{'Checking' if args.validate else 'Drafting'} with {llm.name} / {llm.model}{effort}")
+    print(f"{'Checking' if args.validate or args.recheck else 'Drafting'} with {llm.name} / {llm.model}{effort}")
     ids = set(args.ids) if args.ids else None
     if args.eval_subset:
         subset_ids = set(load_eval_subset())
         ids = ids & subset_ids if ids else subset_ids
         notes = [n for n in notes if n["note_id"] in subset_ids]
+    if args.recheck:
+        targets: dict[str, list[str]] = {}
+        for target in args.recheck:
+            note_id, code = target.split(":")
+            targets.setdefault(note_id, []).append(code)
+        used = tokens_last_24h(llm.call_log, llm.model)
+        print(f"{used} tokens used in the last 24 hours, {DAILY_TOKEN_LIMIT - used} left of {DAILY_TOKEN_LIMIT}.")
+        stats = recheck_all(llm, notes, targets, token_budget=DAILY_TOKEN_LIMIT - used)
+        print(f"Rechecked {stats['checked']} of {stats['to_check']} drafts ({stats['failed']} failed), {stats['tokens']} tokens.")
+        if stats.get("stopped"):
+            sys.exit(2)
+        return
     if args.validate:
         stats = validate_all(llm, notes, limit=args.limit, ids=ids)
         print(f"Checked {stats['checked']} of {stats['to_check']} drafts ({stats['failed']} failed), {stats['tokens']} tokens.")

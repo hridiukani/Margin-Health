@@ -120,6 +120,28 @@ def _drop_duplicates(record: dict[str, Any]) -> list[str]:
     return dropped
 
 
+def _ask(llm: Provider, note_id: str, note_text: str, items: list[tuple[str, dict[str, Any]]]) -> tuple[list[dict[str, Any]], dict[str, Any]]:
+    """One request about `items`. Returns a decision per item, and the usage."""
+    result = llm.complete(SYSTEM_PROMPT, build_user_prompt(note_text, items), json_mode=True, tag=f"{note_id}:validate")
+    try:
+        answers = _answers(result.text, len(items))
+    except LLMError:
+        answers = {}
+    decisions = [{"section": s, **_decide(item, answers.get(i))} for i, (s, item) in enumerate(items, 1)]
+    return decisions, result.usage_record()
+
+
+def _sync_draft(record: dict[str, Any], renamed: dict[str, str]) -> None:
+    """Keep the draft's code lists and quote warnings in step with the codes."""
+    draft = record["draft"]
+    draft["warnings"] = [
+        next((w.replace(f"quote for {old} ", f"quote for {new} ") for old, new in renamed.items() if f"quote for {old} " in w), w)
+        for w in draft["warnings"]
+    ]
+    for section in SECTIONS:
+        draft[section] = [c["code"] for c in record[section]]
+
+
 def validate_record(llm: Provider, record: dict[str, Any], note_text: str) -> dict[str, Any]:
     """Return a checked copy of an unverified draft, making at most one request.
 
@@ -133,16 +155,8 @@ def validate_record(llm: Provider, record: dict[str, Any], note_text: str) -> di
     changes: list[dict[str, Any]] = []
     usage = None
     if items:
-        result = llm.complete(SYSTEM_PROMPT, build_user_prompt(note_text, items), json_mode=True,
-                              tag=f"{record['note_id']}:validate")
-        usage = result.usage_record()
-        try:
-            answers = _answers(result.text, len(items))
-        except LLMError:
-            answers = {}
-        for i, (section, item) in enumerate(items, 1):
-            change = {"section": section, **_decide(item, answers.get(i))}
-            changes.append(change)
+        changes, usage = _ask(llm, record["note_id"], note_text, items)
+        for (_, item), change in zip(items, changes):
             if change["to"]:
                 item["code"] = change["to"]
                 item["description"] = official_codes()[change["to"]]
@@ -152,19 +166,48 @@ def validate_record(llm: Provider, record: dict[str, Any], note_text: str) -> di
                 c["description"] = official_codes()[c["code"]]
     dropped = _drop_duplicates(record)
 
-    draft = record["draft"]
-    renamed = {c["from"]: c["to"] for c in changes if c["action"] == "replaced"}
-    draft["warnings"] = [
-        next((w.replace(f"quote for {old} ", f"quote for {new} ") for old, new in renamed.items() if f"quote for {old} " in w), w)
-        for w in draft["warnings"]
-    ]
-    for section in SECTIONS:
-        draft[section] = [c["code"] for c in record[section]]
-    draft["validation"] = {
+    _sync_draft(record, {c["from"]: c["to"] for c in changes if c["action"] == "replaced"})
+    record["draft"]["validation"] = {
         "version": VALIDATION_VERSION,
         "code_list": RELEASE,
         "changes": changes,
         "dropped_duplicates": dropped,
         "usage": usage,
     }
+    return record
+
+
+def recheck_record(llm: Provider, record: dict[str, Any], note_text: str, drafted: list[str]) -> dict[str, Any]:
+    """Ask again, in one request, about chosen codes that an earlier check already decided.
+
+    `drafted` names codes as first drafted. The model sees the first draft, not its
+    earlier answer, so it isn't anchored to it. The new decision replaces the old one,
+    which is kept in draft["validation"]["rechecks"]. If no code fits now, the first
+    draft comes back and the review tool warns about it.
+    """
+    if record["verified"]:
+        raise ValueError(f"{record['note_id']} is verified and must not be changed")
+    record = copy.deepcopy(record)
+    validation = record["draft"]["validation"]
+    by_code = {c["from"]: c for c in validation["changes"]}
+    missing = [code for code in drafted if code not in by_code]
+    if missing:
+        raise ValueError(f"{record['note_id']}: not checked before: {missing}")
+    earlier = [by_code[code] for code in drafted]
+    current = [next(c for c in record[e["section"]] if c["code"] == (e["to"] or e["from"])) for e in earlier]
+    items = [(e["section"], {**c, "code": e["from"], "description": e["drafted_description"]}) for e, c in zip(earlier, current)]
+
+    decisions, usage = _ask(llm, record["note_id"], note_text, items)
+    renamed = {}
+    for old, item, new in zip(earlier, current, decisions):
+        code = new["to"] or new["from"]
+        if code != item["code"]:
+            renamed[item["code"]] = code
+        item["code"] = code
+        item["description"] = official_codes()[code] if new["to"] else new["drafted_description"]
+        validation["changes"][validation["changes"].index(old)] = new
+    dropped = _drop_duplicates(record)
+    validation["dropped_duplicates"] += dropped
+    validation.setdefault("rechecks", []).append({"version": VALIDATION_VERSION, "earlier": earlier, "usage": usage})
+    _sync_draft(record, renamed)
     return record
