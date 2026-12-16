@@ -16,30 +16,34 @@ from __future__ import annotations
 import copy
 from typing import Any
 
-from margin.coding_rules import ICD10_RULES
 from margin.data.icd10cm import RELEASE, close_codes, code_warning, official_codes
 from margin.data.schema import normalize_code
 from margin.llm.provider import LLMError, Provider, parse_json
 
-VALIDATION_VERSION = "validate-v1"
+VALIDATION_VERSION = "validate-v2"
 SECTIONS = ("codes", "history_only")
 
-SYSTEM_PROMPT = (
-    """You are a certified professional outpatient coder (CPC) checking ICD-10-CM codes in a draft coding.
+# validate-v2: history codes no longer need treatment at this visit, and codes may not be
+# more specific than the note. The shared ICD10_RULES say the opposite on both, so the
+# rules are written out here.
+SYSTEM_PROMPT = f"""You are a certified professional outpatient coder (CPC) checking ICD-10-CM codes in a draft coding.
 
-"""
-    + ICD10_RULES
-    + f"""
+ICD-10-CM coding rules:
+- Items marked "billed for this visit": the condition must be assessed, monitored, evaluated, or treated at this visit.
+- Items marked "history only": the condition only has to be in the patient's history. Code it even if it was not assessed or treated at this visit. Never reject a history item for that reason.
+- Code only to the specificity the note states. If the note does not state a detail such as aura, type, laterality, acuity, depth, or recurrence, choose the unspecified code and say in the reason which detail is not stated. Never infer a detail, and do not swap the note's diagnosis for a different, more specific one.
+- Do not code "rule out", "possible", or "suspected" diagnoses; code the documented symptoms instead.
+- Do not code signs or symptoms that are integral to a confirmed diagnosis.
+- Do not code family history conditions as the patient's own conditions.
 
 Each item below is a drafted code whose diagnosis wording does not match the official ICD-10-CM {RELEASE} list. For each item:
-1. Read the note to see what the patient actually has. The note decides, not the drafted wording.
-2. If the drafted code is official and its official description fits the note, return the same code.
+1. Read the note to see what it actually states. The note decides, not the drafted wording.
+2. If the drafted code is official and its official description says no more than the note does, return the same code.
 3. Otherwise return the code from that item's list whose official description fits the note. Check the body part, side, and type of visit.
 4. If no listed code fits, return null. Do not pick a code that is only roughly right, and do not return a code that isn't listed.
 
 Return JSON only, in exactly this shape, with one entry per item:
 {{"items": [{{"item": 1, "code": "X00.0 or null", "reason": "under 20 words"}}]}}"""
-)
 
 
 def flagged(record: dict[str, Any]) -> list[tuple[str, dict[str, Any]]]:
@@ -47,12 +51,21 @@ def flagged(record: dict[str, Any]) -> list[tuple[str, dict[str, Any]]]:
     return [(s, c) for s in SECTIONS for c in record[s] if code_warning(c["code"], c["description"])]
 
 
+def offered_codes(item: dict[str, Any]) -> dict[str, str]:
+    """The codes the model may choose from: close to the drafted code and wording, plus
+    a few matching the note's own words, which often name the unspecified code."""
+    return {
+        **close_codes(item["code"], item["description"]),
+        **close_codes(item["code"], item["quote"], neighbours=0, by_wording=5),
+    }
+
+
 def build_user_prompt(note_text: str, items: list[tuple[str, dict[str, Any]]]) -> str:
     parts = [f"Visit note:\n<note>\n{note_text}\n</note>"]
     for i, (section, c) in enumerate(items, 1):
         official = official_codes().get(c["code"])
         kind = "billed for this visit" if section == "codes" else "history only, not addressed at this visit"
-        close = "\n".join(f"  {code}: {d}" for code, d in close_codes(c["code"], c["description"]).items())
+        close = "\n".join(f"  {code}: {d}" for code, d in offered_codes(c).items())
         parts.append(
             f"Item {i} ({kind})\n"
             f"Drafted code: {c['code']}\n"
@@ -83,7 +96,7 @@ def _decide(item: dict[str, Any], answer: dict[str, Any] | None) -> dict[str, An
     code = normalize_code(answer.get("code"))
     if code == item["code"] and code in official_codes():
         return {**drafted, "action": "confirmed", "to": code, "reason": reason}
-    if code in close_codes(item["code"], item["description"]):
+    if code in offered_codes(item):
         return {**drafted, "action": "replaced", "to": code, "reason": reason}
     out = {**drafted, "action": "unresolved", "to": None, "reason": reason}
     if code is not None:

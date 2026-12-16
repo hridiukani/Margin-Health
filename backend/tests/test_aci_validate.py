@@ -4,7 +4,7 @@ import json
 
 import pytest
 
-from margin.data.aci.validate import build_user_prompt, flagged, validate_record
+from margin.data.aci.validate import SYSTEM_PROMPT, build_user_prompt, flagged, offered_codes, validate_record
 from margin.llm.provider import BaseProvider, Usage
 
 NOTE = "ASSESSMENT\nLow back pain. Small left kidney since birth. Hypertension.\n"
@@ -105,3 +105,14 @@ def test_verified_coding_is_refused():
 def test_prompt_marks_unofficial_codes():
     prompt = build_user_prompt(NOTE, flagged(_record([_item("M54.5", "Low back pain")])))
     assert "none, this is not a billable code" in prompt
+
+
+def test_prompt_allows_untreated_history_and_forbids_inferred_detail():
+    assert "Code it even if it was not assessed or treated at this visit" in SYSTEM_PROMPT
+    assert "choose the unspecified code and say in the reason" in SYSTEM_PROMPT
+    assert "most specific code" not in SYSTEM_PROMPT
+
+
+def test_unspecified_code_named_by_the_quote_is_offered():
+    item = {"code": "F33.9", "description": "Major depressive disorder, unspecified", "quote": "Depression. Doing well."}
+    assert "F32.A" in offered_codes(item)
