@@ -2,6 +2,12 @@
 
 Short notes on design decisions and surprising results, newest first.
 
+## 2026-12-15: 39 of the 50 ACI draft codings have a code or description problem
+
+- **What happened.** The ACI review tool now checks every drafted code against the full CMS FY2027 ICD-10-CM list (74,879 billable codes). Of 102 billed codes, 13 aren't in the list and 29 have a description that isn't the code's official one. Of 17 history-only codes, 1 and 7.
+- **Why it matters.** Some mismatches are only wording (M19.90), but others are the wrong code: Q63.2 was drafted as renal hypoplasia and is officially ectopic kidney. An unreviewed draft can't serve as reference coding.
+- **Decision.** Warn on any difference beyond case and spacing, and let the reviewer judge. Warnings don't block verifying. The full list is a separate file from the 90-code table, which is part of prompt agent-v3d and stays frozen.
+
 ## 2026-12-15: What the quote check hides, and agent-v3d
 
 - **The quote check hides rule-breaking more than it did.** Without it, v3c would flag 3 of 12 clean charts instead of 1, and v3b 4 instead of 3. v3c's precision on `uncoded_chronic_condition` would be 33.3%, not 60.0%. The check hid no correct finding in either run.
