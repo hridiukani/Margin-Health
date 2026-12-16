@@ -13,7 +13,10 @@ Rebuild from the icd10cm_codes_2027.txt file in that zip:
 from __future__ import annotations
 
 import gzip
+import math
+import re
 import sys
+from collections import Counter
 from functools import lru_cache
 from pathlib import Path
 
@@ -43,6 +46,53 @@ def code_warning(code: str, description: str) -> str | None:
     if not _same(description, official):
         return f"description doesn't match; {code} is officially \"{official}\""
     return None
+
+
+def _words(text: str) -> set[str]:
+    return set(re.findall(r"[a-z0-9]+", text.lower()))
+
+
+@lru_cache(maxsize=1)
+def _word_index() -> tuple[dict[str, set[str]], dict[str, float]]:
+    """Each code's words, and a weight per word: rare words count for more."""
+    words = {code: _words(d) for code, d in official_codes().items()}
+    counts = Counter(w for ws in words.values() for w in ws)
+    return words, {w: math.log(len(words) / n) for w, n in counts.items()}
+
+
+def _shared_prefix(a: str, b: str) -> int:
+    n = 0
+    for x, y in zip(a, b):
+        if x != y:
+            break
+        n += 1
+    return n
+
+
+def close_codes(code: str, description: str, *, neighbours: int = 20, by_wording: int = 15) -> dict[str, str]:
+    """Official codes close to a drafted one, best first, with their descriptions.
+
+    Two sources: codes in the same three-character category (by shared prefix, then
+    wording), and codes anywhere whose official wording is most like `description`.
+    The second matters when the drafted category is itself wrong. Injury codes are
+    listed only for the drafted encounter type (7th character, "A" if there is none),
+    so variants of one injury don't crowd out other codes.
+    """
+    codes = official_codes()
+    words, weight = _word_index()
+    wanted = _words(description)
+
+    def similarity(c: str) -> float:
+        shared = sum(weight[w] for w in wanted & words[c])
+        return shared / math.sqrt(sum(weight[w] for w in words[c]) or 1.0)
+
+    encounter = code[7] if len(code) == 8 else "A"
+    usable = [c for c in codes if c != code and (len(c) < 8 or c[7] == encounter)]
+    category = [c for c in usable if c[:3] == code[:3]]
+    category.sort(key=lambda c: (-_shared_prefix(code, c), -similarity(c), c))
+    scored = sorted(((similarity(c), c) for c in usable if wanted & words[c]), key=lambda x: (-x[0], x[1]))
+    picked = category[:neighbours] + [c for _, c in scored[:by_wording]]
+    return {c: codes[c] for c in dict.fromkeys(picked)}
 
 
 def build(source: Path, target: Path = CODE_LIST) -> int:
