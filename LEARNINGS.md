@@ -8,11 +8,16 @@ Short notes on design decisions and surprising results, newest first.
 - **agent-v3d is built and frozen, but not run.** It is v3c plus the official description of each billed ICD-10 code, looked up in code, so a chart still takes one request. The system prompt gains one sentence saying the descriptions are there. Tests pin the description table and the user prompt format, because the prompt lock only covers the system prompt.
 - **Descriptions come from NLM, not our own data.** All 25 codes billed in the stress set are valid. The ACI reference drafts are less reliable: 10 codes known to the project aren't in NLM's list (for example M54.5), and some drafted descriptions belong to another condition (Q63.2 is "Ectopic kidney", drafted as "Renal hypoplasia"). Check code and description together when reviewing those drafts.
 
-## 2026-12-15: Decision rule for the single test run (set before agent-v3d runs)
+## 2026-12-15: Decision rule for the single test run (final, set before agent-v3d runs)
 
-- **Rule.** Use agent-v3d for the single held-out test run only if it beats agent-v3c on dev by at least 3 charts net on E/M level accuracy, without a drop in flag recall. Otherwise use agent-v3c.
-- **In numbers.** v3c's saved dev run has 26 of 30 levels correct and flags 14 of 18 error charts. So v3d needs at least 29 of 30 levels correct and at least 14 of 18 error charts flagged, on all 30 dev charts.
-- **Why set it now.** v3d has not been run on any chart. Fixing the rule first means the choice can't be fitted to its results.
+- **Rule.** Use agent-v3d for the single held-out test run only if, on the 30 dev charts, it meets all three:
+  1. flags at least 16 of the 18 error charts,
+  2. flags at most 2 of the 12 clean charts,
+  3. gets at least 25 of 30 E/M levels right.
+
+  Otherwise use agent-v3c. **This rule is final.**
+- **Where v3c stands on dev:** 14 of 18 error charts flagged, 1 of 12 clean charts flagged, 26 of 30 levels right.
+- **It replaces an earlier rule** (v3d at least 3 charts better on level accuracy, with no drop in flag recall). That one needed 29 of 30 levels right, though code descriptions mostly bear on diagnosis findings. Both rules were written before v3d ran on any chart, so neither was fitted to its results.
 
 ## 2026-12-15: Dev runs finished for v2, v3a, v3b; agent-v3c adds the history rule
 
